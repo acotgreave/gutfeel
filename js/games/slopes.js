@@ -16,6 +16,7 @@ export function createSlopes(root, puzzle) {
   const round = (v) => Math.round(v / unitStep) * unitStep;
   const items = puzzle.items.map((it, i) => ({ ...it, i, guess: it.then, shown: it.then, stage: 0 }));
   let locked = false, done = false, sel = null;
+  let active = null;   // the line being dragged or revealed: it comes forward, the rest fade back
   const rafs = new Set();
 
   root.innerHTML = '';
@@ -81,6 +82,8 @@ export function createSlopes(root, puzzle) {
     svgEl('circle', { r: 18, fill: 'transparent' }, pt);
     svgEl('circle', { class: 'ring', r: 8 }, pt);
     const lab = svgEl('text', { class: 'sl-right' }, g);
+    pt.addEventListener('focus', () => { if (!locked) { active = k; draw(); } });
+    pt.addEventListener('blur', () => { if (!locked && active === k) { active = null; draw(); } });
     const pick = (ev) => { if (!done) return; ev.stopPropagation(); sel = sel === k ? null : k; draw(); };
     g.addEventListener('click', pick);
     leftLab[it.i].addEventListener('click', pick);
@@ -108,14 +111,17 @@ export function createSlopes(root, puzzle) {
     let best = null, bd = 1e9;
     items.forEach((it) => { const d = Math.abs(Y(it.guess) - y); if (d < bd) { bd = d; best = it; } });
     if (!best || bd > 40) return;
-    dragging = best; svg.setPointerCapture(e.pointerId);
+    dragging = best; active = items.indexOf(best); svg.setPointerCapture(e.pointerId);
+    draw();
   });
   svg.addEventListener('pointermove', (e) => {
     if (!dragging || !svg.hasPointerCapture(e.pointerId)) return;
     dragging.guess = dragging.shown = clamp(round(V(sy(e))), lo, hi);
     draw();
   });
-  svg.addEventListener('pointerup', () => { dragging = null; });
+  const endDrag = () => { if (dragging) { dragging = null; active = null; draw(); } };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
 
   function draw() {
     const right = spread(items.map((it, k) => ({ k, y: Y(it.stage >= 4 ? it.value : it.shown) })), 16, Y0, Y1 + 6);
@@ -148,13 +154,16 @@ export function createSlopes(root, puzzle) {
       } else {
         v.lab.append(fmt(it.shown, dec));
       }
-      const on = sel == null || sel === k;
-      v.g.style.opacity = on ? 1 : 0.18;
+      const focus = active ?? sel;
+      const on = focus == null || focus === k;
+      v.g.style.opacity = on ? 1 : active != null ? 0.28 : 0.18;
       v.llab.style.opacity = on ? 1 : 0.3;
+      v.llab.classList.toggle('active', active === k);
       v.g.classList.toggle('tappable', done);
       if (done) { v.g.setAttribute('tabindex', 0); v.g.setAttribute('role', 'button'); v.g.setAttribute('aria-label', `${it.name}: guess ${fmt(it.guess, dec)}, actual ${fmt(it.value, dec)}`); }
     });
-    if (sel != null) views[sel].g.parentNode.appendChild(views[sel].g);
+    const front = active ?? sel;
+    if (front != null) views[front].g.parentNode.appendChild(views[front].g);
     const D = sel != null ? items[sel] : null;
     detail.hidden = !D;
     if (D) {
@@ -191,15 +200,16 @@ export function createSlopes(root, puzzle) {
       locked = true; draw();
       const order = items.slice().sort((a, b) => b.then - a.then);
       for (const it of order) {
+        active = items.indexOf(it); draw();
         await run.wait('mark'); it.stage = 1; draw();
         await run.wait('line'); it.stage = 2; draw();
         await run.wait('move'); it.stage = 3; await Promise.race([tween(it, run.dur('land')), run.skipped()]);
         it.stage = 4; it.shown = it.value; draw();
         await run.wait('gap');
       }
-      done = true; draw();
+      active = null; done = true; draw();
     },
-    finish() { locked = true; done = true; rafs.forEach(cancelAnimationFrame); items.forEach((it) => { it.stage = 4; it.shown = it.value; }); draw(); },
+    finish() { active = null; locked = true; done = true; rafs.forEach(cancelAnimationFrame); items.forEach((it) => { it.stage = 4; it.shown = it.value; }); draw(); },
     destroy() { rafs.forEach(cancelAnimationFrame); },
     hint: 'Tap a line to look closer.',
   };
