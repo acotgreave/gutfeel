@@ -35,12 +35,34 @@ export function createSlopes(root, puzzle) {
   svgEl('text', { x: XL, y: 28, class: 'sl-year' }, svg).textContent = puzzle.from;
   svgEl('text', { x: XR, y: 28, class: 'sl-year now' }, svg).textContent = puzzle.to;
 
-  // given labels on the left
-  const left = spread(items.map((it) => ({ it, y: Y(it.then) })), 17, Y0, Y1 + 6);
+  // given labels on the left: long names wrap onto two or three lines, value on the last line
+  const LINE_H = 12, MAX_CH = 11;
+  const wrapName = (name) => {
+    const lines = [];
+    for (const w of name.split(' ')) {
+      const last = lines[lines.length - 1];
+      if (last && (last + ' ' + w).length <= MAX_CH) lines[lines.length - 1] = last + ' ' + w;
+      else lines.push(w);
+    }
+    return lines;
+  };
+  const left = items.map((it) => { const lines = wrapName(it.name); return { it, lines, y: Y(it.then), h: lines.length * LINE_H }; });
+  // keep labels apart, allowing for their heights
+  left.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < left.length; i++) {
+    const need = (left[i - 1].h + left[i].h) / 2 + 4;
+    if (left[i].y - left[i - 1].y < need) left[i].y = left[i - 1].y + need;
+  }
+  const over = left[left.length - 1].y + left[left.length - 1].h / 2 - (Y1 + 10);
+  if (over > 0) left.forEach((o) => { o.y -= over; });
   const leftLab = {};
   left.forEach((o) => {
-    const t = svgEl('text', { x: XL - 12, y: o.y + 4, class: 'sl-left' }, svg);
-    t.textContent = `${o.it.name}  ${fmt(o.it.then, dec)}`;
+    const top = o.y - o.h / 2 + LINE_H - 2;
+    const t = svgEl('text', { x: XL - 12, y: top, class: 'sl-left' }, svg);
+    o.lines.forEach((ln, k) => {
+      const ts = svgEl('tspan', { x: XL - 12, dy: k === 0 ? 0 : LINE_H }, t);
+      ts.textContent = k === o.lines.length - 1 ? `${ln}  ${fmt(o.it.then, dec)}` : ln;
+    });
     leftLab[o.it.i] = t;
   });
 

@@ -102,7 +102,7 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .sl-axis { stroke: var(--ink); stroke-width: 2; }
 .sl-year { font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
 .sl-year.now { fill: var(--accText); }
-.sl-left { font-size: 12px; font-weight: 600; text-anchor: end; fill: var(--ink); cursor: pointer; transition: opacity 250ms; }
+.sl-left { font-size: 11px; font-weight: 600; text-anchor: end; fill: var(--ink); cursor: pointer; transition: opacity 250ms; }
 .sl-item { transition: opacity 250ms; }
 .sl-item.tappable { cursor: pointer; outline: none; }
 .sl-hit { stroke: transparent; stroke-width: 20; stroke-linecap: round; }
@@ -116,7 +116,7 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .sl-pt { cursor: ns-resize; outline: none; }
 .sl-pt .ring { fill: var(--card); stroke: var(--acc); stroke-width: 3.5; }
 .sl-pt:focus-visible .ring { stroke: var(--accText); stroke-width: 4; }
-.sl-right { font-size: 12px; font-weight: 600; fill: var(--accText); }
+.sl-right { font-size: 11px; font-weight: 600; fill: var(--accText); }
 .sl-right.landed { fill: var(--ink); }
 .sl-right .miss { fill: var(--accText); font-weight: 400; }
 .detail { background: var(--card); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 0 var(--line); }
