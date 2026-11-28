@@ -14,7 +14,7 @@ export const CONFIG = {
   contactEmail: '',
 
   // The science page on HowToSpeakData.com, unlocked as a reward.
-  scienceUrl: 'https://www.howtospeakdata.com/gutfeel-science',
+  scienceUrl: 'https://howtospeakdata.com/gutfeel/',
 
   // The charts explainer and books page, linked from the footer on results and every other page.
   chartsUrl: 'https://howtospeakdata.com/gutfeel/',
