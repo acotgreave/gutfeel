@@ -24,5 +24,5 @@ export const CONFIG = {
 
   // Share text
   siteName: 'gutfeel',
-  siteUrl: 'gutfeel.game',
+  siteUrl: 'gutfeel.howtospeakdata.com',
 };
