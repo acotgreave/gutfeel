@@ -1,0 +1,27 @@
+// Scoring. Every answer scores 0-100 and earns 0-5 squares; the day's score is the average.
+
+// Bars: judged on the ratio between guess and answer, so half and double are equally wrong.
+// 100% if exact, 50% at double or half, 0% at four times out.
+export function scoreBar(guess, answer) {
+  const miss = Math.abs(Math.log2(Math.max(guess, answer / 1000) / answer));
+  return Math.round(Math.max(0, 1 - miss / 2) * 100);
+}
+
+// Pies: judged on percentage points. 100% if exact, 90% at 2.5 points, 0% at 25 or more.
+export function scorePie(guess, answer) {
+  return Math.round(Math.max(0, 100 - 4 * Math.abs(guess - answer)));
+}
+
+// Slopes: judged on distance along the axis. 0% at a third of the axis range out.
+export function scoreSlope(guess, answer, axisSpan) {
+  const zeroAt = axisSpan / 3;
+  return Math.round(Math.max(0, 1 - Math.abs(guess - answer) / zeroAt) * 100);
+}
+
+export function squares(score) {
+  return score >= 90 ? 5 : score >= 75 ? 4 : score >= 60 ? 3 : score >= 40 ? 2 : score >= 20 ? 1 : 0;
+}
+
+export function dayScore(scores) {
+  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+}

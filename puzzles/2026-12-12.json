@@ -1,0 +1,37 @@
+{
+  "number": 13,
+  "date": "2026-12-12",
+  "title": "What share is it?",
+  "type": "pies",
+  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "items": [
+    {
+      "name": "Earth's land in Africa",
+      "subtitle": "Africa's share of the world's land area.",
+      "value": 20,
+      "source": "https://en.wikipedia.org/wiki/Africa",
+      "note": "About 20%"
+    },
+    {
+      "name": "Your bones in hands and feet",
+      "subtitle": "Share of an adult's 206 bones that are in the hands and feet.",
+      "value": 51,
+      "source": "https://en.wikipedia.org/wiki/Human_skeleton",
+      "note": "Worked out: (27 per hand + 26 per foot) x 2 = 106 of 206 = 51.5%"
+    },
+    {
+      "name": "World's people in Asia",
+      "subtitle": "Asia's share of the world's population.",
+      "value": 60,
+      "source": "https://en.wikipedia.org/wiki/Asia",
+      "note": "Roughly 60% (UN World Population Prospects 2022)"
+    },
+    {
+      "name": "UK people living in England",
+      "subtitle": "England's share of the UK's population.",
+      "value": 84,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "Worked out: 56.5m of 67.0m (2021) = 84.3%"
+    }
+  ]
+}

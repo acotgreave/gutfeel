@@ -1,0 +1,158 @@
+// Bars: one given bar, four to drag. Reveal: guess mark, truth line, bar moves, number; then sort.
+import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
+import { scoreBar } from '../score.js';
+
+const ROW = 46, LABEL_W = 78;
+
+export function createBars(root, puzzle, { lefty = false } = {}) {
+  const dec = puzzle.decimals || 0;
+  const { max, step: tickStep } = niceMax(puzzle.anchor.value);
+  const stepVal = dec ? Math.pow(10, -dec) : Math.max(1, Math.pow(10, Math.floor(Math.log10(max)) - 2));
+  const start = halfStart(puzzle.anchor.value);
+  const pct = (v) => (v / max) * 100;
+
+  // final order: largest first; guessing order: shuffled by date, never already sorted
+  const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
+  let shuffled = seededShuffle(ranked, puzzle.date);
+  if (shuffled.every((it, k) => it === ranked[k])) shuffled = [ranked[1], ranked[3], ranked[0], ranked[2]];
+  const items = puzzle.items.map((it, i) => ({
+    ...it, i, guess: start,
+    rank: ranked.findIndex((r) => r.i === i),
+    shuf: shuffled.findIndex((r) => r.i === i),
+    stage: 0,   // 0 none, 1 guess marked, 2 truth line, 3 moving, 4 landed
+  }));
+  let locked = false, sorted = false;
+
+  root.innerHTML = '';
+  const card = el('section', { class: 'card chartcard', 'aria-label': 'Bar chart' });
+  card.append(el('div', { class: 'axisname' }, `${puzzle.unit[0].toUpperCase()}${puzzle.unit.slice(1)}`));
+  const chart = el('div', { class: 'bars' });
+  chart.style.height = (items.length + 1) * ROW + 'px';
+  const grid = el('div', { class: 'gridlayer' });
+  for (let t = 0; t <= max + 1e-9; t += tickStep) { const g = el('div', { class: 'gl' }); g.style.left = pct(t) + '%'; grid.append(g); }
+  chart.append(grid);
+
+  const given = el('div', { class: 'brow' });
+  given.style.top = '0px';
+  given.innerHTML = `<div class="blab"></div><div class="bplot"><div class="bar given"></div><div class="givenlab"></div></div>`;
+  given.querySelector('.blab').textContent = puzzle.anchor.name;
+  given.querySelector('.bar').style.width = pct(puzzle.anchor.value) + '%';
+  given.querySelector('.givenlab').textContent = `${fmt(puzzle.anchor.value, dec)} · given`;
+  chart.append(given);
+
+  const rows = items.map((it) => {
+    const r = el('div', { class: 'brow' });
+    r.innerHTML = `<div class="blab"></div><div class="bplot live" tabindex="0" role="slider"><div class="bar"></div><div class="gdash"></div><div class="aline"></div><div class="aval"></div><div class="handle"></div><div class="gval"></div></div>`;
+    r.querySelector('.blab').textContent = it.name;
+    const plot = r.querySelector('.bplot');
+    plot.setAttribute('aria-label', `${it.name}, your guess in ${puzzle.unit}`);
+    plot.setAttribute('aria-valuemin', 0);
+    plot.setAttribute('aria-valuemax', max);
+    const setFromX = (x) => {
+      const box = plot.getBoundingClientRect();
+      const v = clamp(((x - box.left) / box.width) * max, 0, max);
+      it.guess = Math.round(v / stepVal) * stepVal;
+      draw();
+    };
+    plot.addEventListener('pointerdown', (e) => { if (locked) return; plot.setPointerCapture(e.pointerId); setFromX(e.clientX); });
+    plot.addEventListener('pointermove', (e) => { if (!locked && plot.hasPointerCapture(e.pointerId)) setFromX(e.clientX); });
+    plot.addEventListener('keydown', (e) => {
+      if (locked) return;
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      it.guess = clamp(it.guess + d * Math.max(stepVal, tickStep / 20), 0, max);
+      draw();
+    });
+    chart.append(r);
+    return { r, plot, bar: r.querySelector('.bar'), handle: r.querySelector('.handle'), gval: r.querySelector('.gval'),
+      aline: r.querySelector('.aline'), aval: r.querySelector('.aval'), gdash: r.querySelector('.gdash') };
+  });
+  card.append(chart);
+
+  const ticks = el('div', { class: 'ticks' });
+  ticks.innerHTML = '<div class="sp"></div><div class="tk"></div>';
+  const tk = ticks.querySelector('.tk');
+  for (let t = 0; t <= max + 1e-9; t += tickStep) {
+    const s = el('span', {}, fmt(t, t % 1 ? 1 : 0));
+    s.style.left = pct(t) + '%';
+    if (t >= max - 1e-9) s.style.transform = 'translateX(-100%)';
+    tk.append(s);
+  }
+  card.append(ticks);
+  root.append(card);
+
+  function placeLabels(e, it) {
+    const W = e.plot.clientWidth;
+    if (!W) return;
+    const gx = (it.guess / max) * W, ax = (it.value / max) * W;
+    const lw = e.gval.offsetWidth, aw = e.aval.offsetWidth;
+    const lineShown = it.stage >= 2;
+    const pad = locked ? 6 : 14;
+    const fits = (x) => x >= 0 && x + lw <= W;
+    const hits = (x) => lineShown && x < ax + 4 && x + lw > ax - 4;
+    const right = gx + pad, left = gx - pad - lw;
+    let x;
+    const [first, second] = lefty ? [left, right] : [right, left];   // left-handers read the number left of the handle
+    if (fits(first) && !hits(first)) x = first;
+    else if (fits(second) && !hits(second)) x = second;
+    else {
+      const beyond = Math.max(gx, ax) + pad, before = Math.min(gx, ax) - pad - lw;
+      x = fits(beyond) ? beyond : fits(before) ? before : clamp(right, 0, W - lw);
+    }
+    e.gval.style.left = x + 'px';
+    const barEnd = it.stage >= 3 ? ax : gx;
+    e.gval.classList.toggle('onbar', x + lw / 2 < barEnd);
+    e.aval.style.left = clamp(ax - aw / 2, 0, W - aw) + 'px';
+  }
+
+  function draw() {
+    items.forEach((it, k) => {
+      const e = rows[k];
+      e.r.style.top = (1 + (sorted ? it.rank : it.shuf)) * ROW + 'px';
+      e.bar.style.width = pct(it.stage >= 3 ? it.value : it.guess) + '%';
+      e.bar.classList.toggle('animate', locked);
+      e.handle.style.left = pct(it.guess) + '%';
+      e.handle.hidden = locked;
+      e.gval.textContent = fmt(it.guess, dec);
+      e.gdash.style.left = pct(it.guess) + '%';
+      e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
+      e.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);
+      e.aline.style.left = pct(it.value) + '%';
+      e.aline.style.opacity = it.stage >= 2 ? 1 : 0;
+      e.aval.textContent = fmt(it.value, dec);
+      e.aval.style.opacity = it.stage >= 4 ? 1 : 0;
+      e.plot.classList.toggle('live', !locked);
+      e.plot.setAttribute('aria-valuenow', it.guess);
+      e.plot.setAttribute('aria-valuetext', `${fmt(it.guess, dec)} ${puzzle.unit}` + (it.stage >= 4 ? `, actual ${fmt(it.value, dec)}` : ''));
+      placeLabels(e, it);
+    });
+  }
+
+  const ro = new ResizeObserver(draw);
+  ro.observe(chart);
+  draw();
+
+  return {
+    guesses: () => items.map((it) => it.guess),
+    setGuesses(g) { items.forEach((it, k) => { it.guess = g[k]; }); draw(); },
+    scores: () => items.map((it) => scoreBar(it.guess, it.value)),
+    // the order the share rows follow: largest first
+    order: () => ranked.map((r) => r.i),
+    async reveal(run) {
+      locked = true; draw();
+      const order = items.slice().sort((a, b) => a.shuf - b.shuf);
+      for (const it of order) {
+        await run.wait('mark'); it.stage = 1; draw();
+        await run.wait('line'); it.stage = 2; draw();
+        await run.wait('move'); it.stage = 3; draw();
+        await run.wait('land'); it.stage = 4; draw();
+        await run.wait('gap');
+      }
+      sorted = true; draw();
+      await run.wait('sort');
+    },
+    finish() { locked = true; sorted = true; items.forEach((it) => { it.stage = 4; }); draw(); },
+    destroy() { ro.disconnect(); },
+  };
+}

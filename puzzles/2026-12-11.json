@@ -1,0 +1,41 @@
+{
+  "number": 12,
+  "date": "2026-12-11",
+  "title": "How big are these countries?",
+  "type": "bars",
+  "subtitle": "Total area in millions of km². Russia is given.",
+  "unit": "million km²",
+  "decimals": 1,
+  "anchor": {
+    "name": "Russia",
+    "value": 17.1,
+    "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+    "note": "17,098,246 km²"
+  },
+  "items": [
+    {
+      "name": "China",
+      "value": 9.6,
+      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+      "note": "9,596,960 km²"
+    },
+    {
+      "name": "Australia",
+      "value": 7.7,
+      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+      "note": "7,741,220 km²"
+    },
+    {
+      "name": "India",
+      "value": 3.3,
+      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+      "note": "3,287,263 km²"
+    },
+    {
+      "name": "Argentina",
+      "value": 2.8,
+      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
+      "note": "2,780,400 km²"
+    }
+  ]
+}

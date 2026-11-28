@@ -1,0 +1,41 @@
+{
+  "number": 2,
+  "date": "2026-12-01",
+  "title": "How long are these films?",
+  "type": "bars",
+  "subtitle": "Running time in minutes. Titanic is given.",
+  "unit": "minutes",
+  "decimals": 0,
+  "anchor": {
+    "name": "Titanic",
+    "value": 195,
+    "source": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
+    "note": "1997 film"
+  },
+  "items": [
+    {
+      "name": "The Dark Knight",
+      "value": 152,
+      "source": "https://en.wikipedia.org/wiki/The_Dark_Knight",
+      "note": ""
+    },
+    {
+      "name": "Jaws",
+      "value": 124,
+      "source": "https://en.wikipedia.org/wiki/Jaws_(film)",
+      "note": ""
+    },
+    {
+      "name": "Frozen",
+      "value": 102,
+      "source": "https://en.wikipedia.org/wiki/Frozen_(2013_film)",
+      "note": "2013 film"
+    },
+    {
+      "name": "Toy Story",
+      "value": 81,
+      "source": "https://en.wikipedia.org/wiki/Toy_Story",
+      "note": "1995 film"
+    }
+  ]
+}

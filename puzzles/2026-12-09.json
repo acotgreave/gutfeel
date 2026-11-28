@@ -1,0 +1,41 @@
+{
+  "number": 10,
+  "date": "2026-12-09",
+  "title": "How many fans fit in?",
+  "type": "bars",
+  "subtitle": "Stadium capacity. The Melbourne Cricket Ground (MCG) is given.",
+  "unit": "seats",
+  "decimals": 0,
+  "anchor": {
+    "name": "MCG",
+    "value": 100024,
+    "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+    "note": "Melbourne Cricket Ground"
+  },
+  "items": [
+    {
+      "name": "Wembley Stadium",
+      "value": 90000,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": ""
+    },
+    {
+      "name": "Old Trafford",
+      "value": 74244,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": "Capacities change with refits: recheck before the date"
+    },
+    {
+      "name": "Yankee Stadium",
+      "value": 54251,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": ""
+    },
+    {
+      "name": "Lord's",
+      "value": 31100,
+      "source": "https://en.wikipedia.org/wiki/Lord%27s",
+      "note": "Since 2021 redevelopment"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "number": 1,
+  "date": "2026-11-30",
+  "title": "How many are there?",
+  "type": "bars",
+  "subtitle": "Count them up. A piano's keys are given.",
+  "unit": "count",
+  "decimals": 0,
+  "anchor": {
+    "name": "Piano keys",
+    "value": 88,
+    "source": "https://en.wikipedia.org/wiki/Piano",
+    "note": "Standard modern piano: 52 white, 36 black"
+  },
+  "items": [
+    {
+      "name": "Chessboard squares",
+      "value": 64,
+      "source": "https://en.wikipedia.org/wiki/Chessboard",
+      "note": "8 x 8"
+    },
+    {
+      "name": "Cards in a deck",
+      "value": 52,
+      "source": "https://en.wikipedia.org/wiki/Standard_52-card_deck",
+      "note": "Without jokers"
+    },
+    {
+      "name": "Domino tiles",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/Dominoes",
+      "note": "Double-six set"
+    },
+    {
+      "name": "Snooker reds",
+      "value": 15,
+      "source": "https://en.wikipedia.org/wiki/Snooker",
+      "note": "Standard frame"
+    }
+  ]
+}

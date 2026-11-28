@@ -1,0 +1,51 @@
+// Gutfeel results service: a Cloudflare Worker with a D1 database.
+// POST /api/result     { date, playerId, score, scores[] } -> { percentile, players }
+// GET  /api/percentile ?date=YYYY-MM-DD&score=82        -> { percentile, players }
+// "Better than X%" = share of other players that day who scored lower.
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-headers': 'content-type',
+};
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...CORS } });
+const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+
+async function percentile(db, date, score) {
+  const row = await db.prepare(
+    'SELECT COUNT(*) AS players, SUM(CASE WHEN score < ?2 THEN 1 ELSE 0 END) AS lower FROM results WHERE date = ?1'
+  ).bind(date, score).first();
+  const players = row?.players || 0;
+  if (players < 2) return { percentile: null, players };
+  return { percentile: Math.round((100 * (row.lower || 0)) / (players - 1)), players };
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+
+    if (url.pathname === '/api/result' && req.method === 'POST') {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+      const { date, playerId, score, scores } = b || {};
+      if (!validDate(date) || typeof playerId !== 'string' || playerId.length > 64
+        || !Number.isInteger(score) || score < 0 || score > 100
+        || !Array.isArray(scores) || scores.length !== 4) return json({ error: 'bad result' }, 400);
+      // one result per player per day: the first one counts
+      await env.DB.prepare(
+        'INSERT OR IGNORE INTO results (date, player_id, score, s1, s2, s3, s4, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)'
+      ).bind(date, playerId, score, ...scores.map((s) => Math.round(Number(s) || 0)), Date.now()).run();
+      return json(await percentile(env.DB, date, score));
+    }
+
+    if (url.pathname === '/api/percentile' && req.method === 'GET') {
+      const date = url.searchParams.get('date');
+      const score = Number(url.searchParams.get('score'));
+      if (!validDate(date) || !Number.isFinite(score)) return json({ error: 'bad query' }, 400);
+      return json(await percentile(env.DB, date, score));
+    }
+
+    return json({ error: 'not found' }, 404);
+  },
+};

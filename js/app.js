@@ -1,0 +1,382 @@
+// Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
+import { CONFIG } from './config.js';
+import { $, el, fmt, todayISO, prettyDate } from './util.js';
+import { state, saveResult, setSetting, setFlag, streaks } from './storage.js';
+import { squares, dayScore } from './score.js';
+import { shareText, share } from './share.js';
+import { track } from './analytics.js';
+import { postResult, getPercentile } from './api.js';
+import { createBars } from './games/bars.js';
+import { createPies } from './games/pies.js';
+import { createSlopes } from './games/slopes.js';
+
+const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes };
+const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now' };
+const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 };
+
+const view = $('#view');
+let index = [];
+let board = null;
+let activeRun = null;
+
+// ---------- puzzles ----------
+async function loadIndex() {
+  const r = await fetch('puzzles/index.json', { cache: 'no-cache' });
+  index = await r.json();
+}
+async function loadPuzzle(date) {
+  const r = await fetch(`puzzles/${date}.json`, { cache: 'no-cache' });
+  if (!r.ok) throw new Error('No puzzle for ' + date);
+  return r.json();
+}
+// Today's puzzle, or the nearest one: before launch, the first; after the last, the last.
+function todaysDate() {
+  const t = new URLSearchParams(location.search).get('date') || todayISO();
+  const dates = index.map((p) => p.date);
+  if (dates.includes(t)) return t;
+  if (t < dates[0]) return dates[0];
+  return dates.filter((d) => d <= t).pop() || dates[dates.length - 1];
+}
+const isPreview = () => todayISO() < index[0].date;
+
+// ---------- reveal timing ----------
+function makeRun() {
+  const s = state().settings;
+  const reduce = s.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mult = reduce ? 0.01 : s.speed === 'quick' ? 0.55 : 1;
+  document.documentElement.style.setProperty('--land', `${DUR.land * mult}ms`);
+  document.documentElement.style.setProperty('--sort', `${DUR.sort * mult}ms`);
+  let skipped = false;
+  const pending = new Set();
+  let skipResolve;
+  const skipPromise = new Promise((r) => { skipResolve = r; });
+  return {
+    dur: (b) => (skipped ? 0 : DUR[b] * mult),
+    wait(b) {
+      if (skipped) return Promise.resolve();
+      return new Promise((resolve) => {
+        const t = setTimeout(() => { pending.delete(done); resolve(); }, DUR[b] * mult);
+        const done = () => { clearTimeout(t); resolve(); };
+        pending.add(done);
+      });
+    },
+    skipped: () => skipPromise,
+    skip() { skipped = true; pending.forEach((f) => f()); pending.clear(); skipResolve(); },
+    get wasSkipped() { return skipped; },
+  };
+}
+
+// ---------- the game ----------
+async function showGame(date) {
+  const puzzle = await loadPuzzle(date);
+  const today = todaysDate();
+  const s = state();
+  const prior = s.results[date];
+  board?.destroy?.();
+  view.innerHTML = '';
+
+  const head = el('div', { class: 'head' });
+  const kicker = el('div', { class: 'kicker' },
+    `${prettyDate(date, { weekday: 'long' })} · ${TYPE_NAME[puzzle.type]} · #${String(puzzle.number).padStart(3, '0')}`);
+  head.append(kicker);
+  if (date !== today) head.append(el('div', { class: 'pastnote' }, `From ${prettyDate(date)}. Old puzzles don't count towards your streak.`));
+  else if (isPreview()) head.append(el('div', { class: 'pastnote' }, `Preview: the first puzzle goes live on ${prettyDate(index[0].date)}.`));
+  head.append(el('h1', {}, puzzle.title));
+  head.append(el('p', { class: 'sub' }, puzzle.subtitle));
+  view.append(head);
+
+  const stage = el('div', { class: 'stage' });
+  view.append(stage);
+  board = BUILDERS[puzzle.type](stage, puzzle, { lefty: s.settings.hand === 'left' });
+
+  const foot = el('div', { class: 'foot' });
+  view.append(foot);
+
+  if (prior) {
+    board.setGuesses(prior.guesses);
+    board.finish();
+    showResult(foot, puzzle, prior, date);
+    return;
+  }
+
+  track('puzzle_opened', { date, type: puzzle.type });
+  const go = el('button', { class: 'btn primary', type: 'button' }, puzzle.type === 'pies' ? 'Lock in all four' : 'Lock it in');
+  foot.append(go);
+  go.addEventListener('click', async () => {
+    go.remove();
+    track('guesses_locked', { date, type: puzzle.type });
+    const run = makeRun();
+    activeRun = run;
+    const hint = el('div', { class: 'skiphint' }, s.settings.skip ? 'Tap the chart to skip ahead' : '');
+    foot.append(hint);
+    const onTap = () => run.skip();
+    if (s.settings.skip) stage.addEventListener('click', onTap);
+    await board.reveal(run);
+    stage.removeEventListener('click', onTap);
+    if (run.wasSkipped) board.finish();
+    hint.remove();
+    activeRun = null;
+    track('reveal_finished', { date, how: run.wasSkipped ? 'skipped' : 'watched' });
+
+    const scores = board.scores();
+    const order = board.order();
+    const result = {
+      number: puzzle.number, type: puzzle.type, live: date === todayISO(),
+      guesses: board.guesses(), scores,
+      squares: order.map((i) => squares(scores[i])),
+      score: dayScore(scores), at: Date.now(),
+    };
+    saveResult(date, result);
+    track('score', { date, type: puzzle.type, score: result.score });
+    showResult(foot, puzzle, result, date);
+    const api = await postResult(date, state().playerId, result.score, scores);
+    if (api?.percentile != null) { result.percentile = api.percentile; result.players = api.players; saveResult(date, result); showResult(foot, puzzle, result, date); }
+    maybeScienceReward();
+  });
+}
+
+function squaresRows(sq) {
+  const wrap = el('div', { class: 'rows', 'aria-label': sq.map((n) => `${n} of 5`).join(', ') });
+  sq.forEach((n) => {
+    const r = el('div', { class: 'trow' });
+    for (let k = 1; k <= 5; k++) r.append(el('span', { class: k <= n ? 'pip' : 'pip off' }));
+    wrap.append(r);
+  });
+  return wrap;
+}
+
+async function showResult(foot, puzzle, result, date) {
+  foot.innerHTML = '';
+  if (board.hint) foot.append(el('div', { class: 'skiphint' }, board.hint));
+  const card = el('div', { class: 'card result' });
+  const left = el('div');
+  left.append(el('small', {}, 'Your gut'), el('div', { class: 'score' }, `${result.score}%`));
+  const pctLine = el('div', { class: 'better' });
+  left.append(pctLine);
+  card.append(left, squaresRows(result.squares));
+  foot.append(card);
+
+  const setPct = (p, n) => { pctLine.textContent = p != null ? `Better than ${p}% of ${n ? fmt(n) + ' ' : ''}players` : ''; };
+  setPct(result.percentile, result.players);
+  if (result.percentile == null && CONFIG.apiBase) {
+    getPercentile(date, result.score).then((r) => { if (r?.percentile != null) setPct(r.percentile, r.players); });
+  }
+
+  const acts = el('div', { class: 'acts' });
+  const toast = el('div', { class: 'toast', 'aria-live': 'polite' });
+  const sb = el('button', { class: 'btn dark', type: 'button' }, 'Share result');
+  sb.addEventListener('click', async () => {
+    const how = await share(shareText(puzzle, result));
+    toast.textContent = how === 'copied' ? 'Copied. Paste it anywhere.' : how === 'failed' ? shareText(puzzle, result).replace(/\n/g, '  ') : '';
+    track('shared', { date, method: how });
+  });
+  acts.append(sb);
+  foot.append(acts, toast);
+
+  const next = index.find((p) => p.date > date);
+  if (date === todaysDate() && next) foot.append(el('div', { class: 'nextup' }, `Next: ${TYPE_NAME[next.type]} on ${prettyDate(next.date, { weekday: 'long' })}`));
+
+  const src = el('details', { class: 'sources' });
+  src.append(el('summary', {}, 'Sources'));
+  const ul = el('ul');
+  const list = puzzle.type === 'bars' ? [puzzle.anchor, ...puzzle.items] : puzzle.items;
+  list.forEach((it) => {
+    const li = el('li');
+    li.append(`${it.name}: `);
+    if (/^https?:/.test(it.source)) li.append(el('a', { href: it.source, target: '_blank', rel: 'noopener' }, new URL(it.source).hostname.replace('www.', '')));
+    else li.append(it.source);
+    if (it.note) li.append(el('span', { class: 'note' }, ` · ${it.note}`));
+    ul.append(li);
+  });
+  src.append(ul, el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
+  foot.append(src);
+}
+
+// ---------- science reward ----------
+function maybeScienceReward() {
+  const s = state();
+  if (s.flags.scienceShown) return;
+  if (Object.keys(s.results).length < CONFIG.scienceAfterDays) return;
+  setFlag('scienceShown');
+  const dlg = el('dialog', { class: 'modal' });
+  dlg.innerHTML = `<h2>You've earned the secret</h2>
+    <p>Ever noticed Saturdays feel harder than Mondays? There's a reason, and it's been studied for decades.</p>`;
+  const go = el('a', { class: 'btn primary', href: CONFIG.scienceUrl, target: '_blank', rel: 'noopener' }, 'Read the science behind the charts');
+  const close = el('button', { class: 'btn ghost', type: 'button' }, 'Maybe later');
+  close.addEventListener('click', () => dlg.close());
+  go.addEventListener('click', () => track('science_opened'));
+  dlg.append(go, close);
+  document.body.append(dlg);
+  dlg.showModal();
+  track('science_unlocked');
+}
+
+// ---------- pages ----------
+function page(title, back = true) {
+  board?.destroy?.(); board = null;
+  view.innerHTML = '';
+  const h = el('div', { class: 'pagehead' });
+  if (back) h.append(el('a', { href: '#/', class: 'iconbtn', 'aria-label': 'Back to today' }, '←'));
+  h.append(el('h2', {}, title));
+  view.append(h);
+  return view;
+}
+
+function showStats() {
+  const v = page('Your stats');
+  const s = state();
+  const res = Object.entries(s.results);
+  const st = streaks(todayISO());
+  const avg = res.length ? Math.round(res.reduce((a, [, r]) => a + r.score, 0) / res.length) : 0;
+  const tiles = el('div', { class: 'tiles2' });
+  tiles.innerHTML = `<div class="card dark"><small>Streak</small><div class="big">${st.current}</div><small>Best ever: ${st.best}</small></div>
+    <div class="card"><small>Average gut</small><div class="big">${res.length ? avg + '%' : '–'}</div><small>${st.played} played</small></div>`;
+  v.append(tiles);
+
+  const byType = el('div', { class: 'card' });
+  byType.append(el('h3', {}, 'Your gut, by chart'));
+  ['bars', 'pies', 'slopes'].forEach((t) => {
+    const rs = res.filter(([, r]) => r.type === t).map(([, r]) => r.score);
+    const a = rs.length ? Math.round(rs.reduce((x, y) => x + y, 0) / rs.length) : null;
+    const row = el('div', { class: 'hbar' });
+    row.append(el('span', { class: 'k' }, TYPE_NAME[t]));
+    const track_ = el('span', { class: 'track' }); const fill = el('span', { class: `fill ${t}` });
+    fill.style.width = (a ?? 0) + '%'; track_.append(fill);
+    row.append(track_, el('span', { class: 'v' }, a == null ? '–' : a + '%'));
+    byType.append(row);
+  });
+  v.append(byType);
+
+  const dist = el('div', { class: 'card' });
+  dist.append(el('h3', {}, 'Squares filled'), el('small', {}, 'How many of five, across every answer'));
+  const counts = [0, 0, 0, 0, 0, 0];
+  res.forEach(([, r]) => r.squares.forEach((n) => counts[n]++));
+  const mx = Math.max(1, ...counts);
+  const cols = el('div', { class: 'cols' });
+  counts.forEach((n, i) => {
+    const c = el('div', { class: 'col' });
+    const b = el('div', { class: 'cbar' }); b.style.height = Math.round((n / mx) * 64) + 'px';
+    c.append(el('span', {}, String(n)), b, el('span', { class: 'k' }, String(i)));
+    cols.append(c);
+  });
+  dist.append(cols);
+  v.append(dist);
+}
+
+function showArchive() {
+  const v = page('Archive');
+  const s = state();
+  const today = todaysDate();
+  const list = el('div', { class: 'archive' });
+  const visible = index.filter((p) => CONFIG.previewAll || p.date <= today).slice().reverse();
+  visible.forEach((p) => {
+    const r = s.results[p.date];
+    const a = el('a', { class: 'card arow', href: `#/play/${p.date}` });
+    const left = el('div');
+    left.append(el('small', {}, `${prettyDate(p.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${TYPE_NAME[p.type]} · #${String(p.number).padStart(3, '0')}`),
+      el('div', { class: 'at' }, p.title));
+    a.append(left, el('span', { class: r ? 'ascore' : 'aplay' }, r ? `${r.score}%` : 'Play'));
+    list.append(a);
+  });
+  v.append(list);
+  if (CONFIG.previewAll) v.append(el('p', { class: 'note' }, 'Testing mode: every puzzle is open. Set previewAll to false in js/config.js before launch.'));
+}
+
+function showSettings() {
+  const v = page('Settings');
+  const s = state().settings;
+  const seg = (label, help, key, opts) => {
+    const row = el('div', { class: 'setrow' });
+    const t = el('div'); t.append(el('div', { class: 'sl' }, label), el('div', { class: 'sh' }, help));
+    const g = el('div', { class: 'seg', role: 'group', 'aria-label': label });
+    opts.forEach(([val, name]) => {
+      const b = el('button', { type: 'button', 'aria-pressed': String(s[key] === val) }, name);
+      b.addEventListener('click', () => { setSetting(key, val); showSettings(); });
+      g.append(b);
+    });
+    row.append(t, g);
+    return row;
+  };
+  const tog = (label, help, key) => {
+    const row = el('label', { class: 'setrow' });
+    const t = el('div'); t.append(el('div', { class: 'sl' }, label), el('div', { class: 'sh' }, help));
+    const c = el('input', { type: 'checkbox' });
+    c.checked = !!s[key];
+    c.addEventListener('change', () => setSetting(key, c.checked));
+    row.append(t, c);
+    return row;
+  };
+  const card = el('div', { class: 'card setcard' });
+  card.append(
+    seg('Dragging hand', 'Puts your guess number on the other side of the handle', 'hand', [['left', 'Left'], ['right', 'Right']]),
+    seg('Reveal speed', 'How fast the answers land', 'speed', [['calm', 'Calm'], ['quick', 'Quick']]),
+    tog('Tap to skip the reveal', 'Tap the chart to jump to the result', 'skip'),
+    tog('Reduce motion', 'Show answers without animation', 'reduce'),
+  );
+  v.append(card);
+  const links = el('div', { class: 'card setcard' });
+  links.append(el('a', { href: '#/how', class: 'setlink' }, 'How to play'), el('a', { href: '#/support', class: 'setlink' }, 'Support, feedback and sources'));
+  v.append(links);
+}
+
+function showHow() {
+  const v = page('How to play');
+  const c = el('div', { class: 'card prose' });
+  c.innerHTML = `<p><b>Four answers a day.</b> One number is given. Size the others against it by dragging.</p>
+    <p><b>Monday to Friday: bars.</b> Drag each orange bar to the length you think is right.</p>
+    <p><b>Saturday: pies.</b> Four questions. Drag the edge of each slice to the share you think is right.</p>
+    <p><b>Sunday: then and now.</b> The earlier year is given. Drag each later point up or down.</p>
+    <p><b>Lock it in</b> and watch each answer land, one at a time.</p>
+    <h3>Scoring</h3>
+    <p>Each answer scores up to 100% and fills up to five squares. Bars are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
+    <p>Play every day to build a streak. Old puzzles in the archive are there for fun, but don't count towards it.</p>`;
+  v.append(c);
+}
+
+function showSupport() {
+  const v = page('Support');
+  const tip = el('div', { class: 'card prose' });
+  tip.innerHTML = `<h3>Buy us a slice</h3><p>Gutfeel is free and has no ads. If you enjoy it, a small tip keeps the questions coming.</p>`;
+  tip.append(CONFIG.tipUrl ? el('a', { class: 'btn primary', href: CONFIG.tipUrl, target: '_blank', rel: 'noopener' }, 'Leave a tip') : el('p', { class: 'note' }, 'The tip jar opens soon.'));
+  const contact = el('div', { class: 'card prose' });
+  contact.innerHTML = `<h3>Feedback and corrections</h3><p>Found a wrong number, have an idea for a question, or just want to say hello? Every puzzle lists its sources under its result.</p>`;
+  if (CONFIG.contactEmail) {
+    const p = el('p');
+    p.append('Email ', el('a', { href: `mailto:${CONFIG.contactEmail}` }, CONFIG.contactEmail));
+    contact.append(p);
+  } else contact.append(el('p', { class: 'note' }, 'A contact address is coming soon.'));
+  const priv = el('div', { class: 'card prose' });
+  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and a random anonymous id are sent, to work out how you compare with other players.</p>`;
+  v.append(tip, contact, priv);
+}
+
+// ---------- router ----------
+async function route() {
+  activeRun?.skip();
+  const h = location.hash.replace(/^#\/?/, '');
+  const [name, arg] = h.split('/');
+  window.scrollTo(0, 0);
+  try {
+    if (name === 'stats') showStats();
+    else if (name === 'archive') showArchive();
+    else if (name === 'settings') showSettings();
+    else if (name === 'how') showHow();
+    else if (name === 'support') showSupport();
+    else if (name === 'play' && arg) await showGame(arg);
+    else await showGame(todaysDate());
+  } catch (e) {
+    view.innerHTML = '';
+    view.append(el('div', { class: 'card prose' }, `Something went wrong loading this puzzle. ${e.message}`));
+  }
+}
+
+async function start() {
+  await loadIndex();
+  const s = state();
+  if (!s.flags.onboarded) { setFlag('onboarded'); location.hash = '#/how'; }
+  else if (s.flags.lastSeen && s.flags.lastSeen !== todayISO()) track('returned');
+  setFlag('lastSeen', todayISO());
+  window.addEventListener('hashchange', route);
+  route();
+}
+start();

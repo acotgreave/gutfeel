@@ -1,0 +1,41 @@
+{
+  "number": 9,
+  "date": "2026-12-08",
+  "title": "How long are these rivers?",
+  "type": "bars",
+  "subtitle": "Kilometres, source to sea. The Nile is given.",
+  "unit": "km",
+  "decimals": 0,
+  "anchor": {
+    "name": "Nile",
+    "value": 6650,
+    "source": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
+    "note": "Length is disputed (up to 7,088 km); 6,650 is the usual figure"
+  },
+  "items": [
+    {
+      "name": "Mississippi",
+      "value": 3766,
+      "source": "https://en.wikipedia.org/wiki/Mississippi_River",
+      "note": "Main stem only, from Lake Itasca"
+    },
+    {
+      "name": "Danube",
+      "value": 2850,
+      "source": "https://en.wikipedia.org/wiki/Danube",
+      "note": "List page averages sources at 2,888"
+    },
+    {
+      "name": "Rhine",
+      "value": 1233,
+      "source": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
+      "note": ""
+    },
+    {
+      "name": "Seine",
+      "value": 777,
+      "source": "https://en.wikipedia.org/wiki/Seine",
+      "note": "Replaces the Thames (346 km), whose bar would be too short to drag"
+    }
+  ]
+}

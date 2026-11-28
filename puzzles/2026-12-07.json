@@ -1,0 +1,41 @@
+{
+  "number": 8,
+  "date": "2026-12-07",
+  "title": "How high are these mountains?",
+  "type": "bars",
+  "subtitle": "Metres above sea level. Everest is given.",
+  "unit": "metres",
+  "decimals": 0,
+  "anchor": {
+    "name": "Mount Everest",
+    "value": 8849,
+    "source": "https://en.wikipedia.org/wiki/Mount_Everest",
+    "note": "8,848.86 m, 2020 Nepal–China survey"
+  },
+  "items": [
+    {
+      "name": "Kilimanjaro",
+      "value": 5895,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_by_elevation",
+      "note": ""
+    },
+    {
+      "name": "Mont Blanc",
+      "value": 4806,
+      "source": "https://en.wikipedia.org/wiki/Mont_Blanc",
+      "note": "Ice summit varies: 4,805.6 m (2023), 4,807.3 m (2025)"
+    },
+    {
+      "name": "Mount Fuji",
+      "value": 3776,
+      "source": "https://en.wikipedia.org/wiki/List_of_mountains_by_elevation",
+      "note": ""
+    },
+    {
+      "name": "Ben Nevis",
+      "value": 1345,
+      "source": "https://en.wikipedia.org/wiki/Ben_Nevis",
+      "note": "1,344.5 m, Ordnance Survey 2016"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Copy to wrangler.toml, then:
+#   npx wrangler d1 create gutfeel            (paste the database_id below)
+#   npx wrangler d1 execute gutfeel --remote --file=schema.sql
+#   npx wrangler deploy
+# Then put the worker's URL in js/config.js as apiBase.
+name = "gutfeel-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gutfeel"
+database_id = "PASTE-YOUR-DATABASE-ID"

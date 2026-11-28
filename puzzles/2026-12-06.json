@@ -1,0 +1,41 @@
+{
+  "number": 7,
+  "date": "2026-12-06",
+  "title": "How long do people live?",
+  "type": "slopes",
+  "subtitle": "Life expectancy at birth. 1950 is given; guess 2023.",
+  "unit": "years",
+  "from": "1950",
+  "to": "2023",
+  "decimals": 0,
+  "items": [
+    {
+      "name": "United Kingdom",
+      "then": 69,
+      "value": 81,
+      "source": "https://ourworldindata.org/grapher/life-expectancy",
+      "note": "68.6 in 1950; 81.3 in 2023"
+    },
+    {
+      "name": "Japan",
+      "then": 59,
+      "value": 85,
+      "source": "https://ourworldindata.org/grapher/life-expectancy",
+      "note": "59.3 in 1950; 84.7 in 2023"
+    },
+    {
+      "name": "India",
+      "then": 41,
+      "value": 72,
+      "source": "https://ourworldindata.org/grapher/life-expectancy",
+      "note": "41.2 in 1950; 72.0 in 2023"
+    },
+    {
+      "name": "Nigeria",
+      "then": 36,
+      "value": 54,
+      "source": "https://ourworldindata.org/grapher/life-expectancy",
+      "note": "35.5 in 1950; 54.5 in 2023"
+    }
+  ]
+}

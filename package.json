@@ -1,0 +1,10 @@
+{
+  "name": "gutfeel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "puzzles": "python3 scripts/build_puzzles.py",
+    "serve": "python3 -m http.server 8000"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "number": 4,
+  "date": "2026-12-03",
+  "title": "How old were they?",
+  "type": "bars",
+  "subtitle": "Age when they died. Elizabeth II is given.",
+  "unit": "years",
+  "decimals": 0,
+  "anchor": {
+    "name": "Elizabeth II",
+    "value": 96,
+    "source": "https://en.wikipedia.org/wiki/Elizabeth_II",
+    "note": "1926 to 2022"
+  },
+  "items": [
+    {
+      "name": "Albert Einstein",
+      "value": 76,
+      "source": "https://en.wikipedia.org/wiki/Albert_Einstein",
+      "note": "1879 to 1955"
+    },
+    {
+      "name": "Charles Dickens",
+      "value": 58,
+      "source": "https://en.wikipedia.org/wiki/Charles_Dickens",
+      "note": "1812 to 1870"
+    },
+    {
+      "name": "Elvis Presley",
+      "value": 42,
+      "source": "https://en.wikipedia.org/wiki/Elvis_Presley",
+      "note": "1935 to 1977"
+    },
+    {
+      "name": "Mozart",
+      "value": 35,
+      "source": "https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart",
+      "note": "1756 to 1791"
+    }
+  ]
+}

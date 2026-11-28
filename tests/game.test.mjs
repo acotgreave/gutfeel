@@ -1,0 +1,63 @@
+// Run with: node --test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { scoreBar, scorePie, scoreSlope, squares, dayScore } from '../js/score.js';
+import { niceMax, niceRange, halfStart, seededShuffle } from '../js/util.js';
+
+test('bar scoring treats half and double alike', () => {
+  assert.equal(scoreBar(100, 100), 100);
+  assert.equal(scoreBar(200, 100), 50);
+  assert.equal(scoreBar(50, 100), 50);
+  assert.equal(scoreBar(400, 100), 0);
+  assert.equal(scoreBar(0, 100), 0);
+});
+
+test('pie and slope scoring', () => {
+  assert.equal(scorePie(71, 71), 100);
+  assert.equal(scorePie(68, 71), 88);
+  assert.equal(scorePie(40, 71), 0);
+  assert.equal(scoreSlope(81, 81, 60), 100);
+  assert.equal(scoreSlope(71, 81, 60), 50);
+  assert.equal(scoreSlope(50, 81, 60), 0);
+});
+
+test('squares and day score', () => {
+  assert.deepEqual([95, 80, 65, 45, 25, 10].map(squares), [5, 4, 3, 2, 1, 0]);
+  assert.equal(dayScore([82, 65, 88, 93]), 82);
+});
+
+test('axes and starting points', () => {
+  assert.deepEqual(niceMax(828), { max: 1000, step: 200 });
+  assert.ok(niceMax(96).max >= 96 * 1.06);
+  assert.equal(halfStart(828), 400);
+  assert.equal(halfStart(6650), 3000);
+  const r = niceRange(35, 85);
+  assert.ok(r.lo < 35 && r.hi > 85);
+});
+
+test('shuffle is stable for a date', () => {
+  const a = seededShuffle([1, 2, 3, 4], '2026-12-02');
+  assert.deepEqual(a, seededShuffle([1, 2, 3, 4], '2026-12-02'));
+  assert.deepEqual([...a].sort(), [1, 2, 3, 4]);
+});
+
+test('every puzzle file is well formed and follows the picking rules', () => {
+  const dir = new URL('../puzzles/', import.meta.url);
+  const index = JSON.parse(readFileSync(new URL('index.json', dir)));
+  const files = readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+  assert.equal(files.length, index.length);
+  for (const { date } of index) {
+    const p = JSON.parse(readFileSync(new URL(`${date}.json`, dir)));
+    assert.equal(p.items.length, 4, `${date} has four answers`);
+    if (p.type === 'bars') {
+      for (const it of p.items) {
+        assert.ok(it.value < p.anchor.value, `${date}: ${it.name} is below the given bar`);
+        assert.ok(it.value >= 0.08 * p.anchor.value, `${date}: ${it.name} is at least 8% of the given bar`);
+        assert.ok(it.name.length <= 22, `${date}: ${it.name} label is short`);
+      }
+    }
+    if (p.type === 'pies') for (const it of p.items) assert.ok(it.value >= 10 && it.value <= 90, `${date}: ${it.name} is 10-90%`);
+    if (p.type === 'slopes') assert.ok(p.from && p.to, `${date} names both years`);
+  }
+});

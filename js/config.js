@@ -1,0 +1,28 @@
+// Settings you change in one place. Empty strings switch a feature off.
+export const CONFIG = {
+  // Where finished results are sent and percentiles come from (the Cloudflare Worker in /worker).
+  // Leave empty until the worker is deployed: the game works without it and hides "better than X%".
+  apiBase: '',
+
+  // Analytics: 'plausible' (load their script in index.html), or '' to keep events in the console only.
+  analytics: '',
+
+  // Tip jar link (Ko-fi, Stripe Payment Link, Buy Me a Coffee...). Empty shows "coming soon".
+  tipUrl: '',
+
+  // Contact address for feedback. Shown as text as well as a link.
+  contactEmail: '',
+
+  // The science page on HowToSpeakData.com, unlocked as a reward.
+  scienceUrl: 'https://www.howtospeakdata.com/gutfeel-science',
+
+  // Days played before the science reward pops up.
+  scienceAfterDays: 7,
+
+  // Testing: open every puzzle in the archive, including future ones. Set to false before launch.
+  previewAll: true,
+
+  // Share text
+  siteName: 'gutfeel',
+  siteUrl: 'gutfeel.game',
+};

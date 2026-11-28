@@ -1,0 +1,41 @@
+{
+  "number": 3,
+  "date": "2026-12-02",
+  "title": "How tall are they?",
+  "type": "bars",
+  "subtitle": "Metres, to the very tip. The Burj Khalifa is given.",
+  "unit": "metres",
+  "decimals": 0,
+  "anchor": {
+    "name": "Burj Khalifa",
+    "value": 828,
+    "source": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+    "note": "Architectural height 828 m; 829.8 m to the very tip"
+  },
+  "items": [
+    {
+      "name": "Empire State Building",
+      "value": 443,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures",
+      "note": "443.1 m with antenna; 381 m to the roof"
+    },
+    {
+      "name": "Eiffel Tower",
+      "value": 330,
+      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures",
+      "note": "Includes 2022 antenna. Deliberately close to The Shard: the day's surprise"
+    },
+    {
+      "name": "The Shard",
+      "value": 310,
+      "source": "https://en.wikipedia.org/wiki/The_Shard",
+      "note": "309.6 m"
+    },
+    {
+      "name": "Statue of Liberty",
+      "value": 93,
+      "source": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+      "note": "Ground to torch, including pedestal"
+    }
+  ]
+}

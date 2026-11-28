@@ -1,0 +1,37 @@
+{
+  "number": 6,
+  "date": "2026-12-05",
+  "title": "What share is it?",
+  "type": "pies",
+  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "items": [
+    {
+      "name": "Earth covered by ocean",
+      "subtitle": "Share of the planet's surface covered by sea.",
+      "value": 71,
+      "source": "https://en.wikipedia.org/wiki/Ocean",
+      "note": "70.8%"
+    },
+    {
+      "name": "Air that is nitrogen",
+      "subtitle": "Share of dry air, by volume.",
+      "value": 78,
+      "source": "https://en.wikipedia.org/wiki/Atmosphere_of_Earth",
+      "note": "78.08%"
+    },
+    {
+      "name": "UK land that is Scotland",
+      "subtitle": "Scotland's share of the UK's land area.",
+      "value": 32,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "Worked out: 78,803 of 244,381 km² = 32.2%"
+    },
+    {
+      "name": "Moon we can see from Earth",
+      "subtitle": "Share of the Moon's surface ever visible from Earth.",
+      "value": 59,
+      "source": "https://en.wikipedia.org/wiki/Far_side_of_the_Moon",
+      "note": "About 59%, thanks to libration"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Gutfeel",
+  "short_name": "Gutfeel",
+  "description": "Four answers a day. Drag to guess, then watch the truth land.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F6F1E7",
+  "theme_color": "#F6F1E7",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
