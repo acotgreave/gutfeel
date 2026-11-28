@@ -38,7 +38,7 @@ Then open http://localhost:8000. Add `?date=2026-12-05` to the address to play a
 
 ## Deploying
 
-The workflow in `.github/workflows/pages.yml` tests and deploys to GitHub Pages on every push to `main`. Switch it on once in the repo: **Settings → Pages → Source: GitHub Actions**. (Pages on a private repo needs a paid GitHub plan; Cloudflare Pages is a free alternative.)
+GitHub Pages serves the `main` branch directly (**Settings → Pages → Source: Deploy from a branch → main, / (root)**), at https://gutfeel.howtospeakdata.com. Every push to `main` is live a minute or two later. The Test workflow checks scoring and every puzzle file on each push.
 
 Before launch, set `previewAll: false` in `js/config.js`.
 
