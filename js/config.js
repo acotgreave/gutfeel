@@ -16,6 +16,9 @@ export const CONFIG = {
   // The science page on HowToSpeakData.com, unlocked as a reward.
   scienceUrl: 'https://www.howtospeakdata.com/gutfeel-science',
 
+  // The charts explainer and books page, linked from the footer on results and every other page.
+  chartsUrl: 'https://howtospeakdata.com/gutfeel/',
+
   // Days played before the science reward pops up.
   scienceAfterDays: 7,
 

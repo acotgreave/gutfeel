@@ -1,4 +1,4 @@
-// Pies: four questions, one slice each. Reveal per pie: guess mark, truth line, slice sweeps, number.
+// Pies: four questions, one slice each. Reveal per pie: guess mark, slice sweeps, then the truth line and number.
 import { el, svgEl, clamp } from '../util.js';
 import { scorePie } from '../score.js';
 
@@ -78,7 +78,7 @@ export function createPies(root, puzzle) {
       v.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);
       const [tx, ty] = pt(it.value);
       v.tline.setAttribute('x2', tx); v.tline.setAttribute('y2', ty);
-      v.tline.style.opacity = it.stage >= 2 ? 1 : 0;
+      v.tline.style.opacity = it.stage >= 4 ? 1 : 0;
       v.g.textContent = `${it.guess}%`;
       v.t.textContent = `→ ${it.value}%`;
       v.t.style.opacity = it.stage >= 4 ? 1 : 0;
@@ -111,7 +111,6 @@ export function createPies(root, puzzle) {
       locked = true; draw();
       for (const it of items) {
         await run.wait('mark'); it.stage = 1; draw();
-        await run.wait('line'); it.stage = 2; draw();
         await run.wait('move'); it.stage = 3; await Promise.race([tween(it, run.dur('land')), run.skipped()]);
         it.stage = 4; it.shown = it.value; draw();
         await run.wait('gap');

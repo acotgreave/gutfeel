@@ -1,6 +1,6 @@
 // Then and now: a slope chart. The earlier year is given; drag each later point.
-// Reveal per line: hollow dot at the guess, solid dot at the truth, the line swings leaving
-// a ghost, a wedge and a miss bar, then the number with the signed miss. Tap a line to focus it.
+// Reveal per line: hollow dot at the guess, the line swings leaving a ghost, a wedge and a miss bar,
+// then the solid dot at the truth and the number with the signed miss. Tap a line to focus it.
 import { el, svgEl, fmt, clamp, niceRange, spread } from '../util.js';
 import { scoreSlope } from '../score.js';
 
@@ -132,7 +132,7 @@ export function createSlopes(root, puzzle) {
       v.pt.style.display = locked ? 'none' : '';
       v.pt.setAttribute('aria-valuenow', it.guess);
       v.gdot.setAttribute('cy', Y(it.guess)); v.gdot.style.opacity = it.stage >= 1 ? 1 : 0;
-      v.tdot.setAttribute('cy', Y(it.value)); v.tdot.style.opacity = it.stage >= 2 ? 1 : 0;
+      v.tdot.setAttribute('cy', Y(it.value)); v.tdot.style.opacity = it.stage >= 4 ? 1 : 0;
       v.ghost.setAttribute('y2', Y(it.guess)); v.ghost.style.opacity = moving ? 0.6 : 0;
       v.wedge.setAttribute('points', `${XL},${Y(it.then)} ${XR},${Y(it.guess)} ${XR},${y}`);
       v.wedge.style.opacity = moving ? 1 : 0;
@@ -202,7 +202,6 @@ export function createSlopes(root, puzzle) {
       for (const it of order) {
         active = items.indexOf(it); draw();
         await run.wait('mark'); it.stage = 1; draw();
-        await run.wait('line'); it.stage = 2; draw();
         await run.wait('move'); it.stage = 3; await Promise.race([tween(it, run.dur('land')), run.skipped()]);
         it.stage = 4; it.shown = it.value; draw();
         await run.wait('gap');

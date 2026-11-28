@@ -189,7 +189,20 @@ async function showResult(foot, puzzle, result, date) {
     ul.append(li);
   });
   src.append(ul, el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
-  foot.append(src);
+  foot.append(src, bookFooter());
+}
+
+// ---------- the books plug: on results and every page, never mid-game ----------
+function bookFooter() {
+  const a = el('a', { class: 'bookfoot', href: CONFIG.chartsUrl, target: '_blank', rel: 'noopener' });
+  const covers = el('span', { class: 'covers' });
+  [['big-book-of-dashboards', 'The Big Book of Dashboards'], ['dashboards-that-deliver', 'Dashboards That Deliver']]
+    .forEach(([f, t]) => covers.append(el('img', { src: `img/${f}.jpg`, alt: t, width: 40, height: 40, loading: 'lazy' })));
+  const txt = el('span', { class: 'bftext' });
+  txt.append('Want to build charts? ', el('span', { class: 'bfcta' }, 'Click here.'));
+  a.append(covers, txt);
+  a.addEventListener('click', () => track('books_clicked', { from: location.hash || '#/' }));
+  return a;
 }
 
 // ---------- science reward ----------
@@ -364,6 +377,7 @@ async function route() {
     else if (name === 'support') showSupport();
     else if (name === 'play' && arg) await showGame(arg);
     else await showGame(todaysDate());
+    if (board === null) view.append(bookFooter());
   } catch (e) {
     view.innerHTML = '';
     view.append(el('div', { class: 'card prose' }, `Something went wrong loading this puzzle. ${e.message}`));

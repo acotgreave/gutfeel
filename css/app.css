@@ -158,6 +158,13 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .prose p { margin: 0 0 10px; font-size: 15px; }
 .prose .btn { margin-top: 6px; }
 
+.bookfoot { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 14px 4px 4px; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; color: var(--muted); }
+.foot .bookfoot { margin-top: 8px; }
+.bookfoot .covers { display: flex; gap: 6px; flex: none; }
+.bookfoot img { width: 40px; height: 40px; border-radius: 4px; display: block; box-shadow: 0 1px 2px rgba(27, 27, 31, .18); }
+.bfcta { color: var(--accText); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.bookfoot:hover .bfcta { color: var(--ink); }
+
 .modal { border: 0; border-radius: 24px; padding: 24px; max-width: 360px; background: var(--bg); color: var(--ink); }
 .modal::backdrop { background: rgba(27, 27, 31, .5); }
 .modal h2 { font-size: 26px; margin-bottom: 8px; }

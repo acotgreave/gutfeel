@@ -1,4 +1,4 @@
-// Bars: one given bar, four to drag. Reveal: guess mark, truth line, bar moves, number; then sort.
+// Bars: one given bar, four to drag. Reveal: guess mark, bar moves, then the truth line and number; then sort.
 import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
 
@@ -19,7 +19,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
     ...it, i, guess: start,
     rank: ranked.findIndex((r) => r.i === i),
     shuf: shuffled.findIndex((r) => r.i === i),
-    stage: 0,   // 0 none, 1 guess marked, 2 truth line, 3 moving, 4 landed
+    stage: 0,   // 0 none, 1 guess marked, 3 moving, 4 landed (truth line and number)
   }));
   let locked = false, sorted = false;
 
@@ -87,7 +87,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
     if (!W) return;
     const gx = (it.guess / max) * W, ax = (it.value / max) * W;
     const lw = e.gval.offsetWidth, aw = e.aval.offsetWidth;
-    const lineShown = it.stage >= 2;
+    const lineShown = it.stage >= 4;
     const pad = locked ? 6 : 14;
     const fits = (x) => x >= 0 && x + lw <= W;
     const hits = (x) => lineShown && x < ax + 4 && x + lw > ax - 4;
@@ -119,7 +119,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
       e.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);
       e.aline.style.left = pct(it.value) + '%';
-      e.aline.style.opacity = it.stage >= 2 ? 1 : 0;
+      e.aline.style.opacity = it.stage >= 4 ? 1 : 0;
       e.aval.textContent = fmt(it.value, dec);
       e.aval.style.opacity = it.stage >= 4 ? 1 : 0;
       e.plot.classList.toggle('live', !locked);
@@ -144,7 +144,6 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       const order = items.slice().sort((a, b) => a.shuf - b.shuf);
       for (const it of order) {
         await run.wait('mark'); it.stage = 1; draw();
-        await run.wait('line'); it.stage = 2; draw();
         await run.wait('move'); it.stage = 3; draw();
         await run.wait('land'); it.stage = 4; draw();
         await run.wait('gap');
