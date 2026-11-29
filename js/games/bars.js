@@ -36,10 +36,10 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
 
   const given = el('div', { class: 'brow' });
   given.style.top = '0px';
-  given.innerHTML = `<div class="blab"></div><div class="bplot"><div class="bar given"></div><div class="givenlab"></div></div>`;
+  given.innerHTML = `<div class="blab"></div><div class="bplot"><div class="bar given"><div class="givenlab"></div></div></div>`;
   given.querySelector('.blab').textContent = puzzle.anchor.name;
   given.querySelector('.bar').style.width = pct(puzzle.anchor.value) + '%';
-  given.querySelector('.givenlab').textContent = `${fmt(puzzle.anchor.value, dec)} · given`;
+  given.querySelector('.givenlab').textContent = fmt(puzzle.anchor.value, dec);
   chart.append(given);
 
   const rows = items.map((it) => {
