@@ -6,7 +6,7 @@ const TYPE_LABEL = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now' };
 export function shareText(puzzle, result) {
   const rows = result.squares.map((n) => '\u{1F7E7}'.repeat(n) + '⬜'.repeat(5 - n)).join('\n');
   const num = String(puzzle.number).padStart(3, '0');
-  return `${CONFIG.siteName} #${num} · ${TYPE_LABEL[puzzle.type]} · ${result.score}%\n${rows}\n${CONFIG.siteUrl}`;
+  return `${CONFIG.siteName} #${num} · ${TYPE_LABEL[puzzle.type]}${result.easy ? ' · Easy' : ''} · ${result.score}%\n${rows}\n${CONFIG.siteUrl}`;
 }
 
 export async function share(text) {

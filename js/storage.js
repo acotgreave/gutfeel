@@ -13,8 +13,8 @@ function save(s) {
 export function state() {
   const s = load();
   s.results ??= {};      // date -> { score, scores[], guesses[], squares[], type, number, live, percentile? }
-  s.settings ??= { hand: 'right', speed: 'calm', skip: true, reduce: false };
-  s.flags ??= {};        // scienceShown, onboarded
+  s.settings ??= { hand: 'right', speed: 'calm', skip: true, reduce: false, easy: false };
+  s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes
   s.playerId ??= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
   save(s);
   return s;
@@ -29,6 +29,13 @@ export function saveResult(date, result) {
 export function setSetting(key, value) {
   const s = state();
   s.settings[key] = value;
+  save(s);
+}
+
+// Forget the tutorial tips (first-play hints, the drag hand, How to play on first visit) so they show again.
+export function resetTips() {
+  const s = state();
+  for (const k of Object.keys(s.flags)) if (k.startsWith('tip_') || k === 'onboarded') delete s.flags[k];
   save(s);
 }
 

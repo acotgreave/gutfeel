@@ -1,7 +1,7 @@
 // Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
 import { CONFIG } from './config.js';
 import { $, el, fmt, todayISO, prettyDate } from './util.js';
-import { state, saveResult, setSetting, setFlag, streaks } from './storage.js';
+import { state, saveResult, setSetting, setFlag, resetTips, streaks } from './storage.js';
 import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
@@ -67,8 +67,9 @@ function makeRun() {
 }
 
 // ---------- the game ----------
-// ?easy=1 in the address shows the numbers while you guess (the original, easier game).
-const EASY = ['1', 'true', 'yes', ''].includes(new URLSearchParams(location.search).get('easy') ?? 'off');
+// Easy mode shows the numbers while you guess (the original, easier game): the Settings switch, or ?easy=1 in the address.
+const EASY_URL = ['1', 'true', 'yes', ''].includes(new URLSearchParams(location.search).get('easy') ?? 'off');
+const easyOn = () => EASY_URL || !!state().settings.easy;
 
 const FIRST_HINT = {
   bars: 'No numbers here. Size each orange bar by eye against the black one.',
@@ -92,8 +93,9 @@ async function showGame(date) {
   else if (isPreview()) head.append(el('div', { class: 'pastnote' }, `Preview: the first puzzle goes live on ${prettyDate(index[0].date)}.`));
   head.append(el('h1', {}, puzzle.title));
   head.append(el('p', { class: 'sub' }, puzzle.subtitle));
-  // the first time you meet each chart type, say once that there are no numbers to read
-  const firstOfType = !prior && !Object.values(s.results).some((r) => r.type === puzzle.type);
+  // the first time you meet each chart type, say once that there are no numbers to read, and show the drag
+  const EASY = easyOn();
+  const firstOfType = !prior && !s.flags[`tip_${puzzle.type}`];
   if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[puzzle.type]));
   view.append(head);
 
@@ -112,10 +114,12 @@ async function showGame(date) {
   }
 
   track('puzzle_opened', { date, type: puzzle.type });
+  if (firstOfType) showDragHint(stage, puzzle.type);
   const go = el('button', { class: 'btn primary', type: 'button' }, 'Am I right?');
   foot.append(go);
   go.addEventListener('click', async () => {
     go.remove();
+    setFlag(`tip_${puzzle.type}`);
     track('guesses_locked', { date, type: puzzle.type });
     const run = makeRun();
     activeRun = run;
@@ -136,7 +140,7 @@ async function showGame(date) {
       number: puzzle.number, type: puzzle.type, live: date === todayISO(),
       guesses: board.guesses(), scores,
       squares: order.map((i) => squares(scores[i])),
-      score: dayScore(scores), at: Date.now(),
+      score: dayScore(scores), at: Date.now(), ...(EASY ? { easy: true } : {}),
     };
     saveResult(date, result);
     track('score', { date, type: puzzle.type, score: result.score });
@@ -144,6 +148,28 @@ async function showGame(date) {
     const api = await postResult(date, state().playerId, result.score, scores);
     if (api?.percentile != null) { result.percentile = api.percentile; result.players = api.players; saveResult(date, result); showResult(foot, puzzle, result, date); }
     maybeScienceReward();
+  });
+}
+
+// A hand on the first handle, nudging left and right (up and down on slopes), until you touch the chart.
+function showDragHint(stage, type) {
+  requestAnimationFrame(() => {
+    const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring')]
+      .map((h) => ({ h, box: h.getBoundingClientRect() })).filter((o) => o.box.width);
+    if (!handles.length) return;
+    handles.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
+    const { box } = handles[0], sb = stage.getBoundingClientRect();
+    const hint = el('div', { class: `draghint ${type === 'slopes' ? 'vertical' : ''}`, 'aria-hidden': 'true' });
+    hint.innerHTML = `<svg viewBox="0 0 56 64" width="56" height="64">
+      <g class="arrows"><path d="M9 14 4 20l5 6M47 14l5 6-5 6"/></g>
+      <path class="hand" d="M25 10a3.5 3.5 0 0 1 7 0v17l1-1a3.5 3.5 0 0 1 6 2v1a3.5 3.5 0 0 1 6 2v2a3.5 3.5 0 0 1 5 3v9c0 8-6 14-14 14h-3c-5 0-9-3-11-7l-7-12a3.5 3.5 0 0 1 6-4l4 5z"/>
+    </svg>`;
+    hint.style.left = box.left - sb.left + box.width / 2 + 'px';
+    hint.style.top = box.top - sb.top + box.height / 2 + 'px';
+    stage.append(hint);
+    const off = () => { hint.remove(); stage.removeEventListener('pointerdown', off); stage.removeEventListener('keydown', off); };
+    stage.addEventListener('pointerdown', off);
+    stage.addEventListener('keydown', off);
   });
 }
 
@@ -337,8 +363,15 @@ function showSettings() {
     seg('Reveal speed', 'How fast the answers land', 'speed', [['calm', 'Calm'], ['quick', 'Quick']]),
     tog('Tap to skip the reveal', 'Tap the chart to jump to the result', 'skip'),
     tog('Reduce motion', 'Show answers without animation', 'reduce'),
+    tog('Easy mode', 'Show the numbers while you guess. Your shared result says Easy', 'easy'),
   );
   v.append(card);
+  const tips = el('div', { class: 'card setcard' });
+  const rb = el('button', { type: 'button', class: 'setlink setbtn' }, 'Reset tutorial tips');
+  const done = el('div', { class: 'sh', 'aria-live': 'polite' });
+  rb.addEventListener('click', () => { resetTips(); done.textContent = 'Done. The tips will show again on your next puzzle of each kind.'; });
+  tips.append(rb, done);
+  v.append(tips);
   const links = el('div', { class: 'card setcard' });
   links.append(el('a', { href: '#/how', class: 'setlink' }, 'How to play'), el('a', { href: '#/support', class: 'setlink' }, 'Support, feedback and sources'));
   v.append(links);

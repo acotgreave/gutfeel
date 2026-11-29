@@ -153,9 +153,22 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .seg { display: flex; border: 1.5px solid var(--ink); border-radius: 14px; overflow: hidden; flex: none; }
 .seg button { height: 34px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.setrow input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--acc); }
+.setrow input[type=checkbox] { flex: none; width: 24px; height: 24px; accent-color: var(--acc); }
 .setlink { display: block; padding: 14px 0; font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--grid); }
 .setlink:last-child { border-bottom: 0; }
+.setbtn { width: 100%; text-align: left; background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.setcard > .sh:empty { display: none; }
+.setcard > .sh { padding: 0 0 12px; }
+.stage { position: relative; }
+.draghint { position: absolute; z-index: 5; pointer-events: none; transform: translate(-28px, -6px); }
+.draghint svg { display: block; overflow: visible; animation: nudge-x 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
+.draghint.vertical svg { animation-name: nudge-y; }
+.draghint.vertical .arrows { transform: rotate(90deg); transform-origin: 28px 20px; }
+.draghint .hand { fill: #FFFFFF; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.draghint .arrows path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes nudge-x { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+@keyframes nudge-y { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .draghint svg { animation: none; } }
 .prose p { margin: 0 0 10px; font-size: 15px; }
 .prose .btn { margin-top: 6px; }
 
