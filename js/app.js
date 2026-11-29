@@ -1,7 +1,7 @@
 // Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
 import { CONFIG } from './config.js';
 import { $, el, fmt, todayISO, prettyDate } from './util.js';
-import { state, saveResult, setSetting, setFlag, resetTips, streaks } from './storage.js';
+import { state, saveResult, setSetting, setFlag, resetTips, clearResult, clearResults, streaks } from './storage.js';
 import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
@@ -70,6 +70,14 @@ function makeRun() {
 // Easy mode shows the numbers while you guess (the original, easier game): the Settings switch, or ?easy=1 in the address.
 const EASY_URL = ['1', 'true', 'yes', ''].includes(new URLSearchParams(location.search).get('easy') ?? 'off');
 const easyOn = () => EASY_URL || !!state().settings.easy;
+
+// Tester mode: open ?tester=1 once and this browser sees every puzzle and can replay any of them.
+// ?tester=0 (or the button in Settings) turns it off. Plays of future puzzles are never sent to the results service.
+{
+  const t = new URLSearchParams(location.search).get('tester');
+  if (t != null) setFlag('tester', !['0', 'false', 'no', 'off'].includes(t));
+}
+const isTester = () => !!state().flags.tester;
 
 const FIRST_HINT = {
   bars: 'No numbers here. Size each orange bar by eye against the black one.',
@@ -211,6 +219,11 @@ async function showResult(foot, puzzle, result, date) {
   });
   acts.append(sb);
   foot.append(acts, toast);
+  if (isTester()) {
+    const again = el('button', { class: 'btn ghost', type: 'button' }, 'Play again (tester)');
+    again.addEventListener('click', () => { clearResult(date); showGame(date); window.scrollTo(0, 0); });
+    foot.append(again);
+  }
 
   const next = index.find((p) => p.date > date);
   if (date === todaysDate() && next) foot.append(el('div', { class: 'nextup' }, `Next: ${TYPE_NAME[next.type]} on ${prettyDate(next.date, { weekday: 'long' })}`));
@@ -305,7 +318,7 @@ function showArchive() {
   const s = state();
   const today = todaysDate();
   const list = el('div', { class: 'archive' });
-  const visible = index.filter((p) => CONFIG.previewAll || p.date <= today).slice().reverse();
+  const visible = index.filter((p) => CONFIG.previewAll || isTester() || p.date <= today).slice().reverse();
   visible.forEach((p) => {
     const r = s.results[p.date];
     const a = el('a', { class: 'card arow', href: `#/play/${p.date}` });
@@ -317,6 +330,7 @@ function showArchive() {
   });
   v.append(list);
   if (CONFIG.previewAll) v.append(el('p', { class: 'note' }, 'Testing mode: every puzzle is open. Set previewAll to false in js/config.js before launch.'));
+  else if (isTester()) v.append(el('p', { class: 'note' }, 'Tester mode: every puzzle is open, including future ones. Turn it off in Settings.'));
 }
 
 function showSettings() {
@@ -358,6 +372,16 @@ function showSettings() {
   rb.addEventListener('click', () => { resetTips(); done.textContent = 'Done. The tips will show again on your next puzzle of each kind.'; });
   tips.append(rb, done);
   v.append(tips);
+  if (isTester()) {
+    const t = el('div', { class: 'card setcard' });
+    const note = el('div', { class: 'sh', 'aria-live': 'polite' });
+    const clear = el('button', { type: 'button', class: 'setlink setbtn' }, 'Clear all my results');
+    clear.addEventListener('click', () => { clearResults(); note.textContent = 'Cleared. Every puzzle can be played again.'; });
+    const leave = el('button', { type: 'button', class: 'setlink setbtn' }, 'Leave tester mode');
+    leave.addEventListener('click', () => { setFlag('tester', false); showSettings(); });
+    t.append(el('div', { class: 'sl tester' }, 'Tester mode is on'), clear, leave, note);
+    v.append(t);
+  }
   const links = el('div', { class: 'card setcard' });
   links.append(el('a', { href: '#/how', class: 'setlink' }, 'How to play'), el('a', { href: '#/support', class: 'setlink' }, 'Support, feedback and sources'));
   v.append(links);

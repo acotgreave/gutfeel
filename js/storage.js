@@ -14,7 +14,7 @@ export function state() {
   const s = load();
   s.results ??= {};      // date -> { score, scores[], guesses[], squares[], type, number, live, percentile? }
   s.settings ??= { hand: 'right', speed: 'calm', skip: true, reduce: false, easy: false };
-  s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes
+  s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes, tester
   s.playerId ??= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
   save(s);
   return s;
@@ -23,6 +23,18 @@ export function state() {
 export function saveResult(date, result) {
   const s = state();
   s.results[date] = result;
+  save(s);
+}
+
+// Tester mode only: forget one day's result, or all of them, so a puzzle can be played again.
+export function clearResult(date) {
+  const s = state();
+  delete s.results[date];
+  save(s);
+}
+export function clearResults() {
+  const s = state();
+  s.results = {};
   save(s);
 }
 
