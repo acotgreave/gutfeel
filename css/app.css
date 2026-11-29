@@ -138,10 +138,6 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .hbar .fill.pies { background: var(--ink); }
 .hbar .fill.slopes { background: var(--accText); }
 .hbar .v { width: 40px; text-align: right; font-weight: 600; }
-.cols { display: flex; align-items: flex-end; gap: 8px; height: 96px; margin-top: 12px; }
-.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
-.cbar { width: 100%; background: var(--acc); border-radius: 4px 4px 0 0; min-height: 2px; }
-.col .k { color: var(--muted); font-weight: 400; }
 .archive { display: flex; flex-direction: column; gap: 8px; }
 .arow { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; padding: 12px 16px; }
 .at { font-weight: 600; }

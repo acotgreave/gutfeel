@@ -297,21 +297,6 @@ function showStats() {
     byType.append(row);
   });
   v.append(byType);
-
-  const dist = el('div', { class: 'card' });
-  dist.append(el('h3', {}, 'Squares filled'), el('small', {}, 'How many of five, across every answer'));
-  const counts = [0, 0, 0, 0, 0, 0];
-  res.forEach(([, r]) => r.squares.forEach((n) => counts[n]++));
-  const mx = Math.max(1, ...counts);
-  const cols = el('div', { class: 'cols' });
-  counts.forEach((n, i) => {
-    const c = el('div', { class: 'col' });
-    const b = el('div', { class: 'cbar' }); b.style.height = Math.round((n / mx) * 64) + 'px';
-    c.append(el('span', {}, String(n)), b, el('span', { class: 'k' }, String(i)));
-    cols.append(c);
-  });
-  dist.append(cols);
-  v.append(dist);
 }
 
 function showArchive() {
