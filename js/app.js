@@ -170,7 +170,7 @@ function showDragHint(stage, type) {
     const { box } = handles[0], sb = stage.getBoundingClientRect();
     const hint = el('div', { class: `draghint ${type === 'slopes' ? 'vertical' : ''}`, 'aria-hidden': 'true' });
     hint.innerHTML = `<svg viewBox="0 0 56 64" width="56" height="64">
-      <g class="arrows"><path d="M9 14 4 20l5 6M47 14l5 6-5 6"/></g>
+      <g class="arrows"><path d="${type === 'slopes' ? 'M22 -2l6-6 6 6M22 68l6 6 6-6' : 'M9 14 4 20l5 6M47 14l5 6-5 6'}"/></g>
       <path class="hand" d="M25 10a3.5 3.5 0 0 1 7 0v17l1-1a3.5 3.5 0 0 1 6 2v1a3.5 3.5 0 0 1 6 2v2a3.5 3.5 0 0 1 5 3v9c0 8-6 14-14 14h-3c-5 0-9-3-11-7l-7-12a3.5 3.5 0 0 1 6-4l4 5z"/>
     </svg>`;
     hint.style.left = box.left - sb.left + box.width / 2 + 'px';
@@ -399,6 +399,8 @@ function showHow() {
     <p>Each answer scores up to 100% and fills up to five squares. Bars are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
     <p>Play every day to build a streak. Old puzzles in the archive are there for fun, but don't count towards it.</p>`;
   v.append(c);
+  const play = el('a', { class: 'btn primary playnow', href: '#/' }, 'Play now');
+  v.append(play);
 }
 
 function showSupport() {
@@ -416,6 +418,7 @@ function showSupport() {
   const priv = el('div', { class: 'card prose' });
   priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and a random anonymous id are sent, to work out how you compare with other players.</p>`;
   v.append(tip, contact, priv);
+  v.append(el('p', { class: 'note version' }, `Gutfeel version ${CONFIG.version}`));
 }
 
 // ---------- router ----------
@@ -442,7 +445,8 @@ async function route() {
 async function start() {
   await loadIndex();
   const s = state();
-  if (!s.flags.onboarded) { setFlag('onboarded'); location.hash = '#/how'; }
+  // a first visit goes straight to the puzzle: the first-play hint and drag hand do the explaining
+  if (!s.flags.onboarded) setFlag('onboarded');
   else if (s.flags.lastSeen && s.flags.lastSeen !== todayISO()) track('returned');
   setFlag('lastSeen', todayISO());
   window.addEventListener('hashchange', route);

@@ -5,6 +5,7 @@
 - Every new design iteration of the game gets its own published artifact page as well as a commit.
 - Plain HTML, CSS and ES modules; no build step and no framework. Keep it that way unless asked.
 - Puzzles come only from `data/questions.csv` via `scripts/build_puzzles.py`; never hand-edit `puzzles/*.json`.
+- Bump `version` in `js/config.js` (shown on the Support page) with every push to `main`.
 - Run `npm test` before committing. The puzzle checks encode the picking rules (anchor largest, answers at least 8% of it, pies 10-90%).
 - The game must never look like a data-viz lesson. The science page is a reward, unlocked after several days played.
 - British English in all player-facing text.
@@ -14,7 +15,7 @@
 - Hosting: GitHub Pages from `main`, root, custom domain `gutfeel.howtospeakdata.com` (CNAME `gutfeel` → `acotgreave.github.io` is live at the DNS host). The Actions-based deploy kept failing ("No artifacts named github-pages"), so it was removed; `.github/workflows/test.yml` only runs tests.
 - Pages is in branch mode (`build_type: legacy`) with a `CNAME` file in the repo; HTTPS is enforced. Done 28 Nov 2026.
 - The charts explainer and books plug lives on the main site at https://howtospeakdata.com/gutfeel/ (`src/pages/gutfeel.astro` in the howtospeakdata-website repo). Both `chartsUrl` (the footer on results and every non-play page) and `scienceUrl` (the reward after 4 days played, `scienceAfterDays`) point there.
-- `js/config.js`: `tipUrl` and `contactEmail` are set. `analytics` is still empty (visitor analytics planned for about 6 Dec 2026, after friends testing). `previewAll` is true for testing; set false at launch (first puzzle 30 Nov 2026).
+- `js/config.js`: `tipUrl` and `contactEmail` are set. `analytics` is still empty (visitor analytics planned for about 6 Dec 2026, after friends testing). `previewAll` is false since 29 Nov 2026 (testers use `?tester=1`).
 - Results service: the Cloudflare Worker in `worker/` is live at https://gutfeel-api.howtospeakdata.workers.dev (D1 database `gutfeel`, Andy's Cloudflare account), and `apiBase` points at it. It stores one score per player per day and returns "better than X%". `worker/wrangler.toml` is gitignored; recreate it from the example with database id `bbd3412c-4faf-44f5-be2d-31d46c489efe`. Run wrangler from Andy's terminal (`npx wrangler@4 ...`); the agent shell doesn't see his login. The game only posts results for today or earlier, never preview days.
 - Tester mode: `?tester=1` (sticky per browser, `?tester=0` or Settings to leave) opens every puzzle in the archive and adds Play again and Clear all my results. `?easy=1` or the Settings switch shows the numbers; easy shares say "Easy".
 - Each new design iteration is also published as its own Claude artifact page (M1–M15 so far) and logged in the design diary.

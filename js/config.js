@@ -23,7 +23,10 @@ export const CONFIG = {
   scienceAfterDays: 4,
 
   // Testing: open every puzzle in the archive, including future ones. Set to false before launch.
-  previewAll: true,
+  previewAll: false,
+
+  // Shown at the foot of the Support page. Bump it with every push to main.
+  version: '1.0 (29 Nov 2026)',
 
   // Share text
   siteName: 'gutfeel',
