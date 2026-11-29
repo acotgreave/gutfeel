@@ -52,7 +52,7 @@ small { font-size: 12px; color: var(--muted); }
 .sources a { color: var(--accText); }
 
 /* ----- bars ----- */
-.axisname { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.axisname { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-align: right; }
 .bars { position: relative; }
 .gridlayer { position: absolute; left: 78px; right: 0; top: 0; bottom: 0; border-left: 2px solid var(--ink); }
 .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
@@ -68,14 +68,16 @@ small { font-size: 12px; color: var(--muted); }
 .handle { position: absolute; top: 15px; width: 16px; height: 16px; margin-left: -8px; border-radius: 8px; background: var(--card); border: 3px solid var(--acc); }
 .gval { position: absolute; top: 15px; font-size: 12px; font-weight: 600; color: var(--accText); white-space: nowrap; transition: color 400ms; }
 .gval.onbar { color: var(--ink); }
+.gval.above { top: -4px; font-size: 11px; line-height: 1; }
 .gdash { position: absolute; top: 11px; height: 24px; width: 0; margin-left: -1px; border-left: 2px dashed var(--ink); opacity: 0; transition: opacity 300ms; z-index: 1; }
 .gdash.inside { border-left-color: rgba(255, 255, 255, .9); }
 .aline { position: absolute; top: 11px; height: 24px; width: 3px; margin-left: -1px; background: var(--ink); border-radius: 2px; opacity: 0; transition: opacity 250ms; }
 .aval { position: absolute; top: -4px; font-size: 11px; font-weight: 600; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 250ms; }
-.ticks { display: flex; margin-top: 4px; }
+.ticks { display: flex; }
 .ticks .sp { width: 78px; flex: none; }
-.ticks .tk { flex: 1; position: relative; height: 18px; border-top: 2px solid var(--ink); margin-left: 2px; }
+.ticks .tk { flex: 1; position: relative; height: 18px; border-top: 2px solid var(--ink); margin-left: 0; }
 .ticks span { position: absolute; top: 3px; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
+.ticks span.unit { left: 0; transform: none; white-space: nowrap; }
 
 /* ----- pies ----- */
 .piegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

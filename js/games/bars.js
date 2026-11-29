@@ -27,7 +27,9 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
 
   root.innerHTML = '';
   const card = el('section', { class: 'card chartcard', 'aria-label': 'Bar chart' });
-  card.append(el('div', { class: 'axisname' }, `${puzzle.unit[0].toUpperCase()}${puzzle.unit.slice(1)}`));
+  const unitName = `${puzzle.unit[0].toUpperCase()}${puzzle.unit.slice(1)}`;
+  // the unit sits above the given value (where the eye is), and again on the axis at zero
+  card.append(el('div', { class: 'axisname' }, unitName));
   const chart = el('div', { class: 'bars' });
   chart.style.height = (items.length + 1) * ROW + 'px';
   const grid = el('div', { class: 'gridlayer' });
@@ -77,7 +79,9 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   const ticks = el('div', { class: 'ticks' });
   ticks.innerHTML = '<div class="sp"></div><div class="tk"></div>';
   const tk = ticks.querySelector('.tk');
+  tk.append(el('span', { class: 'unit' }, unitName));
   for (const t of marks) {
+    if (t === 0) continue;   // the unit label stands at zero
     const s = el('span', {}, fmt(t, t % 1 ? dec || 1 : 0));
     s.style.left = pct(t) + '%';
     if (t >= max - 1e-9) s.style.transform = 'translateX(-100%)';
@@ -91,23 +95,36 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
     if (!W) return;
     const gx = (it.guess / max) * W, ax = (it.value / max) * W;
     const lw = e.gval.offsetWidth, aw = e.aval.offsetWidth;
-    const lineShown = it.stage >= 4;
-    const pad = locked ? 6 : 14;
-    const fits = (x) => x >= 0 && x + lw <= W;
-    const hits = (x) => lineShown && x < ax + 4 && x + lw > ax - 4;
-    const right = gx + pad, left = gx - pad - lw;
-    let x;
-    const [first, second] = lefty ? [left, right] : [right, left];   // left-handers read the number left of the handle
-    if (fits(first) && !hits(first)) x = first;
-    else if (fits(second) && !hits(second)) x = second;
-    else {
-      const beyond = Math.max(gx, ax) + pad, before = Math.min(gx, ax) - pad - lw;
-      x = fits(beyond) ? beyond : fits(before) ? before : clamp(right, 0, W - lw);
+    e.gval.classList.toggle('above', locked);
+    if (!locked) {
+      // while dragging (easy mode): beside the handle, on the reading side
+      const right = gx + 14, left = gx - 14 - lw;
+      const fits = (x) => x >= 0 && x + lw <= W;
+      const [first, second] = lefty ? [left, right] : [right, left];
+      const x = fits(first) ? first : fits(second) ? second : clamp(right, 0, W - lw);
+      e.gval.style.left = x + 'px';
+      e.gval.classList.toggle('onbar', x + lw / 2 < gx);
+      e.aval.style.left = clamp(ax - aw / 2, 0, W - aw) + 'px';
+      return;
     }
-    e.gval.style.left = x + 'px';
-    const barEnd = it.stage >= 3 ? ax : gx;
-    e.gval.classList.toggle('onbar', x + lw / 2 < barEnd);
-    e.aval.style.left = clamp(ax - aw / 2, 0, W - aw) + 'px';
+    // after "Am I right?": both numbers sit above the bar, each tied to its own line.
+    // The left-hand line's number ends at its line; the right-hand line's number starts at its line.
+    e.gval.classList.remove('onbar');
+    let g, a;
+    if (it.stage < 4) {
+      g = clamp(gx - lw / 2, 0, W - lw);
+      a = clamp(ax - aw / 2, 0, W - aw);
+    } else if (gx <= ax) {
+      g = clamp(gx - lw + 1, 0, W - lw);
+      a = clamp(ax - 1, 0, W - aw);
+      if (g + lw + 6 > a) a = Math.min(W - aw, g + lw + 6);   // squeezed at the left edge: nudge the actual along
+    } else {
+      a = clamp(ax - aw + 1, 0, W - aw);
+      g = clamp(gx - 1, 0, W - lw);
+      if (a + aw + 6 > g) g = Math.min(W - lw, a + aw + 6);
+    }
+    e.gval.style.left = g + 'px';
+    e.aval.style.left = a + 'px';
   }
 
   function draw() {
