@@ -112,7 +112,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       e.handle.style.left = pct(it.guess) + '%';
       e.handle.hidden = locked;
       e.gval.textContent = fmt(it.guess, dec);
-      e.gval.style.visibility = locked ? '' : 'hidden';   // your number only shows once you've committed
+      e.gval.style.visibility = it.stage >= 1 ? '' : 'hidden';   // your number appears as this bar's reveal starts
       e.gdash.style.left = pct(it.guess) + '%';
       e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
       e.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);

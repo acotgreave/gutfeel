@@ -80,7 +80,7 @@ export function createPies(root, puzzle) {
       v.tline.setAttribute('x2', tx); v.tline.setAttribute('y2', ty);
       v.tline.style.opacity = it.stage >= 4 ? 1 : 0;
       v.g.textContent = `${it.guess}%`;
-      v.g.style.visibility = locked ? '' : 'hidden';   // judge the angle, not the number
+      v.g.style.visibility = it.stage >= 1 ? '' : 'hidden';   // your number appears as this pie's reveal starts
       v.t.textContent = `→ ${it.value}%`;
       v.t.style.opacity = it.stage >= 4 ? 1 : 0;
       v.svg.classList.toggle('done', locked);

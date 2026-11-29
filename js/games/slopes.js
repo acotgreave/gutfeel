@@ -150,8 +150,8 @@ export function createSlopes(root, puzzle) {
           s.textContent = `  ${d > 0 ? '+' : '−'}${fmt(Math.abs(d), dec)}`;
           v.lab.append(s);
         }
-      } else if (locked) {
-        v.lab.append(fmt(it.shown, dec));   // the number only shows once you've committed
+      } else if (it.stage >= 1) {
+        v.lab.append(fmt(it.shown, dec));   // your number appears as this line's reveal starts
       }
       const focus = active ?? sel;
       const on = focus == null || focus === k;
