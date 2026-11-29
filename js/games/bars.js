@@ -111,14 +111,15 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       e.bar.classList.toggle('animate', locked);
       e.handle.style.left = pct(it.guess) + '%';
       e.handle.hidden = locked;
-      e.gval.textContent = fmt(it.guess, dec) + (it.shuf === 0 ? ' (your answer)' : '');   // the first reveal says whose number it is
+      const first = it.shuf === 0 && !sorted;   // the first reveal says which number is which, until the rows sort
+      e.gval.textContent = fmt(it.guess, dec) + (first ? ' (your answer)' : '');
       e.gval.style.visibility = it.stage >= 1 ? '' : 'hidden';   // your number appears as this bar's reveal starts
       e.gdash.style.left = pct(it.guess) + '%';
       e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
       e.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);
       e.aline.style.left = pct(it.value) + '%';
       e.aline.style.opacity = it.stage >= 4 ? 1 : 0;
-      e.aval.textContent = fmt(it.value, dec);
+      e.aval.textContent = fmt(it.value, dec) + (first ? ' (actual)' : '');
       e.aval.style.opacity = it.stage >= 4 ? 1 : 0;
       e.plot.classList.toggle('live', !locked);
       e.plot.setAttribute('aria-valuenow', it.guess);
