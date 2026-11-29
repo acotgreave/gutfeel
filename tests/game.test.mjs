@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { scoreBar, scorePie, scoreSlope, squares, dayScore } from '../js/score.js';
-import { niceMax, niceRange, halfStart, seededShuffle } from '../js/util.js';
+import { niceMax, niceRange, halfStart, roundMark, seededShuffle } from '../js/util.js';
 
 test('bar scoring treats half and double alike', () => {
   assert.equal(scoreBar(100, 100), 100);
@@ -59,5 +59,20 @@ test('every puzzle file is well formed and follows the picking rules', () => {
     }
     if (p.type === 'pies') for (const it of p.items) assert.ok(it.value >= 10 && it.value <= 90, `${date}: ${it.name} is 10-90%`);
     if (p.type === 'slopes') assert.ok(p.from && p.to, `${date} names both years`);
+  }
+});
+
+test('the one bar-axis mark is the round number nearest the given answer', () => {
+  assert.equal(roundMark(88, niceMax(88).max), 90);
+  assert.equal(roundMark(828, niceMax(828).max), 800);
+  assert.equal(roundMark(15, niceMax(15).max), 20);
+  // every bar puzzle's mark sits inside its axis
+  const dir = new URL('../puzzles/', import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => /^\d{4}-\d\d-\d\d\.json$/.test(n))) {
+    const p = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    if (p.type !== 'bars') continue;
+    const { max } = niceMax(p.anchor.value);
+    const m = roundMark(p.anchor.value, max);
+    assert.ok(m > 0 && m <= max, `${f}: mark ${m} outside 0–${max}`);
   }
 });

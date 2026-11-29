@@ -1,5 +1,5 @@
 // Bars: one given bar, four to drag. Reveal: guess mark, bar moves, then the truth line and number; then sort.
-import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
+import { el, fmt, clamp, niceMax, halfStart, roundMark, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
 
 const ROW = 46, LABEL_W = 78;
@@ -10,6 +10,8 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
   const stepVal = dec ? Math.pow(10, -dec) : Math.max(1, Math.pow(10, Math.floor(Math.log10(max)) - 2));
   const start = halfStart(puzzle.anchor.value);
   const pct = (v) => (v / max) * 100;
+  // no number scale: players judge length against the given bar, with one round mark for scale
+  const mark = roundMark(puzzle.anchor.value, max);
 
   // final order: largest first; guessing order: shuffled by date, never already sorted
   const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
@@ -29,7 +31,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
   const chart = el('div', { class: 'bars' });
   chart.style.height = (items.length + 1) * ROW + 'px';
   const grid = el('div', { class: 'gridlayer' });
-  for (let t = 0; t <= max + 1e-9; t += tickStep) { const g = el('div', { class: 'gl' }); g.style.left = pct(t) + '%'; grid.append(g); }
+  { const g = el('div', { class: 'gl' }); g.style.left = pct(mark) + '%'; grid.append(g); }
   chart.append(grid);
 
   const given = el('div', { class: 'brow' });
@@ -73,12 +75,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
   const ticks = el('div', { class: 'ticks' });
   ticks.innerHTML = '<div class="sp"></div><div class="tk"></div>';
   const tk = ticks.querySelector('.tk');
-  for (let t = 0; t <= max + 1e-9; t += tickStep) {
-    const s = el('span', {}, fmt(t, t % 1 ? 1 : 0));
-    s.style.left = pct(t) + '%';
-    if (t >= max - 1e-9) s.style.transform = 'translateX(-100%)';
-    tk.append(s);
-  }
+  { const s = el('span', {}, fmt(mark, mark % 1 ? dec || 1 : 0)); s.style.left = pct(mark) + '%'; tk.append(s); }
   card.append(ticks);
   root.append(card);
 
@@ -115,6 +112,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       e.handle.style.left = pct(it.guess) + '%';
       e.handle.hidden = locked;
       e.gval.textContent = fmt(it.guess, dec);
+      e.gval.style.visibility = locked ? '' : 'hidden';   // your number only shows once you've committed
       e.gdash.style.left = pct(it.guess) + '%';
       e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
       e.gdash.classList.toggle('inside', it.stage >= 3 && it.guess < it.value);

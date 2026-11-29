@@ -29,7 +29,6 @@ export function createSlopes(root, puzzle) {
   // axes and grid
   for (let v = lo; v <= hi + 1e-9; v += step) {
     svgEl('line', { x1: XL, x2: XR, y1: Y(v), y2: Y(v), class: 'sl-grid' }, svg);
-    svgEl('text', { x: (XL + XR) / 2, y: Y(v) - 3, class: 'sl-tick' }, svg).textContent = fmt(v, step % 1 ? 1 : 0);
   }
   svgEl('line', { x1: XL, x2: XL, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
   svgEl('line', { x1: XR, x2: XR, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
@@ -151,8 +150,8 @@ export function createSlopes(root, puzzle) {
           s.textContent = `  ${d > 0 ? '+' : '−'}${fmt(Math.abs(d), dec)}`;
           v.lab.append(s);
         }
-      } else {
-        v.lab.append(fmt(it.shown, dec));
+      } else if (locked) {
+        v.lab.append(fmt(it.shown, dec));   // the number only shows once you've committed
       }
       const focus = active ?? sel;
       const on = focus == null || focus === k;

@@ -79,6 +79,14 @@ export function niceRange(lo, hi) {
   return { lo: Math.max(0, a), hi: b, step };
 }
 
+// The one labelled mark on a bar axis: the round number nearest the given answer (88 -> 90, 828 -> 800),
+// kept inside the axis.
+export function roundMark(given, max) {
+  const unit = Math.pow(10, Math.floor(Math.log10(given)));
+  const near = Math.round(given / unit) * unit;
+  return near <= max ? near : Math.floor(given / unit) * unit;
+}
+
 // Starting value: half the given answer, rounded down to its leading digit (414 -> 400).
 export function halfStart(given) {
   const half = given / 2;

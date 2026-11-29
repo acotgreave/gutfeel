@@ -8,10 +8,10 @@ export const CONFIG = {
   analytics: '',
 
   // Tip jar link (Ko-fi, Stripe Payment Link, Buy Me a Coffee...). Empty shows "coming soon".
-  tipUrl: '',
+  tipUrl: 'https://buy.stripe.com/4gMeVd79V2JfaaG0HFgIo00',
 
   // Contact address for feedback. Shown as text as well as a link.
-  contactEmail: '',
+  contactEmail: 'andy@howtospeakdata.com',
 
   // The science page on HowToSpeakData.com, unlocked as a reward.
   scienceUrl: 'https://howtospeakdata.com/gutfeel/',
@@ -20,7 +20,7 @@ export const CONFIG = {
   chartsUrl: 'https://howtospeakdata.com/gutfeel/',
 
   // Days played before the science reward pops up.
-  scienceAfterDays: 7,
+  scienceAfterDays: 4,
 
   // Testing: open every puzzle in the archive, including future ones. Set to false before launch.
   previewAll: true,
