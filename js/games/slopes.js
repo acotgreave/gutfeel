@@ -6,7 +6,7 @@ import { scoreSlope } from '../score.js';
 
 const VW = 340, VH = 400, XL = 108, XR = 236, Y0 = 52, Y1 = 372;
 
-export function createSlopes(root, puzzle) {
+export function createSlopes(root, puzzle, { easy = false } = {}) {
   const dec = puzzle.decimals || 0;
   const all = puzzle.items.flatMap((it) => [it.then, it.value]);
   const { lo, hi, step } = niceRange(Math.min(...all), Math.max(...all));
@@ -29,6 +29,7 @@ export function createSlopes(root, puzzle) {
   // axes and grid
   for (let v = lo; v <= hi + 1e-9; v += step) {
     svgEl('line', { x1: XL, x2: XR, y1: Y(v), y2: Y(v), class: 'sl-grid' }, svg);
+    if (easy) svgEl('text', { x: (XL + XR) / 2, y: Y(v) - 3, class: 'sl-tick' }, svg).textContent = fmt(v, step % 1 ? 1 : 0);
   }
   svgEl('line', { x1: XL, x2: XL, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
   svgEl('line', { x1: XR, x2: XR, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
@@ -150,7 +151,7 @@ export function createSlopes(root, puzzle) {
           s.textContent = `  ${d > 0 ? '+' : '−'}${fmt(Math.abs(d), dec)}`;
           v.lab.append(s);
         }
-      } else if (it.stage >= 1) {
+      } else if (easy || it.stage >= 1) {
         v.lab.append(fmt(it.shown, dec));   // your number appears as this line's reveal starts
       }
       const focus = active ?? sel;

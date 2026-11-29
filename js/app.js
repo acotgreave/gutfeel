@@ -67,6 +67,15 @@ function makeRun() {
 }
 
 // ---------- the game ----------
+// ?easy=1 in the address shows the numbers while you guess (the original, easier game).
+const EASY = ['1', 'true', 'yes', ''].includes(new URLSearchParams(location.search).get('easy') ?? 'off');
+
+const FIRST_HINT = {
+  bars: 'No numbers here. Size each orange bar by eye against the black one.',
+  pies: 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
+  slopes: 'No numbers here. Judge each line by eye against where it started.',
+};
+
 async function showGame(date) {
   const puzzle = await loadPuzzle(date);
   const today = todaysDate();
@@ -83,11 +92,14 @@ async function showGame(date) {
   else if (isPreview()) head.append(el('div', { class: 'pastnote' }, `Preview: the first puzzle goes live on ${prettyDate(index[0].date)}.`));
   head.append(el('h1', {}, puzzle.title));
   head.append(el('p', { class: 'sub' }, puzzle.subtitle));
+  // the first time you meet each chart type, say once that there are no numbers to read
+  const firstOfType = !prior && !Object.values(s.results).some((r) => r.type === puzzle.type);
+  if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[puzzle.type]));
   view.append(head);
 
   const stage = el('div', { class: 'stage' });
   view.append(stage);
-  board = BUILDERS[puzzle.type](stage, puzzle, { lefty: s.settings.hand === 'left' });
+  board = BUILDERS[puzzle.type](stage, puzzle, { lefty: s.settings.hand === 'left', easy: EASY });
 
   const foot = el('div', { class: 'foot' });
   view.append(foot);

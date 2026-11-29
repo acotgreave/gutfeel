@@ -11,7 +11,7 @@ function arc(p) {
   return `M${C} ${C}L${C} ${C - R}A${R} ${R} 0 ${p > 50 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`;
 }
 
-export function createPies(root, puzzle) {
+export function createPies(root, puzzle, { easy = false } = {}) {
   const items = puzzle.items.map((it, i) => ({ ...it, i, guess: 50, shown: 50, stage: 0 }));
   let locked = false;
   const rafs = new Set();
@@ -80,7 +80,7 @@ export function createPies(root, puzzle) {
       v.tline.setAttribute('x2', tx); v.tline.setAttribute('y2', ty);
       v.tline.style.opacity = it.stage >= 4 ? 1 : 0;
       v.g.textContent = `${it.guess}%`;
-      v.g.style.visibility = it.stage >= 1 ? '' : 'hidden';   // your number appears as this pie's reveal starts
+      v.g.style.visibility = easy || it.stage >= 1 ? '' : 'hidden';   // your number appears as this pie's reveal starts
       v.t.textContent = `→ ${it.value}%`;
       v.t.style.opacity = it.stage >= 4 ? 1 : 0;
       v.svg.classList.toggle('done', locked);
