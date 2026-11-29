@@ -145,7 +145,8 @@ async function showGame(date) {
     saveResult(date, result);
     track('score', { date, type: puzzle.type, score: result.score });
     showResult(foot, puzzle, result, date);
-    const api = await postResult(date, state().playerId, result.score, scores);
+    // only real days count towards everyone's comparison: never a future puzzle opened in preview
+    const api = date <= todayISO() ? await postResult(date, state().playerId, result.score, scores) : null;
     if (api?.percentile != null) { result.percentile = api.percentile; result.players = api.players; saveResult(date, result); showResult(foot, puzzle, result, date); }
     maybeScienceReward();
   });

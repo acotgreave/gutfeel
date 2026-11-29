@@ -2,7 +2,7 @@
 export const CONFIG = {
   // Where finished results are sent and percentiles come from (the Cloudflare Worker in /worker).
   // Leave empty until the worker is deployed: the game works without it and hides "better than X%".
-  apiBase: '',
+  apiBase: 'https://gutfeel-api.howtospeakdata.workers.dev',
 
   // Analytics: 'plausible' (load their script in index.html), or '' to keep events in the console only.
   analytics: '',
