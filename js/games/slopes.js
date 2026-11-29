@@ -33,6 +33,17 @@ export function createSlopes(root, puzzle, { easy = false } = {}) {
   }
   svgEl('line', { x1: XL, x2: XL, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
   svgEl('line', { x1: XR, x2: XR, y1: Y0 - 6, y2: Y1 + 6, class: 'sl-axis' }, svg);
+  // no number scale: two marked values on the "now" axis, at round numbers near the highest and lowest given values
+  const marksG = svgEl('g', { class: 'sl-marks' }, svg);
+  if (!easy) {
+    const unit = step / 2;
+    const thens = puzzle.items.map((it) => it.then);
+    const marks = [...new Set([Math.max(...thens), Math.min(...thens)].map((v) => clamp(Math.round(v / unit) * unit, lo, hi)))];
+    for (const m of marks) {
+      svgEl('line', { x1: XR - 5, x2: XR + 5, y1: Y(m), y2: Y(m), class: 'sl-mark' }, marksG);
+      svgEl('text', { x: XR + 9, y: Y(m) + 3.5, class: 'sl-markval' }, marksG).textContent = fmt(m, unit % 1 ? 1 : 0);
+    }
+  }
   svgEl('text', { x: XL, y: 28, class: 'sl-year' }, svg).textContent = puzzle.from;
   svgEl('text', { x: XR, y: 28, class: 'sl-year now' }, svg).textContent = puzzle.to;
 
@@ -124,6 +135,7 @@ export function createSlopes(root, puzzle, { easy = false } = {}) {
   svg.addEventListener('pointercancel', endDrag);
 
   function draw() {
+    marksG.style.opacity = locked ? 0 : 1;   // the reveal's own numbers take over that space
     const right = spread(items.map((it, k) => ({ k, y: Y(it.stage >= 4 ? it.value : it.shown) })), 16, Y0, Y1 + 6);
     items.forEach((it, k) => {
       const v = views[k], y = Y(it.shown), moving = it.stage >= 3;

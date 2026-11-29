@@ -103,6 +103,9 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .sl-grid { stroke: var(--grid); }
 .sl-tick { font-size: 10.5px; fill: #8F8A80; text-anchor: middle; }
 .sl-axis { stroke: var(--ink); stroke-width: 2; }
+.sl-mark { stroke: var(--ink); stroke-width: 2; }
+.sl-markval { font-size: 10.5px; font-weight: 600; fill: var(--muted); text-anchor: start; }
+.sl-marks { transition: opacity 300ms; }
 .sl-year { font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--ink); }
 .sl-year.now { fill: var(--accText); }
 .sl-left { font-size: 11px; font-weight: 600; text-anchor: end; fill: var(--ink); cursor: pointer; transition: opacity 250ms; }
