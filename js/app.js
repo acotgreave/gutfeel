@@ -89,6 +89,9 @@ async function showGame(date) {
   const puzzle = await loadPuzzle(date);
   const today = todaysDate();
   const s = state();
+  // A play made before the puzzle's own day is a practice run: once the day arrives, it opens fresh
+  // so the play that counts goes to the streak and the comparison.
+  if (s.results[date]?.preview && date <= todayISO()) { clearResult(date); delete s.results[date]; }
   const prior = s.results[date];
   board?.destroy?.();
   view.innerHTML = '';
@@ -148,7 +151,7 @@ async function showGame(date) {
       number: puzzle.number, type: puzzle.type, live: date === todayISO(),
       guesses: board.guesses(), scores,
       squares: order.map((i) => squares(scores[i])),
-      score: dayScore(scores), at: Date.now(), ...(EASY ? { easy: true } : {}),
+      score: dayScore(scores), at: Date.now(), ...(EASY ? { easy: true } : {}), ...(date > todayISO() ? { preview: true } : {}),
     };
     saveResult(date, result);
     track('score', { date, type: puzzle.type, score: result.score });
