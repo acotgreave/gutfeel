@@ -13,6 +13,6 @@
 
 - Hosting: GitHub Pages from `main`, root, custom domain `gutfeel.howtospeakdata.com` (CNAME `gutfeel` → `acotgreave.github.io` is live at the DNS host). The Actions-based deploy kept failing ("No artifacts named github-pages"), so it was removed; `.github/workflows/test.yml` only runs tests.
 - Pages is in branch mode (`build_type: legacy`) with a `CNAME` file in the repo; HTTPS is enforced. Done 28 Nov 2026.
-- The charts explainer and books plug lives on the main site at https://howtospeakdata.com/gutfeel/ (`src/pages/gutfeel.astro` in the howtospeakdata-website repo). Both `chartsUrl` (the footer on results and every non-play page) and `scienceUrl` (the 7-day reward) point there.
+- The charts explainer and books plug lives on the main site at https://howtospeakdata.com/gutfeel/ (`src/pages/gutfeel.astro` in the howtospeakdata-website repo). Both `chartsUrl` (the footer on results and every non-play page) and `scienceUrl` (the reward after 4 days played, `scienceAfterDays`) point there.
 - Placeholders in `js/config.js`: `tipUrl`, `contactEmail`, `apiBase` (Cloudflare Worker not yet deployed), `analytics`. `previewAll` is true for testing; set false at launch (first puzzle 30 Nov 2026).
 - Each new design iteration is also published as its own Claude artifact page (M1–M15 so far) and logged in the design diary.

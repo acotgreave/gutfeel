@@ -100,7 +100,7 @@ async function showGame(date) {
   }
 
   track('puzzle_opened', { date, type: puzzle.type });
-  const go = el('button', { class: 'btn primary', type: 'button' }, puzzle.type === 'pies' ? 'Lock in all four' : 'Lock it in');
+  const go = el('button', { class: 'btn primary', type: 'button' }, 'Am I right?');
   foot.append(go);
   go.addEventListener('click', async () => {
     go.remove();
@@ -339,7 +339,7 @@ function showHow() {
     <p><b>Monday to Friday: bars.</b> Drag each orange bar to the length you think is right.</p>
     <p><b>Saturday: pies.</b> Four questions. Drag the edge of each slice to the share you think is right.</p>
     <p><b>Sunday: then and now.</b> The earlier year is given. Drag each later point up or down.</p>
-    <p><b>Lock it in</b> and watch each answer land, one at a time.</p>
+    <p>Then press <b>Am I right?</b> and watch each answer land, one at a time.</p>
     <h3>Scoring</h3>
     <p>Each answer scores up to 100% and fills up to five squares. Bars are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
     <p>Play every day to build a streak. Old puzzles in the archive are there for fun, but don't count towards it.</p>`;
