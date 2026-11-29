@@ -111,7 +111,7 @@ export function createBars(root, puzzle, { lefty = false } = {}) {
       e.bar.classList.toggle('animate', locked);
       e.handle.style.left = pct(it.guess) + '%';
       e.handle.hidden = locked;
-      e.gval.textContent = fmt(it.guess, dec);
+      e.gval.textContent = fmt(it.guess, dec) + (it.shuf === 0 ? ' (your answer)' : '');   // the first reveal says whose number it is
       e.gval.style.visibility = it.stage >= 1 ? '' : 'hidden';   // your number appears as this bar's reveal starts
       e.gdash.style.left = pct(it.guess) + '%';
       e.gdash.style.opacity = it.stage >= 1 ? 1 : 0;
