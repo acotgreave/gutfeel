@@ -2,6 +2,7 @@
 import { addDays } from './util.js';
 
 const KEY = 'gutfeel.v1';
+export const ARMS = ['blue', 'orange'];
 
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
@@ -16,6 +17,11 @@ export function state() {
   s.settings ??= { hand: 'right', speed: 'calm', skip: true, reduce: false, easy: false };
   s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes, tester
   s.playerId ??= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  // Colour test: each player gets blue or orange at random, half and half, and keeps it.
+  // ?arm=blue or ?arm=orange in the address switches it, for testing.
+  const forced = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('arm') : null;
+  if (ARMS.includes(forced)) s.arm = forced;
+  if (!ARMS.includes(s.arm)) s.arm = Math.random() < 0.5 ? 'blue' : 'orange';
   save(s);
   return s;
 }

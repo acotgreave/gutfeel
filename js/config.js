@@ -19,6 +19,9 @@ export const CONFIG = {
   // The charts explainer and books page, linked from the footer on results and every other page.
   chartsUrl: 'https://howtospeakdata.com/gutfeel/',
 
+  // Days played before the "How's it going?" feedback prompt shows on the results screen (once).
+  feedbackAfterDays: 3,
+
   // Days played before the science reward pops up.
   scienceAfterDays: 4,
 
@@ -26,7 +29,7 @@ export const CONFIG = {
   previewAll: false,
 
   // Shown at the foot of the Support page. Bump it with every push to main.
-  version: '1.3 (30 Nov 2026)',
+  version: '1.5 (30 Nov 2026)',
 
   // Share text
   siteName: 'gutfeel',

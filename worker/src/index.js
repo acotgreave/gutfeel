@@ -9,6 +9,8 @@ const CORS = {
   'access-control-allow-headers': 'content-type',
 };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...CORS } });
+const ARMS = ['blue', 'orange'];
+const RATINGS = ['love', 'good', 'unsure', 'no'];
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 async function percentile(db, date, score) {
@@ -29,13 +31,14 @@ export default {
       let b;
       try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
       const { date, playerId, score, scores } = b || {};
+      const arm = ARMS.includes(b?.arm) ? b.arm : null;  // the colour test
       if (!validDate(date) || typeof playerId !== 'string' || playerId.length > 64
         || !Number.isInteger(score) || score < 0 || score > 100
         || !Array.isArray(scores) || scores.length !== 4) return json({ error: 'bad result' }, 400);
       // one result per player per day: the first one counts
       await env.DB.prepare(
-        'INSERT OR IGNORE INTO results (date, player_id, score, s1, s2, s3, s4, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)'
-      ).bind(date, playerId, score, ...scores.map((s) => Math.round(Number(s) || 0)), Date.now()).run();
+        'INSERT OR IGNORE INTO results (date, player_id, score, s1, s2, s3, s4, created_at, arm) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)'
+      ).bind(date, playerId, score, ...scores.map((s) => Math.round(Number(s) || 0)), Date.now(), arm).run();
       return json(await percentile(env.DB, date, score));
     }
 
@@ -44,6 +47,24 @@ export default {
       const score = Number(url.searchParams.get('score'));
       if (!validDate(date) || !Number.isFinite(score)) return json({ error: 'bad query' }, 400);
       return json(await percentile(env.DB, date, score));
+    }
+
+    // The one-off "How's Gutfeel going?" prompt: one row per player. A rating comes first;
+    // a comment, if any, follows with the same rating and is kept.
+    if (url.pathname === '/api/feedback' && req.method === 'POST') {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+      const { playerId, rating } = b || {};
+      if (typeof playerId !== 'string' || playerId.length > 64 || !RATINGS.includes(rating)) return json({ error: 'bad feedback' }, 400);
+      const comment = typeof b.comment === 'string' ? b.comment.trim().slice(0, 1000) || null : null;
+      const arm = ARMS.includes(b.arm) ? b.arm : null;
+      const days = Number.isInteger(b.days) ? Math.min(Math.max(b.days, 0), 10000) : null;
+      const version = typeof b.version === 'string' ? b.version.slice(0, 40) : null;
+      await env.DB.prepare(
+        `INSERT INTO feedback (player_id, rating, comment, arm, days, version, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT (player_id) DO UPDATE SET rating = excluded.rating, comment = COALESCE(excluded.comment, feedback.comment)`
+      ).bind(playerId, rating, comment, arm, days, version, Date.now()).run();
+      return json({ ok: true });
     }
 
     return json({ error: 'not found' }, 404);

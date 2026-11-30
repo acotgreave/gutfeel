@@ -5,6 +5,8 @@
   --land: 850ms; --sort: 1100ms;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
 }
+/* The colour test: half of players see How To Speak Data blue instead of orange (data-arm is set in app.js) */
+:root[data-arm="blue"] { --acc: #46B8E6; --accText: #14336B; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; overflow-x: clip; }
 a { color: var(--ink); }
@@ -40,6 +42,24 @@ small { font-size: 12px; color: var(--muted); }
 .acts { display: flex; gap: 10px; }
 .toast, .skiphint, .nextup { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
 .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.resultcard { display: flex; flex-direction: column; gap: 12px; }
+.resultcard .toast:empty { display: none; }
+.resultcard .btn.share { flex: none; }
+/* a soft glow on Share for a player's first two games: it pulses a few times, then rests as a ring */
+.btn.share.nudge { box-shadow: 0 0 0 3px var(--acc); animation: sharenudge 1.8s ease-in-out 4; }
+@keyframes sharenudge { 0%, 100% { box-shadow: 0 0 0 3px var(--acc); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--acc) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .btn.share.nudge { animation: none; } }
+/* the one-off "How's Gutfeel going?" card */
+.feedback { position: relative; }
+.feedback h3 { margin: 0 0 10px; padding-right: 32px; }
+.fbclose { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; background: none; font-size: 24px; line-height: 1; color: var(--muted); cursor: pointer; border-radius: 10px; }
+.fbopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fbopt { min-height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-weight: 600; font-size: 15px; cursor: pointer; }
+.fbopt:hover { border-color: var(--acc); }
+.fbtext { width: 100%; border-radius: 12px; border: 2px solid var(--line); padding: 10px; font: inherit; font-size: 15px; background: var(--bg); resize: vertical; }
+.fbtext:focus-visible { outline: 3px solid var(--accText); outline-offset: 1px; }
+.fbsend { height: 48px; margin-top: 10px; width: 100%; }
+.fbthanks { margin: 0; font-weight: 600; }
 .score { font: 800 44px/1 var(--display); }
 .better { font-size: 13px; color: var(--muted); margin-top: 4px; min-height: 18px; }
 .rows { display: flex; flex-direction: column; gap: 4px; }

@@ -5,7 +5,7 @@ import { state, saveResult, setSetting, setFlag, resetTips, clearResult, clearRe
 import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
-import { postResult, getPercentile } from './api.js';
+import { postResult, getPercentile, postFeedback } from './api.js';
 import { createBars } from './games/bars.js';
 import { createPies } from './games/pies.js';
 import { createSlopes } from './games/slopes.js';
@@ -15,6 +15,9 @@ const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now' };
 const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 };
 
 const view = $('#view');
+// the colour test: blue or orange, picked once per player (see storage.js)
+document.documentElement.dataset.arm = state().arm;
+const ARM_WORD = { blue: 'blue', orange: 'orange' };
 let index = [];
 let board = null;
 let activeRun = null;
@@ -80,9 +83,9 @@ const easyOn = () => EASY_URL || !!state().settings.easy;
 const isTester = () => !!state().flags.tester;
 
 const FIRST_HINT = {
-  bars: 'No numbers here. Size each orange bar by eye against the black one.',
-  pies: 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
-  slopes: 'No numbers here. Judge each line by eye against where it started.',
+  bars: () => `No numbers here. Size each ${ARM_WORD[state().arm]} bar by eye against the black one.`,
+  pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
+  slopes: () => 'No numbers here. Judge each line by eye against where it started.',
 };
 
 async function showGame(date) {
@@ -107,7 +110,7 @@ async function showGame(date) {
   // the first time you meet each chart type, say once that there are no numbers to read, and show the drag
   const EASY = easyOn();
   const firstOfType = !prior && !s.flags[`tip_${puzzle.type}`];
-  if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[puzzle.type]));
+  if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[puzzle.type]()));
   view.append(head);
 
   const stage = el('div', { class: 'stage' });
@@ -157,7 +160,7 @@ async function showGame(date) {
     track('score', { date, type: puzzle.type, score: result.score });
     showResult(foot, puzzle, result, date);
     // only real days count towards everyone's comparison: never a future puzzle opened in preview
-    const api = date <= todayISO() ? await postResult(date, state().playerId, result.score, scores) : null;
+    const api = date <= todayISO() ? await postResult(date, state().playerId, result.score, scores, state().arm) : null;
     if (api?.percentile != null) { result.percentile = api.percentile; result.players = api.players; saveResult(date, result); showResult(foot, puzzle, result, date); }
     maybeScienceReward();
   });
@@ -198,13 +201,15 @@ function squaresRows(sq) {
 async function showResult(foot, puzzle, result, date) {
   foot.innerHTML = '';
   if (board.hint) foot.append(el('div', { class: 'skiphint' }, board.hint));
-  const card = el('div', { class: 'card result' });
+  const card = el('div', { class: 'result' });
   const left = el('div');
   left.append(el('small', {}, 'Your gut'), el('div', { class: 'score' }, `${result.score}%`));
   const pctLine = el('div', { class: 'better' });
   left.append(pctLine);
   card.append(left, squaresRows(result.squares));
-  foot.append(card);
+  const resultCard = el('div', { class: 'card resultcard' });
+  resultCard.append(card);
+  foot.append(resultCard);
 
   const setPct = (p, n) => { pctLine.textContent = p != null ? `Better than ${p}% of ${n ? fmt(n) + ' ' : ''}players` : ''; };
   setPct(result.percentile, result.players);
@@ -212,16 +217,20 @@ async function showResult(foot, puzzle, result, date) {
     getPercentile(date, result.score).then((r) => { if (r?.percentile != null) setPct(r.percentile, r.players); });
   }
 
-  const acts = el('div', { class: 'acts' });
+  // Share sits in the score card, so it is on screen with the score. It glows for a player's first two games.
   const toast = el('div', { class: 'toast', 'aria-live': 'polite' });
-  const sb = el('button', { class: 'btn dark', type: 'button' }, 'Share result');
+  const firstGames = Object.keys(state().results).length <= 2;
+  const sb = el('button', { class: `btn dark share${firstGames ? ' nudge' : ''}`, type: 'button' }, 'Share result');
   sb.addEventListener('click', async () => {
-    const how = await share(shareText(puzzle, result));
-    toast.textContent = how === 'copied' ? 'Copied. Paste it anywhere.' : how === 'failed' ? shareText(puzzle, result).replace(/\n/g, '  ') : '';
+    sb.classList.remove('nudge');
+    const text = shareText(puzzle, result, state().arm);
+    const how = await share(text);
+    toast.textContent = how === 'copied' ? 'Copied. Paste it anywhere.' : how === 'failed' ? text.replace(/\n/g, '  ') : '';
     track('shared', { date, method: how });
   });
-  acts.append(sb);
-  foot.append(acts, toast);
+  resultCard.append(sb, toast);
+  const fb = feedbackPrompt(date);
+  if (fb) foot.append(fb);
   if (isTester()) {
     const again = el('button', { class: 'btn ghost', type: 'button' }, 'Play again (tester)');
     again.addEventListener('click', () => { clearResult(date); showGame(date); window.scrollTo(0, 0); });
@@ -245,6 +254,55 @@ async function showResult(foot, puzzle, result, date) {
   });
   src.append(ul, el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
   foot.append(src, bookFooter());
+}
+
+// ---------- the soft feedback prompt ----------
+// After a few days played, once, on the results screen only: a one-tap rating, then an optional comment.
+// Answering or closing it means it never shows again. showResult can redraw, so the same node is reused.
+const RATINGS = [['love', 'Love it'], ['good', "It's good"], ['unsure', 'Not sure yet'], ['no', 'Not for me']];
+let feedbackNode = null, feedbackDate = null;
+
+function feedbackPrompt(date) {
+  if (feedbackNode && feedbackDate === date) return feedbackNode;
+  const s = state();
+  const played = Object.values(s.results).filter((r) => !r.preview).length;
+  const seen = s.flags.feedback;  // undefined, the date it was first shown, or 'done'
+  if (seen === 'done' || (seen && seen !== date) || played < CONFIG.feedbackAfterDays || !CONFIG.apiBase) return null;
+  if (!seen) { setFlag('feedback', date); track('feedback_shown', { days: played }); }
+
+  const box = el('section', { class: 'card feedback', 'aria-label': 'Feedback' });
+  const close = el('button', { class: 'fbclose', type: 'button', 'aria-label': 'No thanks, close' }, '×');
+  const body = el('div', { class: 'fbbody' });
+  box.append(close, body);
+  const send = (extra) => postFeedback({ playerId: s.playerId, arm: s.arm, days: played, version: CONFIG.version, ...extra });
+  const finish = (msg) => { body.innerHTML = ''; body.append(el('p', { class: 'fbthanks' }, msg)); close.remove(); };
+
+  body.append(el('h3', {}, "How's Gutfeel going?"));
+  const opts = el('div', { class: 'fbopts' });
+  for (const [value, label] of RATINGS) {
+    const b = el('button', { type: 'button', class: 'fbopt' }, label);
+    b.addEventListener('click', () => {
+      setFlag('feedback', 'done');
+      track('feedback_rated', { rating: value, days: played });
+      send({ rating: value });
+      body.innerHTML = '';
+      body.append(el('h3', {}, 'Thank you!'));
+      const ta = el('textarea', { class: 'fbtext', rows: '3', maxlength: '1000', placeholder: 'Anything to add? (optional)', 'aria-label': 'Anything to add? (optional)' });
+      const go = el('button', { type: 'button', class: 'btn dark fbsend' }, 'Send');
+      go.addEventListener('click', () => {
+        const comment = ta.value.trim();
+        if (comment) send({ rating: value, comment });
+        finish(comment ? 'Thanks. Andy reads every one.' : 'Thanks!');
+      });
+      body.append(ta, go);
+      ta.focus({ preventScroll: true });
+    });
+    opts.append(b);
+  }
+  body.append(opts);
+  close.addEventListener('click', () => { setFlag('feedback', 'done'); track('feedback_dismissed', { days: played }); box.remove(); feedbackNode = null; });
+  feedbackNode = box; feedbackDate = date;
+  return box;
 }
 
 // ---------- the books plug: on results and every page, never mid-game ----------
@@ -419,7 +477,7 @@ function showSupport() {
     contact.append(p);
   } else contact.append(el('p', { class: 'note' }, 'A contact address is coming soon.'));
   const priv = el('div', { class: 'card prose' });
-  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and a random anonymous id are sent, to work out how you compare with other players.</p>`;
+  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores, a random anonymous id and which colour you see (we're trying two) are sent, to work out how you compare with other players. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
   v.append(tip, contact, priv);
   v.append(el('p', { class: 'note version' }, `Gutfeel version ${CONFIG.version}`));
 }
