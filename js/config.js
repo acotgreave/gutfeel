@@ -29,7 +29,7 @@ export const CONFIG = {
   previewAll: false,
 
   // Shown at the foot of the Support page. Bump it with every push to main.
-  version: '1.6 (30 Nov 2026)',
+  version: '1.7 (30 Nov 2026)',
 
   // Share text
   siteName: 'gutfeel',

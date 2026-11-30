@@ -1,6 +1,6 @@
 // Product events. Anonymous: no names, no emails, only the random player id kept on the device.
 // Events: puzzle_opened, guesses_locked, reveal_finished (watched|skipped), score, shared (method), returned,
-// feedback_shown, feedback_rated (rating), feedback_dismissed. Every event also carries arm (blue|orange).
+// feedback_shown, feedback_rated (rating), feedback_dismissed, name_voted (name), tip_clicked (from). Every event also carries arm (blue|orange).
 import { CONFIG } from './config.js';
 import { state } from './storage.js';
 

@@ -508,7 +508,7 @@ function showSettings() {
   const done = el('div', { class: 'sh', 'aria-live': 'polite' });
   rb.addEventListener('click', () => { resetTips(); done.textContent = 'Done. The tips will show again on your next puzzle of each kind.'; });
   tips.append(rb, done);
-  v.append(tips);
+  v.append(tipCard('settings'), tips);
   if (isTester()) {
     const t = el('div', { class: 'card setcard' });
     const note = el('div', { class: 'sh', 'aria-live': 'polite' });
@@ -542,11 +542,21 @@ function showHow() {
   v.append(play);
 }
 
-function showSupport() {
-  const v = page('Support');
+// The tip jar card, on Support and Settings. `from` says which page a tap came from.
+function tipCard(from) {
   const tip = el('div', { class: 'card prose' });
   tip.innerHTML = `<h3>Buy us a slice</h3><p>Gutfeel is free and has no ads. If you enjoy it, a small tip keeps the questions coming.</p>`;
-  tip.append(CONFIG.tipUrl ? el('a', { class: 'btn primary', href: CONFIG.tipUrl, target: '_blank', rel: 'noopener' }, 'Leave a tip') : el('p', { class: 'note' }, 'The tip jar opens soon.'));
+  if (CONFIG.tipUrl) {
+    const a = el('a', { class: 'btn primary', href: CONFIG.tipUrl, target: '_blank', rel: 'noopener' }, 'Leave a tip');
+    a.addEventListener('click', () => track('tip_clicked', { from }));
+    tip.append(a);
+  } else tip.append(el('p', { class: 'note' }, 'The tip jar opens soon.'));
+  return tip;
+}
+
+function showSupport() {
+  const v = page('Support');
+  const tip = tipCard('support');
   const contact = el('div', { class: 'card prose' });
   contact.innerHTML = `<h3>Feedback and corrections</h3><p>Found a wrong number, have an idea for a question, or just want to say hello? Every puzzle lists its sources under its result.</p>`;
   if (CONFIG.contactEmail) {
