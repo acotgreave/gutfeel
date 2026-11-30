@@ -78,3 +78,12 @@ export function streaks(today) {
   }
   return { current, best, played: Object.keys(results).length };
 }
+
+// Tester mode only (?reset=1): wipe this browser back to a first visit (results, streaks, tips, onboarding,
+// the feedback prompt), but keep tester mode, the colour, the settings and the anonymous id.
+export function resetAll() {
+  const s = state();
+  s.results = {};
+  s.flags = { tester: true };
+  save(s);
+}

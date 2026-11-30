@@ -1,7 +1,7 @@
 // Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
 import { CONFIG } from './config.js';
 import { $, el, fmt, todayISO, prettyDate } from './util.js';
-import { state, saveResult, setSetting, setFlag, resetTips, clearResult, clearResults, streaks } from './storage.js';
+import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks } from './storage.js';
 import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
@@ -76,9 +76,19 @@ const easyOn = () => EASY_URL || !!state().settings.easy;
 
 // Tester mode: open ?tester=1 once and this browser sees every puzzle and can replay any of them.
 // ?tester=0 (or the button in Settings) turns it off. Plays of future puzzles are never sent to the results service.
+// ?test=1 and ?admin=1 work too. ?reset=1 (or ?admin=reset) is a one-shot wipe for testing: results, streaks,
+// tips and onboarding go, tester mode and the colour stay, and the address is cleaned so a refresh doesn't wipe again.
+// Unsecured on purpose for now: it only ever touches this browser's own data.
 {
-  const t = new URLSearchParams(location.search).get('tester');
+  const q = new URLSearchParams(location.search);
+  const t = q.get('tester') ?? q.get('test') ?? (q.get('admin') === 'reset' ? '1' : q.get('admin'));
   if (t != null) setFlag('tester', !['0', 'false', 'no', 'off'].includes(t));
+  if (['1', 'true', 'yes', ''].includes(q.get('reset') ?? 'no') || q.get('admin') === 'reset') {
+    resetAll();
+    for (const k of ['reset', 'admin', 'test', 'tester']) q.delete(k);
+    const rest = q.toString();
+    history.replaceState(null, '', `${location.pathname}${rest ? '?' + rest : ''}#/archive`);
+  }
 }
 const isTester = () => !!state().flags.tester;
 
@@ -394,6 +404,35 @@ function showArchive() {
   else if (isTester()) v.append(el('p', { class: 'note' }, 'Tester mode: every puzzle is open, including future ones. Turn it off in Settings.'));
 }
 
+// Tester mode only: every puzzle, past and future, with its answers and a link to play it.
+async function showAdmin() {
+  const v = page('All puzzles');
+  const today = todayISO();
+  v.append(el('p', { class: 'note' }, `${index.length} puzzles, ${prettyDate(index[0].date)} to ${prettyDate(index.at(-1).date)}. Tester mode only.`));
+  const puzzles = await Promise.all(index.map((p) => loadPuzzle(p.date)));
+  const res = state().results;
+  for (const p of puzzles) {
+    const c = el('div', { class: `card admincard${p.date === today ? ' today' : ''}` });
+    const when = `${prettyDate(p.date, { weekday: 'short' })} · #${String(p.number).padStart(3, '0')} · ${TYPE_NAME[p.type]}`;
+    const head = el('div', { class: 'adminhead' });
+    head.append(el('small', {}, when + (p.date === today ? ' · today' : p.date > today ? ' · future' : '')),
+      el('a', { href: `#/play/${p.date}`, class: 'adminplay' }, res[p.date] ? `Played ${res[p.date].score}%` : 'Play'));
+    c.append(head, el('h3', {}, p.title));
+    const ul = el('ul', { class: 'adminlist' });
+    const unit = p.unit && p.unit !== 'count' ? ` ${p.unit}` : '';
+    if (p.type === 'bars') {
+      ul.append(el('li', {}, `${p.anchor.name}: ${fmt(p.anchor.value, p.decimals)}${unit} (given)`));
+      p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.value, p.decimals)}${unit}`)));
+    } else if (p.type === 'pies') {
+      p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${it.value}%`)));
+    } else {
+      p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.then, p.decimals)} → ${fmt(it.value, p.decimals)}${unit} (${p.from} → ${p.to})`)));
+    }
+    c.append(ul);
+    v.append(c);
+  }
+}
+
 function showSettings() {
   const v = page('Settings');
   const s = state().settings;
@@ -440,7 +479,9 @@ function showSettings() {
     clear.addEventListener('click', () => { clearResults(); note.textContent = 'Cleared. Every puzzle can be played again.'; });
     const leave = el('button', { type: 'button', class: 'setlink setbtn' }, 'Leave tester mode');
     leave.addEventListener('click', () => { setFlag('tester', false); showSettings(); });
-    t.append(el('div', { class: 'sl tester' }, 'Tester mode is on'), clear, leave, note);
+    const admin = el('a', { href: '#/admin', class: 'setlink' }, 'All puzzles and answers');
+    const wipe = el('a', { href: '?reset=1', class: 'setlink' }, 'Reset everything (results, streaks, tips)');
+    t.append(el('div', { class: 'sl tester' }, 'Tester mode is on'), admin, wipe, clear, leave, note);
     v.append(t);
   }
   const links = el('div', { class: 'card setcard' });
@@ -494,6 +535,7 @@ async function route() {
     else if (name === 'settings') showSettings();
     else if (name === 'how') showHow();
     else if (name === 'support') showSupport();
+    else if (name === 'admin' && isTester()) await showAdmin();
     else if (name === 'play' && arg) await showGame(arg);
     else await showGame(todaysDate());
     if (board === null) view.append(bookFooter());

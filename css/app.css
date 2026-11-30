@@ -210,3 +210,11 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 @media (prefers-reduced-motion: reduce) {
   .brow, .bar.animate, .aline, .aval, .gdash, .gval, .fade, .sl-item { transition: none !important; }
 }
+
+/* ----- tester mode: all puzzles and answers (#/admin) ----- */
+.admincard { padding: 12px 16px; }
+.admincard.today { box-shadow: 0 0 0 3px var(--acc); }
+.adminhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.adminplay { font-size: 13px; font-weight: 600; color: var(--accText); }
+.admincard h3 { margin: 4px 0 6px; }
+.adminlist { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
