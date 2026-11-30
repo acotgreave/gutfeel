@@ -60,6 +60,12 @@ small { font-size: 12px; color: var(--muted); }
 .fbtext:focus-visible { outline: 3px solid var(--accText); outline-offset: 1px; }
 .fbsend { height: 48px; margin-top: 10px; width: 100%; }
 .fbthanks { margin: 0; font-weight: 600; }
+.fbvote { margin: 0 0 12px; }
+.fbq { display: inline; margin: 0; font-weight: 600; font-size: 15px; }
+.fbnames { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fbname { flex: 1 1 auto; padding: 0 14px; }
+.fbname:disabled { cursor: default; opacity: .55; }
+.fbname[aria-pressed="true"] { opacity: 1; border-color: var(--acc); background: var(--card); }
 .score { font: 800 44px/1 var(--display); }
 .better { font-size: 13px; color: var(--muted); margin-top: 4px; min-height: 18px; }
 .rows { display: flex; flex-direction: column; gap: 4px; }

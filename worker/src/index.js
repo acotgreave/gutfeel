@@ -11,6 +11,7 @@ const CORS = {
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...CORS } });
 const ARMS = ['blue', 'orange'];
 const RATINGS = ['love', 'good', 'unsure', 'no'];
+const NAMES = ['Gutfeel', 'Ish', 'Ballpark', 'Eyeball', 'Hunch'];  // the name vote; keep in step with js/app.js
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 
 async function percentile(db, date, score) {
@@ -60,11 +61,20 @@ export default {
       const arm = ARMS.includes(b.arm) ? b.arm : null;
       const days = Number.isInteger(b.days) ? Math.min(Math.max(b.days, 0), 10000) : null;
       const version = typeof b.version === 'string' ? b.version.slice(0, 40) : null;
+      const name = NAMES.includes(b.name) ? b.name : null;  // one vote per player: the first one stays
       await env.DB.prepare(
-        `INSERT INTO feedback (player_id, rating, comment, arm, days, version, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-         ON CONFLICT (player_id) DO UPDATE SET rating = excluded.rating, comment = COALESCE(excluded.comment, feedback.comment)`
-      ).bind(playerId, rating, comment, arm, days, version, Date.now()).run();
+        `INSERT INTO feedback (player_id, rating, comment, arm, days, version, created_at, name) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+         ON CONFLICT (player_id) DO UPDATE SET rating = excluded.rating,
+           comment = COALESCE(excluded.comment, feedback.comment), name = COALESCE(feedback.name, excluded.name)`
+      ).bind(playerId, rating, comment, arm, days, version, Date.now(), name).run();
       return json({ ok: true });
+    }
+
+    // Counts only, for the tester-mode admin page: the name vote and the feedback ratings.
+    if (url.pathname === '/api/votes' && req.method === 'GET') {
+      const names = await env.DB.prepare('SELECT name, COUNT(*) AS votes FROM feedback WHERE name IS NOT NULL GROUP BY name ORDER BY votes DESC').all();
+      const ratings = await env.DB.prepare('SELECT rating, COUNT(*) AS n FROM feedback GROUP BY rating ORDER BY n DESC').all();
+      return json({ names: names.results, ratings: ratings.results });
     }
 
     return json({ error: 'not found' }, 404);

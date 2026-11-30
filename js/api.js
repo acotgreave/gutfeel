@@ -34,3 +34,12 @@ export async function postFeedback(fb) {
     return r.ok;
   } catch { return false; }
 }
+
+// Tester mode's admin page: the name vote and the feedback ratings so far.
+export async function getVotes() {
+  if (!CONFIG.apiBase) return null;
+  try {
+    const r = await fetch(`${CONFIG.apiBase}/api/votes`, { cache: 'no-store' });
+    return r.ok ? await r.json() : null;   // { names: [{ name, votes }], ratings: [{ rating, n }] }
+  } catch { return null; }
+}

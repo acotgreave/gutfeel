@@ -1,11 +1,11 @@
 // Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
 import { CONFIG } from './config.js';
-import { $, el, fmt, todayISO, prettyDate } from './util.js';
+import { $, el, fmt, todayISO, prettyDate, seededShuffle } from './util.js';
 import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks } from './storage.js';
 import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
-import { postResult, getPercentile, postFeedback } from './api.js';
+import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
 import { createBars } from './games/bars.js';
 import { createPies } from './games/pies.js';
 import { createSlopes } from './games/slopes.js';
@@ -270,6 +270,8 @@ async function showResult(foot, puzzle, result, date) {
 // After a few days played, once, on the results screen only: a one-tap rating, then an optional comment.
 // Answering or closing it means it never shows again. showResult can redraw, so the same node is reused.
 const RATINGS = [['love', 'Love it'], ['good', "It's good"], ['unsure', 'Not sure yet'], ['no', 'Not for me']];
+// The name vote. Keep in step with NAMES in worker/src/index.js.
+const NAME_OPTIONS = ['Gutfeel', 'Ish', 'Ballpark', 'Eyeball', 'Hunch'];
 let feedbackNode = null, feedbackDate = null;
 
 function feedbackPrompt(date) {
@@ -297,15 +299,32 @@ function feedbackPrompt(date) {
       send({ rating: value });
       body.innerHTML = '';
       body.append(el('h3', {}, 'Thank you!'));
+      // the name vote: optional, one tap, one vote per player, in an order shuffled for each player
+      let vote = null;
+      const vq = el('div', { class: 'fbvote', role: 'group', 'aria-label': 'Which name do you like best? (optional)' });
+      vq.append(el('p', { class: 'fbq' }, 'Which name do you like best? '), el('small', {}, '(optional)'));
+      const names = el('div', { class: 'fbnames' });
+      for (const n of seededShuffle(NAME_OPTIONS, s.playerId)) {
+        const nb = el('button', { type: 'button', class: 'fbopt fbname', 'aria-pressed': 'false' }, n);
+        nb.addEventListener('click', () => {
+          if (vote) return;
+          vote = n;
+          setFlag('nameVote', n);
+          track('name_voted', { name: n });
+          send({ rating: value, name: n });
+          names.querySelectorAll('button').forEach((x) => { x.disabled = true; x.setAttribute('aria-pressed', String(x === nb)); });
+        });
+        names.append(nb);
+      }
+      vq.append(names);
       const ta = el('textarea', { class: 'fbtext', rows: '3', maxlength: '1000', placeholder: 'Anything to add? (optional)', 'aria-label': 'Anything to add? (optional)' });
       const go = el('button', { type: 'button', class: 'btn dark fbsend' }, 'Send');
       go.addEventListener('click', () => {
         const comment = ta.value.trim();
-        if (comment) send({ rating: value, comment });
+        if (comment) send({ rating: value, comment, ...(vote ? { name: vote } : {}) });
         finish(comment ? 'Thanks. Andy reads every one.' : 'Thanks!');
       });
-      body.append(ta, go);
-      ta.focus({ preventScroll: true });
+      body.append(vq, ta, go);
     });
     opts.append(b);
   }
@@ -409,6 +428,23 @@ async function showAdmin() {
   const v = page('All puzzles');
   const today = todayISO();
   v.append(el('p', { class: 'note' }, `${index.length} puzzles, ${prettyDate(index[0].date)} to ${prettyDate(index.at(-1).date)}. Tester mode only.`));
+  // the name vote and feedback ratings so far, from the results service
+  const tally = el('div', { class: 'card admincard' });
+  tally.append(el('h3', {}, 'Name vote'), el('p', { class: 'note' }, 'Loading…'));
+  v.append(tally);
+  getVotes().then((t) => {
+    tally.querySelector('.note').remove();
+    if (!t) return tally.append(el('p', { class: 'note' }, 'Couldn\'t reach the results service.'));
+    const ul = el('ul', { class: 'adminlist' });
+    const total = t.names.reduce((a, r) => a + r.votes, 0);
+    const count = (n) => t.names.find((r) => r.name === n)?.votes || 0;
+    for (const n of [...NAME_OPTIONS].sort((a, b) => count(b) - count(a))) {
+      const votes = count(n);
+      ul.append(el('li', {}, `${n}: ${votes}${total ? ` (${Math.round((100 * votes) / total)}%)` : ''}`));
+    }
+    const rated = t.ratings.map((r) => `${(RATINGS.find(([k]) => k === r.rating) || [, r.rating])[1]} ${r.n}`).join(' · ');
+    tally.append(ul, el('p', { class: 'note' }, `${total} vote${total === 1 ? '' : 's'}. Feedback: ${rated || 'none yet'}.`));
+  });
   const puzzles = await Promise.all(index.map((p) => loadPuzzle(p.date)));
   const res = state().results;
   for (const p of puzzles) {

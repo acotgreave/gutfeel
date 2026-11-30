@@ -18,5 +18,6 @@ CREATE TABLE IF NOT EXISTS feedback (
   arm        TEXT,
   days       INTEGER,            -- days played when they answered
   version    TEXT,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  name       TEXT                -- the name vote: Gutfeel | Ish | Ballpark | Eyeball | Hunch
 );
