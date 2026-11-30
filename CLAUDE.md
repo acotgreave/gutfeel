@@ -7,6 +7,8 @@
 - Puzzles come only from `data/questions.csv` via `scripts/build_puzzles.py`; never hand-edit `puzzles/*.json`.
 - Bump `version` in `js/config.js` (shown on the Support page) with every push to `main`.
 - Run `npm test` before committing. The puzzle checks encode the picking rules (anchor largest, answers at least 8% of it, pies 10-90%).
+- `npm run check` reports on `data/questions.csv` (`scripts/check_questions.mjs`, also run by `npm test`). Errors fail the tests: week shape (Bars Mon-Fri, Pie Sat, Slope Sun), no gaps, 1 given + 4 answers, answers below the given and at least 8% of it, pies 10-90%, units and subtitles agree, sources present, repeats, worked-out sums and slope notes matching the values. Warnings: bars under 15%, fewer than 14 days left, and topics bunched (same topic on two days running, or more than 2 days of one topic in a week).
+- Every row has a `topic` (last column) from the list in `scripts/check_questions.mjs`. Pie items each have their own topic; pie days are not counted for spacing.
 - The game must never look like a data-viz lesson. The science page is a reward, unlocked after several days played.
 - British English in all player-facing text.
 

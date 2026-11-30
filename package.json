@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test",
     "puzzles": "python3 scripts/build_puzzles.py",
+    "check": "node scripts/check_questions.mjs",
     "serve": "python3 -m http.server 8000"
   }
 }

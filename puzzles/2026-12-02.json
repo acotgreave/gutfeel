@@ -1,41 +1,41 @@
 {
   "number": 3,
   "date": "2026-12-02",
-  "title": "How tall are they?",
+  "title": "How many fans fit in?",
   "type": "bars",
-  "subtitle": "Metres, to the very tip. The Burj Khalifa is given.",
-  "unit": "metres",
+  "subtitle": "Stadium capacity. The Melbourne Cricket Ground (MCG) is given.",
+  "unit": "seats",
   "decimals": 0,
   "anchor": {
-    "name": "Burj Khalifa",
-    "value": 828,
-    "source": "https://en.wikipedia.org/wiki/Burj_Khalifa",
-    "note": "Architectural height 828 m; 829.8 m to the very tip"
+    "name": "MCG",
+    "value": 100024,
+    "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+    "note": "Melbourne Cricket Ground"
   },
   "items": [
     {
-      "name": "Empire State Building",
-      "value": 443,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures",
-      "note": "443.1 m with antenna; 381 m to the roof"
+      "name": "Wembley Stadium",
+      "value": 90000,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": ""
     },
     {
-      "name": "Eiffel Tower",
-      "value": 330,
-      "source": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures",
-      "note": "Includes 2022 antenna. Deliberately close to The Shard: the day's surprise"
+      "name": "Old Trafford",
+      "value": 74244,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": "Capacities change with refits: recheck before the date"
     },
     {
-      "name": "The Shard",
-      "value": 310,
-      "source": "https://en.wikipedia.org/wiki/The_Shard",
-      "note": "309.6 m"
+      "name": "Yankee Stadium",
+      "value": 54251,
+      "source": "https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity",
+      "note": ""
     },
     {
-      "name": "Statue of Liberty",
-      "value": 93,
-      "source": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
-      "note": "Ground to torch, including pedestal"
+      "name": "Lord's",
+      "value": 31100,
+      "source": "https://en.wikipedia.org/wiki/Lord%27s",
+      "note": "Since 2021 redevelopment"
     }
   ]
 }

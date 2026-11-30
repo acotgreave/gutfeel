@@ -1,41 +1,41 @@
 {
   "number": 12,
   "date": "2026-12-11",
-  "title": "How big are these countries?",
+  "title": "How big are these islands?",
   "type": "bars",
-  "subtitle": "Total area in millions of km². Russia is given.",
-  "unit": "million km²",
-  "decimals": 1,
+  "subtitle": "Area in thousands of km². Greenland is given.",
+  "unit": "thousand km²",
+  "decimals": 0,
   "anchor": {
-    "name": "Russia",
-    "value": 17.1,
-    "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-    "note": "17,098,246 km²"
+    "name": "Greenland",
+    "value": 2131,
+    "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+    "note": "2,130,800 km²"
   },
   "items": [
     {
-      "name": "China",
-      "value": 9.6,
-      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-      "note": "9,596,960 km²"
+      "name": "Borneo",
+      "value": 748,
+      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+      "note": "748,168 km²"
     },
     {
-      "name": "Australia",
-      "value": 7.7,
-      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-      "note": "7,741,220 km²"
+      "name": "Madagascar",
+      "value": 587,
+      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+      "note": "587,041 km², main island"
     },
     {
-      "name": "India",
-      "value": 3.3,
-      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-      "note": "3,287,263 km²"
+      "name": "Sumatra",
+      "value": 443,
+      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+      "note": "443,065 km²"
     },
     {
-      "name": "Argentina",
-      "value": 2.8,
-      "source": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area",
-      "note": "2,780,400 km²"
+      "name": "Great Britain",
+      "value": 219,
+      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
+      "note": "218,634 km², the island only"
     }
   ]
 }

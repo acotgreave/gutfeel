@@ -1,67 +1,67 @@
-date,chart,question,item,role,answer,unit,then,subtitle,source,notes
-2026-11-30,Bars,How many are there?,Piano keys,Given,88,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Piano,"Standard modern piano: 52 white, 36 black"
-2026-11-30,Bars,How many are there?,Chessboard squares,Answer,64,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Chessboard,8 x 8
-2026-11-30,Bars,How many are there?,Cards in a deck,Answer,52,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Standard_52-card_deck,Without jokers
-2026-11-30,Bars,How many are there?,Domino tiles,Answer,28,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Dominoes,Double-six set
-2026-11-30,Bars,How many are there?,Snooker reds,Answer,15,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Snooker,Standard frame
-2026-12-01,Bars,How long are these films?,Titanic,Given,195,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Titanic_(1997_film),1997 film
-2026-12-01,Bars,How long are these films?,The Dark Knight,Answer,152,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/The_Dark_Knight,
-2026-12-01,Bars,How long are these films?,Jaws,Answer,124,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Jaws_(film),
-2026-12-01,Bars,How long are these films?,Frozen,Answer,102,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Frozen_(2013_film),2013 film
-2026-12-01,Bars,How long are these films?,Toy Story,Answer,81,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Toy_Story,1995 film
-2026-12-02,Bars,How tall are they?,Burj Khalifa,Given,828,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/Burj_Khalifa,Architectural height 828 m; 829.8 m to the very tip
-2026-12-02,Bars,How tall are they?,Empire State Building,Answer,443,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures,443.1 m with antenna; 381 m to the roof
-2026-12-02,Bars,How tall are they?,Eiffel Tower,Answer,330,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures,Includes 2022 antenna. Deliberately close to The Shard: the day's surprise
-2026-12-02,Bars,How tall are they?,The Shard,Answer,310,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/The_Shard,309.6 m
-2026-12-02,Bars,How tall are they?,Statue of Liberty,Answer,93,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/Statue_of_Liberty,"Ground to torch, including pedestal"
-2026-12-03,Bars,How old were they?,Elizabeth II,Given,96,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Elizabeth_II,1926 to 2022
-2026-12-03,Bars,How old were they?,Albert Einstein,Answer,76,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Albert_Einstein,1879 to 1955
-2026-12-03,Bars,How old were they?,Charles Dickens,Answer,58,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Charles_Dickens,1812 to 1870
-2026-12-03,Bars,How old were they?,Elvis Presley,Answer,42,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Elvis_Presley,1935 to 1977
-2026-12-03,Bars,How old were they?,Mozart,Answer,35,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart,1756 to 1791
-2026-12-04,Bars,How big are these islands?,Greenland,Given,2131,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"2,130,800 km²"
-2026-12-04,Bars,How big are these islands?,Borneo,Answer,748,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"748,168 km²"
-2026-12-04,Bars,How big are these islands?,Madagascar,Answer,587,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"587,041 km², main island"
-2026-12-04,Bars,How big are these islands?,Sumatra,Answer,443,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"443,065 km²"
-2026-12-04,Bars,How big are these islands?,Great Britain,Answer,219,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"218,634 km², the island only"
-2026-12-05,Pie,What share is it?,Earth covered by ocean,Answer,71,%,,Share of the planet's surface covered by sea.,https://en.wikipedia.org/wiki/Ocean,70.8%
-2026-12-05,Pie,What share is it?,Air that is nitrogen,Answer,78,%,,"Share of dry air, by volume.",https://en.wikipedia.org/wiki/Atmosphere_of_Earth,78.08%
-2026-12-05,Pie,What share is it?,UK land that is Scotland,Answer,32,%,,Scotland's share of the UK's land area.,https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom,"Worked out: 78,803 of 244,381 km² = 32.2%"
-2026-12-05,Pie,What share is it?,Moon we can see from Earth,Answer,59,%,,Share of the Moon's surface ever visible from Earth.,https://en.wikipedia.org/wiki/Far_side_of_the_Moon,"About 59%, thanks to libration"
-2026-12-06,Slope,How long do people live?,United Kingdom,Answer,81,years,69,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,68.6 in 1950; 81.3 in 2023
-2026-12-06,Slope,How long do people live?,Japan,Answer,85,years,59,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,59.3 in 1950; 84.7 in 2023
-2026-12-06,Slope,How long do people live?,India,Answer,72,years,41,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,41.2 in 1950; 72.0 in 2023
-2026-12-06,Slope,How long do people live?,Nigeria,Answer,54,years,36,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,35.5 in 1950; 54.5 in 2023
-2026-12-07,Bars,How high are these mountains?,Mount Everest,Given,8849,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Mount_Everest,"8,848.86 m, 2020 Nepal–China survey"
-2026-12-07,Bars,How high are these mountains?,Kilimanjaro,Answer,5895,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/List_of_mountains_by_elevation,
-2026-12-07,Bars,How high are these mountains?,Mont Blanc,Answer,4806,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Mont_Blanc,"Ice summit varies: 4,805.6 m (2023), 4,807.3 m (2025)"
-2026-12-07,Bars,How high are these mountains?,Mount Fuji,Answer,3776,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/List_of_mountains_by_elevation,
-2026-12-07,Bars,How high are these mountains?,Ben Nevis,Answer,1345,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Ben_Nevis,"1,344.5 m, Ordnance Survey 2016"
-2026-12-08,Bars,How long are these rivers?,Nile,Given,6650,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/List_of_river_systems_by_length,"Length is disputed (up to 7,088 km); 6,650 is the usual figure"
-2026-12-08,Bars,How long are these rivers?,Mississippi,Answer,3766,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Mississippi_River,"Main stem only, from Lake Itasca"
-2026-12-08,Bars,How long are these rivers?,Danube,Answer,2850,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Danube,"List page averages sources at 2,888"
-2026-12-08,Bars,How long are these rivers?,Rhine,Answer,1233,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/List_of_river_systems_by_length,
-2026-12-08,Bars,How long are these rivers?,Seine,Answer,777,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Seine,"Replaces the Thames (346 km), whose bar would be too short to drag"
-2026-12-09,Bars,How many fans fit in?,MCG,Given,100024,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,Melbourne Cricket Ground
-2026-12-09,Bars,How many fans fit in?,Wembley Stadium,Answer,90000,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,
-2026-12-09,Bars,How many fans fit in?,Old Trafford,Answer,74244,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,Capacities change with refits: recheck before the date
-2026-12-09,Bars,How many fans fit in?,Yankee Stadium,Answer,54251,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,
-2026-12-09,Bars,How many fans fit in?,Lord's,Answer,31100,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/Lord%27s,Since 2021 redevelopment
-2026-12-10,Bars,How far from London?,Sydney,Given,16990,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km"
-2026-12-10,Bars,How far from London?,Tokyo,Answer,9560,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km"
-2026-12-10,Bars,How far from London?,New York,Answer,5570,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km"
-2026-12-10,Bars,How far from London?,Cairo,Answer,3510,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km"
-2026-12-10,Bars,How far from London?,Rome,Answer,1430,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km"
-2026-12-11,Bars,How big are these countries?,Russia,Given,17.1,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"17,098,246 km²"
-2026-12-11,Bars,How big are these countries?,China,Answer,9.6,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"9,596,960 km²"
-2026-12-11,Bars,How big are these countries?,Australia,Answer,7.7,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"7,741,220 km²"
-2026-12-11,Bars,How big are these countries?,India,Answer,3.3,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"3,287,263 km²"
-2026-12-11,Bars,How big are these countries?,Argentina,Answer,2.8,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"2,780,400 km²"
-2026-12-12,Pie,What share is it?,Earth's land in Africa,Answer,20,%,,Africa's share of the world's land area.,https://en.wikipedia.org/wiki/Africa,About 20%
-2026-12-12,Pie,What share is it?,Your bones in hands and feet,Answer,51,%,,Share of an adult's 206 bones that are in the hands and feet.,https://en.wikipedia.org/wiki/Human_skeleton,"Worked out: (27 per hand + 26 per foot) x 2 = 106 of 206 = 51.5%"
-2026-12-12,Pie,What share is it?,World's people in Asia,Answer,60,%,,Asia's share of the world's population.,https://en.wikipedia.org/wiki/Asia,Roughly 60% (UN World Population Prospects 2022)
-2026-12-12,Pie,What share is it?,UK people living in England,Answer,84,%,,England's share of the UK's population.,https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom,Worked out: 56.5m of 67.0m (2021) = 84.3%
-2026-12-13,Slope,Then and now: babies per woman,United Kingdom,Answer,1.6,children per woman,2.7,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,2.70 in 1960; 1.56 in 2023
-2026-12-13,Slope,Then and now: babies per woman,India,Answer,2,children per woman,5.9,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,5.92 in 1960; 1.98 in 2023
-2026-12-13,Slope,Then and now: babies per woman,Nigeria,Answer,4.5,children per woman,6.4,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,6.36 in 1960; 4.48 in 2023
-2026-12-13,Slope,Then and now: babies per woman,South Korea,Answer,0.7,children per woman,6,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,5.99 in 1960; 0.72 in 2023
+date,chart,question,item,role,answer,unit,then,subtitle,source,notes,topic
+2026-11-30,Bars,How many are there?,Piano keys,Given,88,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Piano,"Standard modern piano: 52 white, 36 black",everyday
+2026-11-30,Bars,How many are there?,Chessboard squares,Answer,64,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Chessboard,8 x 8,everyday
+2026-11-30,Bars,How many are there?,Cards in a deck,Answer,52,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Standard_52-card_deck,Without jokers,everyday
+2026-11-30,Bars,How many are there?,Domino tiles,Answer,28,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Dominoes,Double-six set,everyday
+2026-11-30,Bars,How many are there?,Snooker reds,Answer,15,count,,Count them up. A piano's keys are given.,https://en.wikipedia.org/wiki/Snooker,Standard frame,everyday
+2026-12-01,Bars,How long are these films?,Titanic,Given,195,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Titanic_(1997_film),1997 film,screen
+2026-12-01,Bars,How long are these films?,The Dark Knight,Answer,152,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/The_Dark_Knight,,screen
+2026-12-01,Bars,How long are these films?,Jaws,Answer,124,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Jaws_(film),,screen
+2026-12-01,Bars,How long are these films?,Frozen,Answer,102,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Frozen_(2013_film),2013 film,screen
+2026-12-01,Bars,How long are these films?,Toy Story,Answer,81,minutes,,Running time in minutes. Titanic is given.,https://en.wikipedia.org/wiki/Toy_Story,1995 film,screen
+2026-12-02,Bars,How many fans fit in?,MCG,Given,100024,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,Melbourne Cricket Ground,sport
+2026-12-02,Bars,How many fans fit in?,Wembley Stadium,Answer,90000,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,,sport
+2026-12-02,Bars,How many fans fit in?,Old Trafford,Answer,74244,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,Capacities change with refits: recheck before the date,sport
+2026-12-02,Bars,How many fans fit in?,Yankee Stadium,Answer,54251,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/List_of_stadiums_by_capacity,,sport
+2026-12-02,Bars,How many fans fit in?,Lord's,Answer,31100,seats,,Stadium capacity. The Melbourne Cricket Ground (MCG) is given.,https://en.wikipedia.org/wiki/Lord%27s,Since 2021 redevelopment,sport
+2026-12-03,Bars,How old were they?,Elizabeth II,Given,96,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Elizabeth_II,1926 to 2022,people
+2026-12-03,Bars,How old were they?,Albert Einstein,Answer,76,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Albert_Einstein,1879 to 1955,people
+2026-12-03,Bars,How old were they?,Charles Dickens,Answer,58,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Charles_Dickens,1812 to 1870,people
+2026-12-03,Bars,How old were they?,Elvis Presley,Answer,42,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Elvis_Presley,1935 to 1977,people
+2026-12-03,Bars,How old were they?,Mozart,Answer,35,years,,Age when they died. Elizabeth II is given.,https://en.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart,1756 to 1791,people
+2026-12-04,Bars,How big are these countries?,Russia,Given,17.1,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"17,098,246 km²",geography
+2026-12-04,Bars,How big are these countries?,China,Answer,9.6,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"9,596,960 km²",geography
+2026-12-04,Bars,How big are these countries?,Australia,Answer,7.7,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"7,741,220 km²",geography
+2026-12-04,Bars,How big are these countries?,India,Answer,3.3,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"3,287,263 km²",geography
+2026-12-04,Bars,How big are these countries?,Argentina,Answer,2.8,million km²,,Total area in millions of km². Russia is given.,https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area,"2,780,400 km²",geography
+2026-12-05,Pie,What share is it?,Earth covered by ocean,Answer,71,%,,Share of the planet's surface covered by sea.,https://en.wikipedia.org/wiki/Ocean,70.8%,geography
+2026-12-05,Pie,What share is it?,Air that is nitrogen,Answer,78,%,,"Share of dry air, by volume.",https://en.wikipedia.org/wiki/Atmosphere_of_Earth,78.08%,science
+2026-12-05,Pie,What share is it?,UK land that is Scotland,Answer,32,%,,Scotland's share of the UK's land area.,https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom,"Worked out: 78,803 of 244,381 km² = 32.2%",geography
+2026-12-05,Pie,What share is it?,Moon we can see from Earth,Answer,59,%,,Share of the Moon's surface ever visible from Earth.,https://en.wikipedia.org/wiki/Far_side_of_the_Moon,"About 59%, thanks to libration",space
+2026-12-06,Slope,How long do people live?,United Kingdom,Answer,81,years,69,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,68.6 in 1950; 81.3 in 2023,society
+2026-12-06,Slope,How long do people live?,Japan,Answer,85,years,59,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,59.3 in 1950; 84.7 in 2023,society
+2026-12-06,Slope,How long do people live?,India,Answer,72,years,41,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,41.2 in 1950; 72.0 in 2023,society
+2026-12-06,Slope,How long do people live?,Nigeria,Answer,54,years,36,Life expectancy at birth. 1950 is given; guess 2023.,https://ourworldindata.org/grapher/life-expectancy,35.5 in 1950; 54.5 in 2023,society
+2026-12-07,Bars,How high are these mountains?,Mount Everest,Given,8849,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Mount_Everest,"8,848.86 m, 2020 Nepal–China survey",geography
+2026-12-07,Bars,How high are these mountains?,Kilimanjaro,Answer,5895,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/List_of_mountains_by_elevation,,geography
+2026-12-07,Bars,How high are these mountains?,Mont Blanc,Answer,4806,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Mont_Blanc,"Ice summit varies: 4,805.6 m (2023), 4,807.3 m (2025)",geography
+2026-12-07,Bars,How high are these mountains?,Mount Fuji,Answer,3776,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/List_of_mountains_by_elevation,,geography
+2026-12-07,Bars,How high are these mountains?,Ben Nevis,Answer,1345,metres,,Metres above sea level. Everest is given.,https://en.wikipedia.org/wiki/Ben_Nevis,"1,344.5 m, Ordnance Survey 2016",geography
+2026-12-08,Bars,How long are these rivers?,Nile,Given,6650,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/List_of_river_systems_by_length,"Length is disputed (up to 7,088 km); 6,650 is the usual figure",geography
+2026-12-08,Bars,How long are these rivers?,Mississippi,Answer,3766,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Mississippi_River,"Main stem only, from Lake Itasca",geography
+2026-12-08,Bars,How long are these rivers?,Danube,Answer,2850,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Danube,"List page averages sources at 2,888",geography
+2026-12-08,Bars,How long are these rivers?,Rhine,Answer,1233,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/List_of_river_systems_by_length,,geography
+2026-12-08,Bars,How long are these rivers?,Seine,Answer,777,km,,"Kilometres, source to sea. The Nile is given.",https://en.wikipedia.org/wiki/Seine,"Replaces the Thames (346 km), whose bar would be too short to drag",geography
+2026-12-09,Bars,How tall are they?,Burj Khalifa,Given,828,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/Burj_Khalifa,Architectural height 828 m; 829.8 m to the very tip,buildings
+2026-12-09,Bars,How tall are they?,Empire State Building,Answer,443,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures,443.1 m with antenna; 381 m to the roof,buildings
+2026-12-09,Bars,How tall are they?,Eiffel Tower,Answer,330,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/List_of_tallest_buildings_and_structures,Includes 2022 antenna. Deliberately close to The Shard: the day's surprise,buildings
+2026-12-09,Bars,How tall are they?,The Shard,Answer,310,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/The_Shard,309.6 m,buildings
+2026-12-09,Bars,How tall are they?,Statue of Liberty,Answer,93,metres,,"Metres, to the very tip. The Burj Khalifa is given.",https://en.wikipedia.org/wiki/Statue_of_Liberty,"Ground to torch, including pedestal",buildings
+2026-12-10,Bars,How far from London?,Sydney,Given,16990,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km",geography
+2026-12-10,Bars,How far from London?,Tokyo,Answer,9560,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km",geography
+2026-12-10,Bars,How far from London?,New York,Answer,5570,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km",geography
+2026-12-10,Bars,How far from London?,Cairo,Answer,3510,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km",geography
+2026-12-10,Bars,How far from London?,Rome,Answer,1430,km,,Straight-line distance in km. Sydney is given.,Worked out,"Great-circle distance between city centres, rounded to 10 km",geography
+2026-12-11,Bars,How big are these islands?,Greenland,Given,2131,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"2,130,800 km²",geography
+2026-12-11,Bars,How big are these islands?,Borneo,Answer,748,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"748,168 km²",geography
+2026-12-11,Bars,How big are these islands?,Madagascar,Answer,587,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"587,041 km², main island",geography
+2026-12-11,Bars,How big are these islands?,Sumatra,Answer,443,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"443,065 km²",geography
+2026-12-11,Bars,How big are these islands?,Great Britain,Answer,219,thousand km²,,Area in thousands of km². Greenland is given.,https://en.wikipedia.org/wiki/List_of_islands_by_area,"218,634 km², the island only",geography
+2026-12-12,Pie,What share is it?,Earth's land in Africa,Answer,20,%,,Africa's share of the world's land area.,https://en.wikipedia.org/wiki/Africa,About 20%,geography
+2026-12-12,Pie,What share is it?,Your bones in hands and feet,Answer,51,%,,Share of an adult's 206 bones that are in the hands and feet.,https://en.wikipedia.org/wiki/Human_skeleton,Worked out: (27 per hand + 26 per foot) x 2 = 106 of 206 = 51.5%,body
+2026-12-12,Pie,What share is it?,World's people in Asia,Answer,60,%,,Asia's share of the world's population.,https://en.wikipedia.org/wiki/Asia,Roughly 60% (UN World Population Prospects 2022),society
+2026-12-12,Pie,What share is it?,UK people living in England,Answer,84,%,,England's share of the UK's population.,https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom,Worked out: 56.5m of 67.0m (2021) = 84.3%,society
+2026-12-13,Slope,Then and now: babies per woman,United Kingdom,Answer,1.6,children per woman,2.7,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,2.70 in 1960; 1.56 in 2023,society
+2026-12-13,Slope,Then and now: babies per woman,India,Answer,2,children per woman,5.9,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,5.92 in 1960; 1.98 in 2023,society
+2026-12-13,Slope,Then and now: babies per woman,Nigeria,Answer,4.5,children per woman,6.4,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,6.36 in 1960; 4.48 in 2023,society
+2026-12-13,Slope,Then and now: babies per woman,South Korea,Answer,0.7,children per woman,6,Average children per woman. 1960 is given; guess 2023.,https://ourworldindata.org/grapher/children-born-per-woman,5.99 in 1960; 0.72 in 2023,society
