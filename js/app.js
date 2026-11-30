@@ -34,7 +34,8 @@ async function loadPuzzle(date) {
 }
 // Today's puzzle, or the nearest one: before launch, the first; after the last, the last.
 function todaysDate() {
-  const t = new URLSearchParams(location.search).get('date') || todayISO();
+  // ?date=YYYY-MM-DD pretends it is that day: tester mode only, so players can't see upcoming puzzles early
+  const t = (isTester() && new URLSearchParams(location.search).get('date')) || todayISO();
   const dates = index.map((p) => p.date);
   if (dates.includes(t)) return t;
   if (t < dates[0]) return dates[0];
