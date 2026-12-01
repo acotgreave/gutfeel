@@ -8,7 +8,8 @@ const SQUARE = { orange: '\u{1F7E7}', blue: '\u{1F7E6}' };  // the player's colo
 export function shareText(puzzle, result, arm = 'orange') {
   const rows = result.squares.map((n) => (SQUARE[arm] || SQUARE.orange).repeat(n) + '⬜'.repeat(5 - n)).join('\n');
   const num = String(puzzle.number).padStart(3, '0');
-  return `${CONFIG.siteName} #${num} · ${TYPE_LABEL[puzzle.type]}${result.easy ? ' · Easy' : ''} · ${result.score}%\n${rows}\n${CONFIG.siteUrl}`;
+  const name = CONFIG.prerelease ? `${CONFIG.siteName} (pre-release)` : CONFIG.siteName;
+  return `${name} #${num} · ${TYPE_LABEL[puzzle.type]}${result.easy ? ' · Easy' : ''} · ${result.score}%\n${rows}\n${CONFIG.siteUrl}`;
 }
 
 export async function share(text) {

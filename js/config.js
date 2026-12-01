@@ -28,8 +28,12 @@ export const CONFIG = {
   // Testing: open every puzzle in the archive, including future ones. Set to false before launch.
   previewAll: false,
 
-  // Shown at the foot of the Support page. Bump it with every push to main.
-  version: '1.8 (1 Dec 2026)',
+  // Pre-release numbering: v0.N, where N goes up by one with every push to main (0.9, 0.10, 0.11...).
+  // Shown as a badge by the logo on every page and on the Support page.
+  version: '0.9',
+  released: '1 Dec 2026',
+  // While true: the "Pre-release" badge by the logo, and "(pre-release)" in shared results. Set false at launch.
+  prerelease: true,
 
   // Share text
   siteName: 'gutfeel',

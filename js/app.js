@@ -17,6 +17,13 @@ const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 }
 const view = $('#view');
 // the colour test: blue or orange, picked once per player (see storage.js)
 document.documentElement.dataset.arm = state().arm;
+// the pre-release badge beside the logo, on every page
+if (CONFIG.prerelease) {
+  const b = $('#prerel');
+  b.querySelector('.prerelv').textContent = `v${CONFIG.version}`;
+  b.title = `Gutfeel is in pre-release (v${CONFIG.version}). Things may change.`;
+  b.hidden = false;
+}
 const ARM_WORD = { blue: 'blue', orange: 'orange' };
 let index = [];
 let board = null;
@@ -567,7 +574,7 @@ function showSupport() {
   const priv = el('div', { class: 'card prose' });
   priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores, a random anonymous id and which colour you see (we're trying two) are sent, to work out how you compare with other players. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
   v.append(tip, contact, priv);
-  v.append(el('p', { class: 'note version' }, `Gutfeel version ${CONFIG.version}`));
+  v.append(el('p', { class: 'note version' }, `Gutfeel v${CONFIG.version}${CONFIG.prerelease ? ' (pre-release)' : ''}, ${CONFIG.released}`));
 }
 
 // ---------- router ----------
