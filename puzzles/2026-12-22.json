@@ -1,0 +1,41 @@
+{
+  "number": 23,
+  "date": "2026-12-22",
+  "title": "How far from London?",
+  "type": "bars",
+  "subtitle": "Straight-line distance in km. Sydney is given.",
+  "unit": "km",
+  "decimals": 0,
+  "anchor": {
+    "name": "Sydney",
+    "value": 16990,
+    "source": "Worked out",
+    "note": "Great-circle distance between city centres, rounded to 10 km"
+  },
+  "items": [
+    {
+      "name": "Tokyo",
+      "value": 9560,
+      "source": "Worked out",
+      "note": "Great-circle distance between city centres, rounded to 10 km"
+    },
+    {
+      "name": "New York",
+      "value": 5570,
+      "source": "Worked out",
+      "note": "Great-circle distance between city centres, rounded to 10 km"
+    },
+    {
+      "name": "Cairo",
+      "value": 3510,
+      "source": "Worked out",
+      "note": "Great-circle distance between city centres, rounded to 10 km"
+    },
+    {
+      "name": "Rome",
+      "value": 1430,
+      "source": "Worked out",
+      "note": "Great-circle distance between city centres, rounded to 10 km"
+    }
+  ]
+}

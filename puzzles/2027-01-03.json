@@ -1,0 +1,41 @@
+{
+  "number": 35,
+  "date": "2027-01-03",
+  "title": "Then and now: city dwellers",
+  "type": "slopes",
+  "subtitle": "Share of people living in towns and cities. 1960 is given; guess 2024.",
+  "unit": "%",
+  "from": "1960",
+  "to": "2024",
+  "decimals": 0,
+  "items": [
+    {
+      "name": "United Kingdom",
+      "then": 79,
+      "value": 83,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "78.6 in 1960; 83.2 in 2024 (World Bank)"
+    },
+    {
+      "name": "China",
+      "then": 20,
+      "value": 66,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "19.7 in 1960; 65.9 in 2024 (World Bank)"
+    },
+    {
+      "name": "India",
+      "then": 18,
+      "value": 35,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "17.9 in 1960; 35.4 in 2024 (World Bank)"
+    },
+    {
+      "name": "Brazil",
+      "then": 45,
+      "value": 88,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "44.7 in 1960; 87.9 in 2024 (World Bank)"
+    }
+  ]
+}

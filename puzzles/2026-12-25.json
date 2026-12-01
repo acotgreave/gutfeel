@@ -1,0 +1,41 @@
+{
+  "number": 26,
+  "date": "2026-12-25",
+  "title": "How many by the end?",
+  "type": "bars",
+  "subtitle": "Every gift over all 12 days of the song. The geese a-laying are given.",
+  "unit": "gifts",
+  "decimals": 0,
+  "anchor": {
+    "name": "Geese a-laying",
+    "value": 42,
+    "source": "https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
+    "note": "Worked out: 6 a day from day 6 to day 12 = 42 (tied with the swans)"
+  },
+  "items": [
+    {
+      "name": "Gold rings",
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
+      "note": "Worked out: 5 a day from day 5 to day 12 = 40"
+    },
+    {
+      "name": "Calling birds",
+      "value": 36,
+      "source": "https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
+      "note": "Worked out: 4 a day from day 4 to day 12 = 36"
+    },
+    {
+      "name": "Pipers piping",
+      "value": 22,
+      "source": "https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
+      "note": "Worked out: 11 a day on days 11 and 12 = 22"
+    },
+    {
+      "name": "Partridges",
+      "value": 12,
+      "source": "https://en.wikipedia.org/wiki/The_Twelve_Days_of_Christmas_(song)",
+      "note": "Worked out: 1 a day for all 12 days = 12"
+    }
+  ]
+}

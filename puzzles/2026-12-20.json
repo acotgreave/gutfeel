@@ -1,0 +1,41 @@
+{
+  "number": 21,
+  "date": "2026-12-20",
+  "title": "Then and now: Olympic golds",
+  "type": "slopes",
+  "subtitle": "Gold medals at the Summer Olympics. 1996 is given; guess 2024.",
+  "unit": "gold medals",
+  "from": "1996",
+  "to": "2024",
+  "decimals": 0,
+  "items": [
+    {
+      "name": "United States",
+      "then": 44,
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "44 in 1996; 40 in 2024"
+    },
+    {
+      "name": "China",
+      "then": 16,
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "16 in 1996; 40 in 2024"
+    },
+    {
+      "name": "Great Britain",
+      "then": 1,
+      "value": 14,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "1 in 1996; 14 in 2024"
+    },
+    {
+      "name": "Australia",
+      "then": 9,
+      "value": 18,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "9 in 1996; 18 in 2024"
+    }
+  ]
+}

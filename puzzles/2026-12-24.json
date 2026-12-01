@@ -1,0 +1,41 @@
+{
+  "number": 25,
+  "date": "2026-12-24",
+  "title": "How long are these Christmas films?",
+  "type": "bars",
+  "subtitle": "Running time in minutes. Love Actually is given.",
+  "unit": "minutes",
+  "decimals": 0,
+  "anchor": {
+    "name": "Love Actually",
+    "value": 135,
+    "source": "https://en.wikipedia.org/wiki/Love_Actually",
+    "note": "2003 film"
+  },
+  "items": [
+    {
+      "name": "Die Hard",
+      "value": 132,
+      "source": "https://en.wikipedia.org/wiki/Die_Hard",
+      "note": "1988 film"
+    },
+    {
+      "name": "It's a Wonderful Life",
+      "value": 131,
+      "source": "https://en.wikipedia.org/wiki/It%27s_a_Wonderful_Life",
+      "note": "1946 film"
+    },
+    {
+      "name": "Home Alone",
+      "value": 103,
+      "source": "https://en.wikipedia.org/wiki/Home_Alone",
+      "note": "1990 film"
+    },
+    {
+      "name": "The Snowman",
+      "value": 26,
+      "source": "https://en.wikipedia.org/wiki/The_Snowman_(film)",
+      "note": "1982 short film"
+    }
+  ]
+}

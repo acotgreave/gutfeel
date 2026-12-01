@@ -1,0 +1,41 @@
+{
+  "number": 22,
+  "date": "2026-12-21",
+  "title": "How many episodes?",
+  "type": "bars",
+  "subtitle": "Episodes across the whole run. Friends is given.",
+  "unit": "episodes",
+  "decimals": 0,
+  "anchor": {
+    "name": "Friends",
+    "value": 236,
+    "source": "https://en.wikipedia.org/wiki/Friends",
+    "note": "10 series, 1994 to 2004"
+  },
+  "items": [
+    {
+      "name": "Seinfeld",
+      "value": 180,
+      "source": "https://en.wikipedia.org/wiki/Seinfeld",
+      "note": "9 series, 1989 to 1998"
+    },
+    {
+      "name": "The Sopranos",
+      "value": 86,
+      "source": "https://en.wikipedia.org/wiki/The_Sopranos",
+      "note": "6 series, 1999 to 2007"
+    },
+    {
+      "name": "Game of Thrones",
+      "value": 73,
+      "source": "https://en.wikipedia.org/wiki/Game_of_Thrones",
+      "note": "8 series, 2011 to 2019"
+    },
+    {
+      "name": "Breaking Bad",
+      "value": 62,
+      "source": "https://en.wikipedia.org/wiki/Breaking_Bad",
+      "note": "5 series, 2008 to 2013"
+    }
+  ]
+}

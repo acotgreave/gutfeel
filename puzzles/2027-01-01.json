@@ -1,0 +1,41 @@
+{
+  "number": 33,
+  "date": "2027-01-01",
+  "title": "How long are they?",
+  "type": "bars",
+  "subtitle": "Length in metres. A football pitch is given.",
+  "unit": "metres",
+  "decimals": 1,
+  "anchor": {
+    "name": "Football pitch",
+    "value": 105,
+    "source": "https://en.wikipedia.org/wiki/Football_pitch",
+    "note": "FIFA's recommended 105 x 68 m; the Laws allow 90 to 120 m"
+  },
+  "items": [
+    {
+      "name": "Olympic pool",
+      "value": 50,
+      "source": "https://en.wikipedia.org/wiki/Olympic-size_swimming_pool",
+      "note": "Long course"
+    },
+    {
+      "name": "Basketball court",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/Basketball_court",
+      "note": "FIBA"
+    },
+    {
+      "name": "Tennis court",
+      "value": 23.8,
+      "source": "https://en.wikipedia.org/wiki/Tennis_court",
+      "note": "78 ft = 23.77 m"
+    },
+    {
+      "name": "Cricket pitch",
+      "value": 20.1,
+      "source": "https://en.wikipedia.org/wiki/Cricket_pitch",
+      "note": "22 yards = 20.12 m, stumps to stumps"
+    }
+  ]
+}

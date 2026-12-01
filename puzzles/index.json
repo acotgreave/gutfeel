@@ -51,7 +51,7 @@
     "number": 9,
     "date": "2026-12-08",
     "type": "bars",
-    "title": "How long are these rivers?"
+    "title": "How many players?"
   },
   {
     "number": 10,
@@ -63,13 +63,13 @@
     "number": 11,
     "date": "2026-12-10",
     "type": "bars",
-    "title": "How far from London?"
+    "title": "How hot to melt them?"
   },
   {
     "number": 12,
     "date": "2026-12-11",
     "type": "bars",
-    "title": "How big are these islands?"
+    "title": "How heavy are these coins?"
   },
   {
     "number": 13,
@@ -82,5 +82,131 @@
     "date": "2026-12-13",
     "type": "slopes",
     "title": "Then and now: babies per woman"
+  },
+  {
+    "number": 15,
+    "date": "2026-12-14",
+    "type": "bars",
+    "title": "How wide are these moons?"
+  },
+  {
+    "number": 16,
+    "date": "2026-12-15",
+    "type": "bars",
+    "title": "How long are these rivers?"
+  },
+  {
+    "number": 17,
+    "date": "2026-12-16",
+    "type": "bars",
+    "title": "How long did they reign?"
+  },
+  {
+    "number": 18,
+    "date": "2026-12-17",
+    "type": "bars",
+    "title": "How many Test runs?"
+  },
+  {
+    "number": 19,
+    "date": "2026-12-18",
+    "type": "bars",
+    "title": "How many teeth?"
+  },
+  {
+    "number": 20,
+    "date": "2026-12-19",
+    "type": "pies",
+    "title": "What share is it?"
+  },
+  {
+    "number": 21,
+    "date": "2026-12-20",
+    "type": "slopes",
+    "title": "Then and now: Olympic golds"
+  },
+  {
+    "number": 22,
+    "date": "2026-12-21",
+    "type": "bars",
+    "title": "How many episodes?"
+  },
+  {
+    "number": 23,
+    "date": "2026-12-22",
+    "type": "bars",
+    "title": "How far from London?"
+  },
+  {
+    "number": 24,
+    "date": "2026-12-23",
+    "type": "bars",
+    "title": "How many are there?"
+  },
+  {
+    "number": 25,
+    "date": "2026-12-24",
+    "type": "bars",
+    "title": "How long are these Christmas films?"
+  },
+  {
+    "number": 26,
+    "date": "2026-12-25",
+    "type": "bars",
+    "title": "How many by the end?"
+  },
+  {
+    "number": 27,
+    "date": "2026-12-26",
+    "type": "pies",
+    "title": "What share is it?"
+  },
+  {
+    "number": 28,
+    "date": "2026-12-27",
+    "type": "slopes",
+    "title": "Then and now: meat on the menu"
+  },
+  {
+    "number": 29,
+    "date": "2026-12-28",
+    "type": "bars",
+    "title": "How long are these bridges?"
+  },
+  {
+    "number": 30,
+    "date": "2026-12-29",
+    "type": "bars",
+    "title": "How deep are these lakes?"
+  },
+  {
+    "number": 31,
+    "date": "2026-12-30",
+    "type": "bars",
+    "title": "How old at No. 10?"
+  },
+  {
+    "number": 32,
+    "date": "2026-12-31",
+    "type": "bars",
+    "title": "How big are these islands?"
+  },
+  {
+    "number": 33,
+    "date": "2027-01-01",
+    "type": "bars",
+    "title": "How long are they?"
+  },
+  {
+    "number": 34,
+    "date": "2027-01-02",
+    "type": "pies",
+    "title": "What share is it?"
+  },
+  {
+    "number": 35,
+    "date": "2027-01-03",
+    "type": "slopes",
+    "title": "Then and now: city dwellers"
   }
 ]

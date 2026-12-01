@@ -1,0 +1,41 @@
+{
+  "number": 15,
+  "date": "2026-12-14",
+  "title": "How wide are these moons?",
+  "type": "bars",
+  "subtitle": "Diameter in km. Ganymede, Jupiter's biggest moon, is given.",
+  "unit": "km",
+  "decimals": 0,
+  "anchor": {
+    "name": "Ganymede",
+    "value": 5265,
+    "source": "https://en.wikipedia.org/wiki/Ganymede_(moon)",
+    "note": "Mean radius 2,632.3 km, so 5,264.5 km across"
+  },
+  "items": [
+    {
+      "name": "Titan",
+      "value": 5150,
+      "source": "https://en.wikipedia.org/wiki/Titan_(moon)",
+      "note": "Mean radius 2,574.8 km, so 5,149.5 km across"
+    },
+    {
+      "name": "Callisto",
+      "value": 4821,
+      "source": "https://en.wikipedia.org/wiki/Callisto_(moon)",
+      "note": "Mean radius 2,410.3 km, so 4,820.6 km across"
+    },
+    {
+      "name": "Io",
+      "value": 3648,
+      "source": "https://en.wikipedia.org/wiki/Io_(moon)",
+      "note": "Mean radius 1,824.2 km, so 3,648.4 km across"
+    },
+    {
+      "name": "Our Moon",
+      "value": 3475,
+      "source": "https://en.wikipedia.org/wiki/Moon",
+      "note": "Mean radius 1,737.4 km, so 3,474.8 km across"
+    }
+  ]
+}

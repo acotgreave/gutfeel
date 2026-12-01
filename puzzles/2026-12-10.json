@@ -1,41 +1,41 @@
 {
   "number": 11,
   "date": "2026-12-10",
-  "title": "How far from London?",
+  "title": "How hot to melt them?",
   "type": "bars",
-  "subtitle": "Straight-line distance in km. Sydney is given.",
-  "unit": "km",
+  "subtitle": "Melting point in °C. Tungsten is given.",
+  "unit": "°C",
   "decimals": 0,
   "anchor": {
-    "name": "Sydney",
-    "value": 16990,
-    "source": "Worked out",
-    "note": "Great-circle distance between city centres, rounded to 10 km"
+    "name": "Tungsten",
+    "value": 3422,
+    "source": "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)",
+    "note": "3,422 °C"
   },
   "items": [
     {
-      "name": "Tokyo",
-      "value": 9560,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Iron",
+      "value": 1538,
+      "source": "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)",
+      "note": "1,538 °C"
     },
     {
-      "name": "New York",
-      "value": 5570,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Gold",
+      "value": 1064,
+      "source": "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)",
+      "note": "1,064.18 °C"
     },
     {
-      "name": "Cairo",
-      "value": 3510,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Silver",
+      "value": 962,
+      "source": "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)",
+      "note": "961.78 °C"
     },
     {
-      "name": "Rome",
-      "value": 1430,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Aluminium",
+      "value": 660,
+      "source": "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)",
+      "note": "660.32 °C"
     }
   ]
 }

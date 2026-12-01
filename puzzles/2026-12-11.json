@@ -1,41 +1,41 @@
 {
   "number": 12,
   "date": "2026-12-11",
-  "title": "How big are these islands?",
+  "title": "How heavy are these coins?",
   "type": "bars",
-  "subtitle": "Area in thousands of km². Greenland is given.",
-  "unit": "thousand km²",
-  "decimals": 0,
+  "subtitle": "Weight in grams. The £2 coin is given.",
+  "unit": "grams",
+  "decimals": 1,
   "anchor": {
-    "name": "Greenland",
-    "value": 2131,
-    "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-    "note": "2,130,800 km²"
+    "name": "£2 coin",
+    "value": 12,
+    "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+    "note": "12 g (Royal Mint specification)"
   },
   "items": [
     {
-      "name": "Borneo",
-      "value": 748,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "748,168 km²"
+      "name": "£1 coin",
+      "value": 8.8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8.75 g, 12-sided coin from 2017"
     },
     {
-      "name": "Madagascar",
-      "value": 587,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "587,041 km², main island"
+      "name": "50p",
+      "value": 8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8 g"
     },
     {
-      "name": "Sumatra",
-      "value": 443,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "443,065 km²"
+      "name": "2p",
+      "value": 7.1,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "7.12 g. Heavier than it looks: the day's surprise"
     },
     {
-      "name": "Great Britain",
-      "value": 219,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "218,634 km², the island only"
+      "name": "1p",
+      "value": 3.6,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "3.56 g"
     }
   ]
 }

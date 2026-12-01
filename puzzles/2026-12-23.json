@@ -1,0 +1,41 @@
+{
+  "number": 24,
+  "date": "2026-12-23",
+  "title": "How many are there?",
+  "type": "bars",
+  "subtitle": "Count them up. The squares on a Scrabble board are given.",
+  "unit": "count",
+  "decimals": 0,
+  "anchor": {
+    "name": "Scrabble squares",
+    "value": 225,
+    "source": "https://en.wikipedia.org/wiki/Scrabble",
+    "note": "15 x 15 board"
+  },
+  "items": [
+    {
+      "name": "Bones in an adult",
+      "value": 206,
+      "source": "https://en.wikipedia.org/wiki/Human_skeleton",
+      "note": "Typical adult count"
+    },
+    {
+      "name": "UN member states",
+      "value": 193,
+      "source": "https://en.wikipedia.org/wiki/Member_states_of_the_United_Nations",
+      "note": "Since South Sudan joined in 2011"
+    },
+    {
+      "name": "Chemical elements",
+      "value": 118,
+      "source": "https://en.wikipedia.org/wiki/Chemical_element",
+      "note": "Recognised by IUPAC"
+    },
+    {
+      "name": "Tarot cards",
+      "value": 78,
+      "source": "https://en.wikipedia.org/wiki/Tarot",
+      "note": "22 trumps and 56 suit cards"
+    }
+  ]
+}

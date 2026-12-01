@@ -1,0 +1,41 @@
+{
+  "number": 18,
+  "date": "2026-12-17",
+  "title": "How many Test runs?",
+  "type": "bars",
+  "subtitle": "Career Test runs (all retired). Sachin Tendulkar is given.",
+  "unit": "runs",
+  "decimals": 0,
+  "anchor": {
+    "name": "Sachin Tendulkar",
+    "value": 15921,
+    "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
+    "note": "1989 to 2013"
+  },
+  "items": [
+    {
+      "name": "Ricky Ponting",
+      "value": 13378,
+      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
+      "note": "1995 to 2012"
+    },
+    {
+      "name": "Alastair Cook",
+      "value": 12472,
+      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
+      "note": "2006 to 2018"
+    },
+    {
+      "name": "Brian Lara",
+      "value": 11953,
+      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
+      "note": "1990 to 2006"
+    },
+    {
+      "name": "Don Bradman",
+      "value": 6996,
+      "source": "https://en.wikipedia.org/wiki/List_of_Test_cricket_records",
+      "note": "1928 to 1948, in just 52 Tests"
+    }
+  ]
+}

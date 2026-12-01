@@ -1,0 +1,41 @@
+{
+  "number": 28,
+  "date": "2026-12-27",
+  "title": "Then and now: meat on the menu",
+  "type": "slopes",
+  "subtitle": "Meat available per person a year, in kg. 1961 is given; guess 2023.",
+  "unit": "kg per person",
+  "from": "1961",
+  "to": "2023",
+  "decimals": 0,
+  "items": [
+    {
+      "name": "United Kingdom",
+      "then": 69,
+      "value": 84,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "69.5 in 1961; 83.8 in 2023 (FAO via Our World in Data; supply, not counting waste)"
+    },
+    {
+      "name": "China",
+      "then": 3,
+      "value": 71,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "3.3 in 1961; 71.1 in 2023 (FAO via Our World in Data)"
+    },
+    {
+      "name": "United States",
+      "then": 91,
+      "value": 122,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "91.4 in 1961; 122.0 in 2023 (FAO via Our World in Data)"
+    },
+    {
+      "name": "Japan",
+      "then": 7,
+      "value": 59,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "7.3 in 1961; 59.0 in 2023 (FAO via Our World in Data)"
+    }
+  ]
+}

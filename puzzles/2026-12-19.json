@@ -1,0 +1,37 @@
+{
+  "number": 20,
+  "date": "2026-12-19",
+  "title": "What share is it?",
+  "type": "pies",
+  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "items": [
+    {
+      "name": "Fresh water that is ice",
+      "subtitle": "Share of the world's fresh water locked up in ice caps and glaciers.",
+      "value": 69,
+      "source": "https://en.wikipedia.org/wiki/Water_distribution_on_Earth",
+      "note": "68.7% (Gleick, via USGS)"
+    },
+    {
+      "name": "Letters that are vowels",
+      "subtitle": "Share of the 26 letters that are A, E, I, O or U.",
+      "value": 19,
+      "source": "https://en.wikipedia.org/wiki/English_alphabet",
+      "note": "Worked out: 5 of 26 = 19.2%"
+    },
+    {
+      "name": "UN members in Africa",
+      "subtitle": "Share of the 193 UN member states that are in Africa.",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/List_of_sovereign_states_and_dependent_territories_in_Africa",
+      "note": "Worked out: 54 of 193 = 28.0%"
+    },
+    {
+      "name": "Banana that is water",
+      "subtitle": "Share of a raw banana (no peel) that is water, by weight.",
+      "value": 75,
+      "source": "https://en.wikipedia.org/wiki/Banana",
+      "note": "74.91 g per 100 g (USDA)"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "number": 19,
+  "date": "2026-12-18",
+  "title": "How many teeth?",
+  "type": "bars",
+  "subtitle": "Adult teeth, wisdom teeth included. A pig is given.",
+  "unit": "teeth",
+  "decimals": 0,
+  "anchor": {
+    "name": "Pig",
+    "value": 44,
+    "source": "https://en.wikipedia.org/wiki/Dentition",
+    "note": "Dental formula 3.1.4.3 upper and lower"
+  },
+  "items": [
+    {
+      "name": "Dog",
+      "value": 42,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "3.1.4.2 upper, 3.1.4.3 lower"
+    },
+    {
+      "name": "Adult human",
+      "value": 32,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "2.1.2.3 upper and lower, with all four wisdom teeth"
+    },
+    {
+      "name": "Cat",
+      "value": 30,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "3.1.3.1 upper, 3.1.2.1 lower"
+    },
+    {
+      "name": "Rabbit",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "2.0.3.3 upper, 1.0.2.3 lower"
+    }
+  ]
+}

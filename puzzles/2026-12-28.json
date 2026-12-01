@@ -1,0 +1,41 @@
+{
+  "number": 29,
+  "date": "2026-12-28",
+  "title": "How long are these bridges?",
+  "type": "bars",
+  "subtitle": "Main span between the towers, in metres. The Akashi Kaikyō Bridge is given.",
+  "unit": "metres",
+  "decimals": 0,
+  "anchor": {
+    "name": "Akashi Kaikyō Bridge",
+    "value": 1991,
+    "source": "https://en.wikipedia.org/wiki/List_of_longest_suspension_bridge_spans",
+    "note": "Japan, 1998. The 1915 Çanakkale Bridge (2,023 m) is longer; we make no ranking claim"
+  },
+  "items": [
+    {
+      "name": "Humber Bridge",
+      "value": 1410,
+      "source": "https://en.wikipedia.org/wiki/List_of_longest_suspension_bridge_spans",
+      "note": "1981"
+    },
+    {
+      "name": "Golden Gate Bridge",
+      "value": 1280,
+      "source": "https://en.wikipedia.org/wiki/List_of_longest_suspension_bridge_spans",
+      "note": "1937"
+    },
+    {
+      "name": "Forth Road Bridge",
+      "value": 1006,
+      "source": "https://en.wikipedia.org/wiki/List_of_longest_suspension_bridge_spans",
+      "note": "1964"
+    },
+    {
+      "name": "Brooklyn Bridge",
+      "value": 486,
+      "source": "https://en.wikipedia.org/wiki/List_of_longest_suspension_bridge_spans",
+      "note": "1883"
+    }
+  ]
+}
