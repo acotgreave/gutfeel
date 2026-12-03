@@ -196,7 +196,7 @@ async function showGame(date) {
       result.practice = true;
       track('score', { date, type: puzzle.type, score: result.score, given: GIVEN_URL });
       showResult(foot, puzzle, result, date);
-      foot.prepend(el('div', { class: 'skiphint' }, `Practice with a different given bar (given=${GIVEN_URL}): not saved or counted.`));
+      foot.prepend(el('div', { class: 'skiphint' }, 'Practice: not saved or counted.'));
       return;
     }
     saveResult(date, result);
@@ -456,11 +456,62 @@ function showArchive() {
   else if (isTester()) v.append(el('p', { class: 'note' }, 'Tester mode: every puzzle is open, including future ones. Turn it off in Settings.'));
 }
 
+// Tester mode only: pick a day and the switches, then open that puzzle in test mode.
+function puzzleLauncher() {
+  const card = el('div', { class: 'card admincard launcher' });
+  card.append(el('h3', {}, 'Open a puzzle'));
+  const field = (label, control) => { const l = el('label', { class: 'lfield' }); l.append(el('span', {}, label), control); return l; };
+  const select = (opts, value) => {
+    const s = el('select', {});
+    for (const [v, t] of opts) { const o = el('option', { value: v }, t); if (v === value) o.selected = true; s.append(o); }
+    return s;
+  };
+  const today = todaysDate();
+  const day = select(index.map((p) => [p.date, `${prettyDate(p.date, { weekday: 'short' })} · #${String(p.number).padStart(3, '0')} · ${TYPE_NAME[p.type]} · ${p.title}`]), today);
+  const given = select([['1', 'Biggest (normal)'], ['2', 'Second biggest'], ['3', 'Middle'], ['4', 'Second smallest'], ['5', 'Smallest'], ['random', 'Random']], '1');
+  const colour = select([['', `Keep mine (${state().arm})`], ['blue', 'Blue'], ['orange', 'Orange']], '');
+  const asToday = el('input', { type: 'checkbox' });
+  const easy = el('input', { type: 'checkbox' });
+  const fresh = el('input', { type: 'checkbox' });
+  fresh.checked = true;
+  const tick = (label, box) => { const l = el('label', { class: 'lcheck' }); l.append(box, el('span', {}, label)); return l; };
+  const givenField = field('Given bar (bar days only)', given);
+  const url = el('code', { class: 'lurl' });
+  const build = () => {
+    const p = index.find((x) => x.date === day.value);
+    givenField.hidden = p.type !== 'bars';
+    const q = new URLSearchParams({ test: '1' });
+    if (p.type === 'bars' && given.value !== '1') q.set('given', given.value);
+    if (colour.value) q.set('arm', colour.value);
+    if (easy.checked) q.set('easy', '1');
+    if (asToday.checked) q.set('date', day.value);
+    return `${location.origin}${location.pathname}?${q}#/${asToday.checked ? '' : `play/${day.value}`}`;
+  };
+  const refresh = () => { url.textContent = build(); };
+  [day, given, colour, asToday, easy, fresh].forEach((c) => c.addEventListener('change', refresh));
+  const go = el('button', { type: 'button', class: 'btn primary' }, 'Open puzzle');
+  go.addEventListener('click', () => {
+    if (fresh.checked) clearResult(day.value);
+    location.href = build();
+  });
+  const copy = el('button', { type: 'button', class: 'setlink setbtn' }, 'Copy link');
+  const copied = el('span', { class: 'note', 'aria-live': 'polite' });
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(build()); copied.textContent = 'Copied.'; } catch { copied.textContent = 'Select the link above to copy it.'; }
+  });
+  card.append(field('Day', day), givenField, field('Colour (stays on in this browser)', colour),
+    tick('Clear my result for that day first', fresh), tick('Pretend that day is today', asToday), tick('Easy mode (numbers shown)', easy),
+    go, url, copy, copied);
+  refresh();
+  return card;
+}
+
 // Tester mode only: every puzzle, past and future, with its answers and a link to play it.
 async function showAdmin() {
   const v = page('All puzzles');
   const today = todayISO();
   v.append(el('p', { class: 'note' }, `${index.length} puzzles, ${prettyDate(index[0].date)} to ${prettyDate(index.at(-1).date)}. Tester mode only.`));
+  v.append(puzzleLauncher());
   // the name vote and feedback ratings so far, from the results service
   const tally = el('div', { class: 'card admincard' });
   tally.append(el('h3', {}, 'Name vote'), el('p', { class: 'note' }, 'Loading…'));
