@@ -7,7 +7,7 @@
 - Latest playable slope prototype (M11): https://claude.ai/artifact/TZ274oNaE6Gg8kAMiXbQzY
 - Latest web app milestone (M15): https://claude.ai/artifact/XfoM4AiJS3ZcAgmnqRhYp3
 - No-numbers milestone (M16, branch `no-numbers`): https://claude.ai/artifact/YEaQjgPDBwuiienmWKu32L
-- Given bar anywhere mock-up (M17, branch `given-anywhere`, not live): https://claude.ai/artifact/QPkucDviXaiqJFaM7GLeAG
+- Given bar anywhere mock-up (M17; live from v0.11 behind `?given=`): https://claude.ai/artifact/QPkucDviXaiqJFaM7GLeAG
 - Charts explainer and books page (public): https://howtospeakdata.com/gutfeel/
 
 These pages are private to the owner unless shared.

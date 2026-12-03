@@ -100,6 +100,22 @@ const easyOn = () => EASY_URL || !!state().settings.easy;
 }
 const isTester = () => !!state().flags.tester;
 
+// ?given= picks which bar is given on bar days: 1 is the biggest (the normal game), 5 the smallest,
+// random picks one (the same for a player on a given day). These plays are practice: not saved, not sent.
+const GIVEN_URL = (() => {
+  const g = (new URLSearchParams(location.search).get('given') || '').toLowerCase();
+  return g === 'random' || /^[2-5]$/.test(g) ? g : null;   // 1 is the default, so it changes nothing
+})();
+function regive(puzzle, date) {
+  const all = [puzzle.anchor, ...puzzle.items].sort((a, b) => b.value - a.value);
+  const n = GIVEN_URL === 'random' ? seededShuffle([1, 2, 3, 4, 5], `${date}|${state().playerId}`)[0] : Number(GIVEN_URL);
+  const g = all[n - 1];
+  if (g === puzzle.anchor) return puzzle;
+  // the subtitle's last sentence names the given bar ("Titanic is given."): name the new one
+  const subtitle = puzzle.subtitle.replace(/\s*[^.]*\b(is|are) given\.?\s*$/, '') + ` ${g.name} is given.`;
+  return { ...puzzle, subtitle: subtitle.trim(), anchor: g, items: [puzzle.anchor, ...puzzle.items].filter((b) => b !== g) };
+}
+
 const FIRST_HINT = {
   bars: () => `No numbers here. Size each ${ARM_WORD[state().arm]} bar by eye against the black one.`,
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
@@ -107,13 +123,15 @@ const FIRST_HINT = {
 };
 
 async function showGame(date) {
-  const puzzle = await loadPuzzle(date);
+  let puzzle = await loadPuzzle(date);
+  const practiceGiven = puzzle.type === 'bars' && GIVEN_URL != null;
+  if (practiceGiven) puzzle = regive(puzzle, date);
   const today = todaysDate();
   const s = state();
   // A play made before the puzzle's own day is a practice run: once the day arrives, it opens fresh
   // so the play that counts goes to the streak and the comparison.
   if (s.results[date]?.preview && date <= todayISO()) { clearResult(date); delete s.results[date]; }
-  const prior = s.results[date];
+  const prior = practiceGiven ? null : s.results[date];
   board?.destroy?.();
   view.innerHTML = '';
 
@@ -174,6 +192,13 @@ async function showGame(date) {
       squares: order.map((i) => squares(scores[i])),
       score: dayScore(scores), at: Date.now(), ...(EASY ? { easy: true } : {}), ...(date > todayISO() ? { preview: true } : {}),
     };
+    if (practiceGiven) {   // ?given= practice: show it, never save over the real day or send it
+      result.practice = true;
+      track('score', { date, type: puzzle.type, score: result.score, given: GIVEN_URL });
+      showResult(foot, puzzle, result, date);
+      foot.prepend(el('div', { class: 'skiphint' }, `Practice with a different given bar (given=${GIVEN_URL}): not saved or counted.`));
+      return;
+    }
     saveResult(date, result);
     track('score', { date, type: puzzle.type, score: result.score });
     showResult(foot, puzzle, result, date);
@@ -231,7 +256,7 @@ async function showResult(foot, puzzle, result, date) {
 
   const setPct = (p, n) => { pctLine.textContent = p != null ? `Better than ${p}% of ${n ? fmt(n) + ' ' : ''}players` : ''; };
   setPct(result.percentile, result.players);
-  if (result.percentile == null && CONFIG.apiBase) {
+  if (result.percentile == null && CONFIG.apiBase && !result.practice) {
     getPercentile(date, result.score).then((r) => { if (r?.percentile != null) setPct(r.percentile, r.players); });
   }
 
@@ -247,11 +272,11 @@ async function showResult(foot, puzzle, result, date) {
     track('shared', { date, method: how });
   });
   resultCard.append(sb, toast);
-  const fb = feedbackPrompt(date);
+  const fb = result.practice ? null : feedbackPrompt(date);
   if (fb) foot.append(fb);
   if (isTester()) {
     const again = el('button', { class: 'btn ghost', type: 'button' }, 'Play again (tester)');
-    again.addEventListener('click', () => { clearResult(date); showGame(date); window.scrollTo(0, 0); });
+    again.addEventListener('click', () => { if (!result.practice) clearResult(date); showGame(date); window.scrollTo(0, 0); });
     foot.append(again);
   }
 
