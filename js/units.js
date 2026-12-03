@@ -1,12 +1,12 @@
 // US units: a setting (Metric by default) that converts a puzzle's numbers and words before it is drawn.
-// The question bank stays metric; only what the player sees changes.
+// The question bank stays metric; only what the player sees changes. Temperatures always stay in °C.
 
 const CONVERT = {
   metres: { unit: 'feet', f: (v) => v * 3.28084 },
   km: { unit: 'miles', f: (v) => v * 0.621371 },
   'thousand km²': { unit: 'thousand sq miles', f: (v) => v * 0.386102 },
   'million km²': { unit: 'million sq miles', f: (v) => v * 0.386102 },
-  '°C': { unit: '°F', f: (v) => (v * 9) / 5 + 32 },
+  // temperatures stay in °C: °F would move zero, and bars must start at a real zero
   'kg per person': { unit: 'lb per person', f: (v) => v * 2.20462 },
 };
 
@@ -14,7 +14,7 @@ const CONVERT = {
 const WORDS = [
   [/millions of km²/g, 'millions of square miles'], [/thousands of km²/g, 'thousands of square miles'],
   [/Kilometres/g, 'Miles'], [/kilometres/g, 'miles'], [/\bkm\b/g, 'miles'],
-  [/Metres/g, 'Feet'], [/metres/g, 'feet'], [/°C/g, '°F'], [/\bkg\b/g, 'lb'],
+  [/Metres/g, 'Feet'], [/metres/g, 'feet'], [/\bkg\b/g, 'lb'],
 ];
 
 export const usUnitsApply = (puzzle) => Boolean(CONVERT[puzzle.unit]);

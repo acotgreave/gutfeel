@@ -240,3 +240,6 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .lcheck input { width: 22px; height: 22px; accent-color: var(--acc); flex: none; }
 .lurl { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
 .launcher .setbtn { padding: 6px 0; border: 0; }
+
+/* the line under the Settings card when US units are chosen */
+.setnote { margin: -4px 4px 0; line-height: 1.45; }

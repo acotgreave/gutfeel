@@ -85,9 +85,8 @@ test('US units convert the numbers and the words, and leave other units alone', 
   assert.equal(p.anchor.value, 29032);
   assert.equal(p.items[0].value, 4413);
   assert.equal(p.subtitle, 'Feet above sea level. Everest is given.');
-  const t = toUS({ type: 'bars', unit: '°C', decimals: 0, subtitle: 'Melting point in °C.', anchor: { value: 100 }, items: [{ value: 0.5 }] });
-  assert.equal(t.anchor.value, 212);
-  assert.equal(t.subtitle, 'Melting point in °F.');
+  const c = { type: 'bars', unit: '°C', decimals: 0, subtitle: 'Melting point in °C.', anchor: { value: 100 }, items: [{ value: 50 }] };
+  assert.equal(toUS(c), c, 'temperatures always stay in °C');
   const k = toUS({ type: 'bars', unit: 'million km²', decimals: 1, subtitle: 'Total area in millions of km². Russia is given.', anchor: { value: 17.1 }, items: [] });
   assert.equal(k.anchor.value, 6.6);
   assert.equal(k.subtitle, 'Total area in millions of square miles. Russia is given.');

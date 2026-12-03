@@ -585,12 +585,16 @@ function showSettings() {
   card.append(
     seg('Dragging hand', 'Puts your guess number on the other side of the handle', 'hand', [['left', 'Left'], ['right', 'Right']]),
     seg('Reveal speed', 'How fast the answers land', 'speed', [['calm', 'Calm'], ['quick', 'Quick']]),
-    seg('Units', 'Metres and km, or feet, miles and °F', 'units', [['metric', 'Metric'], ['us', 'US']]),
+    seg('Units', 'Metric, or US feet, miles and pounds', 'units', [['metric', 'Metric'], ['us', 'US']]),
     tog('Tap to skip the reveal', 'Tap the chart to jump to the result', 'skip'),
     tog('Reduce motion', 'Show answers without animation', 'reduce'),
     tog('Easy mode', 'Show the numbers while you guess. Your shared result says Easy', 'easy'),
   );
   v.append(card);
+  // US units: say what changes, and that temperatures stay in °C
+  if (s.units === 'us') v.append(el('p', { class: 'note setnote' },
+    "You'll see feet, miles, square miles and pounds instead of metres, kilometres, square kilometres and kilograms. "
+    + 'Temperature questions will always appear in °C (this ensures all axes start at zero).'));
   const tips = el('div', { class: 'card setcard' });
   const rb = el('button', { type: 'button', class: 'setlink setbtn' }, 'Reset tutorial tips');
   const done = el('div', { class: 'sh', 'aria-live': 'polite' });
