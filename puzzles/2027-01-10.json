@@ -1,0 +1,41 @@
+{
+  "number": 42,
+  "date": "2027-01-10",
+  "title": "Then and now: babies per woman",
+  "type": "slopes",
+  "subtitle": "Average children per woman. 1960 is given; guess 2023.",
+  "unit": "children per woman",
+  "from": "1960",
+  "to": "2023",
+  "decimals": 1,
+  "items": [
+    {
+      "name": "United Kingdom",
+      "then": 2.7,
+      "value": 1.6,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "2.70 in 1960; 1.56 in 2023"
+    },
+    {
+      "name": "India",
+      "then": 5.9,
+      "value": 2,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "5.92 in 1960; 1.98 in 2023"
+    },
+    {
+      "name": "Nigeria",
+      "then": 6.4,
+      "value": 4.5,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "6.36 in 1960; 4.48 in 2023"
+    },
+    {
+      "name": "South Korea",
+      "then": 6,
+      "value": 0.7,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "5.99 in 1960; 0.72 in 2023"
+    }
+  ]
+}

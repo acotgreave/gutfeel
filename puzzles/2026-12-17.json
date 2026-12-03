@@ -1,41 +1,41 @@
 {
   "number": 18,
   "date": "2026-12-17",
-  "title": "How many Test runs?",
+  "title": "How many live there?",
   "type": "bars",
-  "subtitle": "Career Test runs (all retired). Sachin Tendulkar is given.",
-  "unit": "runs",
-  "decimals": 0,
+  "subtitle": "People living in the city itself, in millions (2020 census). New York City is given.",
+  "unit": "million people",
+  "decimals": 2,
   "anchor": {
-    "name": "Sachin Tendulkar",
-    "value": 15921,
-    "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-    "note": "1989 to 2013"
+    "name": "New York City",
+    "value": 8.8,
+    "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+    "note": "8,804,190 (2020 census)"
   },
   "items": [
     {
-      "name": "Ricky Ponting",
-      "value": 13378,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "1995 to 2012"
+      "name": "Los Angeles",
+      "value": 3.9,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "3,898,747 (2020 census)"
     },
     {
-      "name": "Alastair Cook",
-      "value": 12472,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "2006 to 2018"
+      "name": "Chicago",
+      "value": 2.75,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "2,746,388 (2020 census)"
     },
     {
-      "name": "Brian Lara",
-      "value": 11953,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "1990 to 2006"
+      "name": "Houston",
+      "value": 2.3,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "2,304,580 (2020 census)"
     },
     {
-      "name": "Don Bradman",
-      "value": 6996,
-      "source": "https://en.wikipedia.org/wiki/List_of_Test_cricket_records",
-      "note": "1928 to 1948, in just 52 Tests"
+      "name": "Phoenix",
+      "value": 1.61,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "1,608,139 (2020 census)"
     }
   ]
 }

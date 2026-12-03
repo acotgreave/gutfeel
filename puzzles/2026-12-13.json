@@ -1,41 +1,41 @@
 {
   "number": 14,
   "date": "2026-12-13",
-  "title": "Then and now: babies per woman",
+  "title": "Then and now: where Americans live",
   "type": "slopes",
-  "subtitle": "Average children per woman. 1960 is given; guess 2023.",
-  "unit": "children per woman",
+  "subtitle": "People living in each state, in millions. 1960 is given; guess 2020.",
+  "unit": "million people",
   "from": "1960",
-  "to": "2023",
+  "to": "2020",
   "decimals": 1,
   "items": [
     {
-      "name": "United Kingdom",
-      "then": 2.7,
-      "value": 1.6,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "2.70 in 1960; 1.56 in 2023"
+      "name": "California",
+      "then": 15.7,
+      "value": 39.5,
+      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population",
+      "note": "15.7 in 1960; 39.5 in 2020 (15,717,204 and 39,538,223)"
     },
     {
-      "name": "India",
-      "then": 5.9,
-      "value": 2,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "5.92 in 1960; 1.98 in 2023"
+      "name": "Texas",
+      "then": 9.6,
+      "value": 29.1,
+      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population",
+      "note": "9.6 in 1960; 29.1 in 2020 (9,579,677 and 29,145,505)"
     },
     {
-      "name": "Nigeria",
-      "then": 6.4,
-      "value": 4.5,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "6.36 in 1960; 4.48 in 2023"
+      "name": "New York",
+      "then": 16.8,
+      "value": 20.2,
+      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population",
+      "note": "16.8 in 1960; 20.2 in 2020 (16,782,304 and 20,201,249)"
     },
     {
-      "name": "South Korea",
-      "then": 6,
-      "value": 0.7,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "5.99 in 1960; 0.72 in 2023"
+      "name": "Florida",
+      "then": 5,
+      "value": 21.5,
+      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population",
+      "note": "4.95 in 1960; 21.5 in 2020 (4,951,560 and 21,538,187)"
     }
   ]
 }

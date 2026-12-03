@@ -15,6 +15,7 @@ export function state() {
   const s = load();
   s.results ??= {};      // date -> { score, scores[], guesses[], squares[], type, number, live, percentile? }
   s.settings ??= { hand: 'right', speed: 'calm', skip: true, reduce: false, easy: false };
+  s.settings.units ??= 'metric';   // 'metric' or 'us' (feet, miles, square miles, °F, lb)
   s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes, tester
   s.playerId ??= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
   // Colour test: each player gets blue or orange at random, half and half, and keeps it.

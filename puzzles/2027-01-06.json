@@ -1,0 +1,41 @@
+{
+  "number": 38,
+  "date": "2027-01-06",
+  "title": "How deep are these lakes?",
+  "type": "bars",
+  "subtitle": "Deepest point, in metres. Lake Baikal is given.",
+  "unit": "metres",
+  "decimals": 0,
+  "anchor": {
+    "name": "Lake Baikal",
+    "value": 1642,
+    "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+    "note": "1,642 m"
+  },
+  "items": [
+    {
+      "name": "Lake Tanganyika",
+      "value": 1470,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "1,470 m"
+    },
+    {
+      "name": "Caspian Sea",
+      "value": 1025,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "1,025 m"
+    },
+    {
+      "name": "Lake Malawi",
+      "value": 706,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "706 m"
+    },
+    {
+      "name": "Lake Superior",
+      "value": 406,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "406 m"
+    }
+  ]
+}

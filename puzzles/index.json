@@ -69,7 +69,7 @@
     "number": 12,
     "date": "2026-12-11",
     "type": "bars",
-    "title": "How heavy are these coins?"
+    "title": "How many are there?"
   },
   {
     "number": 13,
@@ -81,7 +81,7 @@
     "number": 14,
     "date": "2026-12-13",
     "type": "slopes",
-    "title": "Then and now: babies per woman"
+    "title": "Then and now: where Americans live"
   },
   {
     "number": 15,
@@ -99,13 +99,13 @@
     "number": 17,
     "date": "2026-12-16",
     "type": "bars",
-    "title": "How long did they reign?"
+    "title": "How old at the White House?"
   },
   {
     "number": 18,
     "date": "2026-12-17",
     "type": "bars",
-    "title": "How many Test runs?"
+    "title": "How many live there?"
   },
   {
     "number": 19,
@@ -135,7 +135,7 @@
     "number": 23,
     "date": "2026-12-22",
     "type": "bars",
-    "title": "How far from London?"
+    "title": "How tall are America's icons?"
   },
   {
     "number": 24,
@@ -177,7 +177,7 @@
     "number": 30,
     "date": "2026-12-29",
     "type": "bars",
-    "title": "How deep are these lakes?"
+    "title": "How big are these states?"
   },
   {
     "number": 31,
@@ -208,5 +208,47 @@
     "date": "2027-01-03",
     "type": "slopes",
     "title": "Then and now: city dwellers"
+  },
+  {
+    "number": 36,
+    "date": "2027-01-04",
+    "type": "bars",
+    "title": "How far from London?"
+  },
+  {
+    "number": 37,
+    "date": "2027-01-05",
+    "type": "bars",
+    "title": "How heavy are these coins?"
+  },
+  {
+    "number": 38,
+    "date": "2027-01-06",
+    "type": "bars",
+    "title": "How deep are these lakes?"
+  },
+  {
+    "number": 39,
+    "date": "2027-01-07",
+    "type": "bars",
+    "title": "How many Test runs?"
+  },
+  {
+    "number": 40,
+    "date": "2027-01-08",
+    "type": "bars",
+    "title": "How long did they reign?"
+  },
+  {
+    "number": 41,
+    "date": "2027-01-09",
+    "type": "pies",
+    "title": "What share is it?"
+  },
+  {
+    "number": 42,
+    "date": "2027-01-10",
+    "type": "slopes",
+    "title": "Then and now: babies per woman"
   }
 ]

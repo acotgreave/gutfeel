@@ -1,41 +1,41 @@
 {
   "number": 12,
   "date": "2026-12-11",
-  "title": "How heavy are these coins?",
+  "title": "How many are there?",
   "type": "bars",
-  "subtitle": "Weight in grams. The £2 coin is given.",
-  "unit": "grams",
-  "decimals": 1,
+  "subtitle": "Count them up. The stars on the US flag are given.",
+  "unit": "count",
+  "decimals": 0,
   "anchor": {
-    "name": "£2 coin",
-    "value": 12,
-    "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
-    "note": "12 g (Royal Mint specification)"
+    "name": "Stars on the US flag",
+    "value": 50,
+    "source": "https://en.wikipedia.org/wiki/Flag_of_the_United_States",
+    "note": "One per state"
   },
   "items": [
     {
-      "name": "£1 coin",
-      "value": 8.8,
-      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
-      "note": "8.75 g, 12-sided coin from 2017"
+      "name": "US amendments",
+      "value": 27,
+      "source": "https://en.wikipedia.org/wiki/List_of_amendments_to_the_United_States_Constitution",
+      "note": "Amendments to the US Constitution, the last ratified in 1992"
     },
     {
-      "name": "50p",
-      "value": 8,
-      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
-      "note": "8 g"
+      "name": "Stripes on the flag",
+      "value": 13,
+      "source": "https://en.wikipedia.org/wiki/Flag_of_the_United_States",
+      "note": "One per original colony"
     },
     {
-      "name": "2p",
-      "value": 7.1,
-      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
-      "note": "7.12 g. Heavier than it looks: the day's surprise"
+      "name": "Letters in Mississippi",
+      "value": 11,
+      "source": "Worked out",
+      "note": "Count the letters: M-I-S-S-I-S-S-I-P-P-I"
     },
     {
-      "name": "1p",
-      "value": 3.6,
-      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
-      "note": "3.56 g"
+      "name": "Supreme Court justices",
+      "value": 9,
+      "source": "https://en.wikipedia.org/wiki/Supreme_Court_of_the_United_States",
+      "note": "Chief Justice plus eight associate justices"
     }
   ]
 }

@@ -6,6 +6,7 @@ import { squares, dayScore } from './score.js';
 import { shareText, share } from './share.js';
 import { track } from './analytics.js';
 import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
+import { toUS } from './units.js';
 import { createBars } from './games/bars.js';
 import { createPies } from './games/pies.js';
 import { createSlopes } from './games/slopes.js';
@@ -125,9 +126,12 @@ const FIRST_HINT = {
 async function showGame(date) {
   let puzzle = await loadPuzzle(date);
   const practiceGiven = puzzle.type === 'bars' && GIVEN_URL != null;
+  const s = state();
+  // US units (a setting): a finished day is shown in the units it was played in
+  const units = (!practiceGiven && s.results[date]?.units) || s.settings.units;
+  if (units === 'us') puzzle = toUS(puzzle);
   if (practiceGiven) puzzle = regive(puzzle, date);
   const today = todaysDate();
-  const s = state();
   // A play made before the puzzle's own day is a practice run: once the day arrives, it opens fresh
   // so the play that counts goes to the streak and the comparison.
   if (s.results[date]?.preview && date <= todayISO()) { clearResult(date); delete s.results[date]; }
@@ -190,7 +194,7 @@ async function showGame(date) {
       number: puzzle.number, type: puzzle.type, live: date === todayISO(),
       guesses: board.guesses(), scores,
       squares: order.map((i) => squares(scores[i])),
-      score: dayScore(scores), at: Date.now(), ...(EASY ? { easy: true } : {}), ...(date > todayISO() ? { preview: true } : {}),
+      score: dayScore(scores), at: Date.now(), ...(puzzle.units ? { units: puzzle.units } : {}), ...(EASY ? { easy: true } : {}), ...(date > todayISO() ? { preview: true } : {}),
     };
     if (practiceGiven) {   // ?given= practice: show it, never save over the real day or send it
       result.practice = true;
@@ -581,6 +585,7 @@ function showSettings() {
   card.append(
     seg('Dragging hand', 'Puts your guess number on the other side of the handle', 'hand', [['left', 'Left'], ['right', 'Right']]),
     seg('Reveal speed', 'How fast the answers land', 'speed', [['calm', 'Calm'], ['quick', 'Quick']]),
+    seg('Units', 'Metres and km, or feet, miles and °F', 'units', [['metric', 'Metric'], ['us', 'US']]),
     tog('Tap to skip the reveal', 'Tap the chart to jump to the result', 'skip'),
     tog('Reduce motion', 'Show answers without animation', 'reduce'),
     tog('Easy mode', 'Show the numbers while you guess. Your shared result says Easy', 'easy'),

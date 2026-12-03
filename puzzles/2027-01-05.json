@@ -1,0 +1,41 @@
+{
+  "number": 37,
+  "date": "2027-01-05",
+  "title": "How heavy are these coins?",
+  "type": "bars",
+  "subtitle": "Weight in grams. The £2 coin is given.",
+  "unit": "grams",
+  "decimals": 1,
+  "anchor": {
+    "name": "£2 coin",
+    "value": 12,
+    "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+    "note": "12 g (Royal Mint specification)"
+  },
+  "items": [
+    {
+      "name": "£1 coin",
+      "value": 8.8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8.75 g, 12-sided coin from 2017"
+    },
+    {
+      "name": "50p",
+      "value": 8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8 g"
+    },
+    {
+      "name": "2p",
+      "value": 7.1,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "7.12 g. Heavier than it looks: the day's surprise"
+    },
+    {
+      "name": "1p",
+      "value": 3.6,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "3.56 g"
+    }
+  ]
+}

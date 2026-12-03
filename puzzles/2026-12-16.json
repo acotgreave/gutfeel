@@ -1,41 +1,41 @@
 {
   "number": 17,
   "date": "2026-12-16",
-  "title": "How long did they reign?",
+  "title": "How old at the White House?",
   "type": "bars",
-  "subtitle": "Length of reign in years. Louis XIV of France is given.",
+  "subtitle": "Age on first becoming President. Joe Biden is given.",
   "unit": "years",
-  "decimals": 1,
+  "decimals": 0,
   "anchor": {
-    "name": "Louis XIV",
-    "value": 72.3,
-    "source": "https://en.wikipedia.org/wiki/List_of_longest-reigning_monarchs",
-    "note": "14 May 1643 to 1 Sep 1715: 26,407 days"
+    "name": "Joe Biden",
+    "value": 78,
+    "source": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+    "note": "Born 20 Nov 1942; inaugurated 20 Jan 2021"
   },
   "items": [
     {
-      "name": "Elizabeth II",
-      "value": 70.6,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "6 Feb 1952 to 8 Sep 2022: 25,782 days"
+      "name": "Donald Trump",
+      "value": 70,
+      "source": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+      "note": "Born 14 Jun 1946; first inaugurated 20 Jan 2017"
     },
     {
-      "name": "Victoria",
-      "value": 63.6,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "20 Jun 1837 to 22 Jan 1901: 23,226 days"
+      "name": "Ronald Reagan",
+      "value": 69,
+      "source": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+      "note": "Born 6 Feb 1911; inaugurated 20 Jan 1981"
     },
     {
-      "name": "George III",
-      "value": 59.3,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "25 Oct 1760 to 29 Jan 1820: 21,644 days"
+      "name": "Barack Obama",
+      "value": 47,
+      "source": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+      "note": "Born 4 Aug 1961; inaugurated 20 Jan 2009"
     },
     {
-      "name": "Henry VIII",
-      "value": 37.8,
-      "source": "https://en.wikipedia.org/wiki/Henry_VIII",
-      "note": "22 Apr 1509 to 28 Jan 1547: 13,795 days"
+      "name": "John F. Kennedy",
+      "value": 43,
+      "source": "https://en.wikipedia.org/wiki/List_of_presidents_of_the_United_States_by_age",
+      "note": "Born 29 May 1917; inaugurated 20 Jan 1961"
     }
   ]
 }

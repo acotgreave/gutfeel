@@ -76,3 +76,21 @@ test('the one bar-axis mark is the round number nearest the given answer', () =>
     assert.ok(m > 0 && m <= max, `${f}: mark ${m} outside 0–${max}`);
   }
 });
+
+test('US units convert the numbers and the words, and leave other units alone', async () => {
+  const { toUS } = await import('../js/units.js');
+  const p = toUS({ type: 'bars', unit: 'metres', decimals: 0, subtitle: 'Metres above sea level. Everest is given.',
+    anchor: { name: 'Mount Everest', value: 8849 }, items: [{ name: 'Ben Nevis', value: 1345 }] });
+  assert.equal(p.unit, 'feet');
+  assert.equal(p.anchor.value, 29032);
+  assert.equal(p.items[0].value, 4413);
+  assert.equal(p.subtitle, 'Feet above sea level. Everest is given.');
+  const t = toUS({ type: 'bars', unit: '°C', decimals: 0, subtitle: 'Melting point in °C.', anchor: { value: 100 }, items: [{ value: 0.5 }] });
+  assert.equal(t.anchor.value, 212);
+  assert.equal(t.subtitle, 'Melting point in °F.');
+  const k = toUS({ type: 'bars', unit: 'million km²', decimals: 1, subtitle: 'Total area in millions of km². Russia is given.', anchor: { value: 17.1 }, items: [] });
+  assert.equal(k.anchor.value, 6.6);
+  assert.equal(k.subtitle, 'Total area in millions of square miles. Russia is given.');
+  const same = { type: 'bars', unit: 'minutes', decimals: 0, subtitle: 'x', anchor: { value: 1 }, items: [] };
+  assert.equal(toUS(same), same);
+});

@@ -1,41 +1,41 @@
 {
   "number": 23,
   "date": "2026-12-22",
-  "title": "How far from London?",
+  "title": "How tall are America's icons?",
   "type": "bars",
-  "subtitle": "Straight-line distance in km. Sydney is given.",
-  "unit": "km",
-  "decimals": 0,
+  "subtitle": "Metres, to the very top. One World Trade Center is given.",
+  "unit": "metres",
+  "decimals": 1,
   "anchor": {
-    "name": "Sydney",
-    "value": 16990,
-    "source": "Worked out",
-    "note": "Great-circle distance between city centres, rounded to 10 km"
+    "name": "One World Trade Center",
+    "value": 541.3,
+    "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+    "note": "1,776 ft, to the tip of the spire"
   },
   "items": [
     {
-      "name": "Tokyo",
-      "value": 9560,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Chrysler Building",
+      "value": 318.9,
+      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+      "note": "1,046 ft, to the tip of the spire"
     },
     {
-      "name": "New York",
-      "value": 5570,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Golden Gate Bridge",
+      "value": 227.4,
+      "source": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/",
+      "note": "Towers: 746 ft above the water"
     },
     {
-      "name": "Cairo",
-      "value": 3510,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Gateway Arch",
+      "value": 192,
+      "source": "https://www.nps.gov/jeff/planyourvisit/arch-height.htm",
+      "note": "630 ft, St. Louis"
     },
     {
-      "name": "Rome",
-      "value": 1430,
-      "source": "Worked out",
-      "note": "Great-circle distance between city centres, rounded to 10 km"
+      "name": "Washington Monument",
+      "value": 169.3,
+      "source": "https://en.wikipedia.org/wiki/Washington_Monument",
+      "note": "555 ft (NOAA re-measured it at 554 ft 7 in)"
     }
   ]
 }
