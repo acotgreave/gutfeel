@@ -1,17 +1,19 @@
 // Bars: one given bar, four to drag. Reveal: guess mark, bar moves, then the truth line and number; then sort.
-import { el, fmt, clamp, niceMax, halfStart, roundMark, seededShuffle } from '../util.js';
+import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
 
 const ROW = 46, LABEL_W = 78;
 
 export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   const dec = puzzle.decimals || 0;
-  const { max, step: tickStep } = niceMax(puzzle.anchor.value);
+  // the given bar can be any of the five: the axis fits the largest bar, whichever it is
+  const largest = Math.max(puzzle.anchor.value, ...puzzle.items.map((it) => it.value));
+  const { max, step: tickStep } = niceMax(largest);
   const stepVal = dec ? Math.pow(10, -dec) : Math.max(1, Math.pow(10, Math.floor(Math.log10(max)) - 2));
-  const start = halfStart(puzzle.anchor.value);
+  const start = halfStart(largest);
   const pct = (v) => (v / max) * 100;
-  // no number scale: players judge length against the given bar, with one round mark for scale
-  const mark = roundMark(puzzle.anchor.value, max);
+  // no number scale: players judge length against the given bar, and the one axis mark is the given number
+  const mark = puzzle.anchor.value;
 
   // final order: largest first; guessing order: shuffled by date, never already sorted
   const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
@@ -23,6 +25,7 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
     shuf: shuffled.findIndex((r) => r.i === i),
     stage: 0,   // 0 none, 1 guess marked, 3 moving, 4 landed (truth line and number)
   }));
+  const givenRank = puzzle.items.filter((it) => it.value > puzzle.anchor.value).length;   // its place once sorted
   let locked = false, sorted = false;
 
   root.innerHTML = '';
@@ -45,6 +48,7 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   given.querySelector('.bar').style.width = pct(puzzle.anchor.value) + '%';
   given.querySelector('.givenlab').textContent = fmt(puzzle.anchor.value, dec);
   chart.append(given);
+  const givenBar = given.querySelector('.bar'), givenLab = given.querySelector('.givenlab');
 
   const rows = items.map((it) => {
     const r = el('div', { class: 'brow' });
@@ -82,11 +86,12 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   tk.append(el('span', { class: 'unit' }, unitName));
   for (const t of marks) {
     if (t === 0) continue;   // the unit label stands at zero
-    const s = el('span', {}, fmt(t, t % 1 ? dec || 1 : 0));
+    const s = el('span', { class: easy ? '' : 'givenmark' }, fmt(t, easy ? (t % 1 ? dec || 1 : 0) : dec));
     s.style.left = pct(t) + '%';
     if (t >= max - 1e-9) s.style.transform = 'translateX(-100%)';
     tk.append(s);
   }
+  const unitTick = tk.querySelector('.unit'), givenTick = tk.querySelector('.givenmark');
   card.append(ticks);
   root.append(card);
 
@@ -128,9 +133,16 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   }
 
   function draw() {
+    // the given bar sits on top while you play; once sorted it takes its place by size
+    given.style.top = (sorted ? givenRank : 0) * ROW + 'px';
+    // its number goes inside the bar in white when it fits, otherwise just past the end in black
+    givenLab.classList.toggle('outside', givenLab.offsetWidth + 16 > givenBar.offsetWidth);
+    // a small given value puts its axis label near zero: drop the unit there (it is also above the chart)
+    if (unitTick && givenTick) unitTick.style.visibility = givenTick.offsetLeft - givenTick.offsetWidth / 2 < unitTick.offsetWidth + 8 ? 'hidden' : '';
     items.forEach((it, k) => {
       const e = rows[k];
-      e.r.style.top = (1 + (sorted ? it.rank : it.shuf)) * ROW + 'px';
+      const rank = it.rank + (it.rank >= givenRank ? 1 : 0);
+      e.r.style.top = (sorted ? rank : 1 + it.shuf) * ROW + 'px';
       e.bar.style.width = pct(it.stage >= 3 ? it.value : it.guess) + '%';
       e.bar.classList.toggle('animate', locked);
       e.handle.style.left = pct(it.guess) + '%';

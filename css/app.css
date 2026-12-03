@@ -95,6 +95,8 @@ small { font-size: 12px; color: var(--muted); }
 .bar.animate { transition: width var(--land) cubic-bezier(.2, .8, .2, 1); }
 .bar.given { background: var(--ink); }
 .givenlab { position: absolute; right: 8px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: #FFFFFF; }
+.givenlab.outside { right: auto; left: calc(100% + 6px); color: var(--ink); white-space: nowrap; }
+.bar.given { overflow: visible; }
 .handle { position: absolute; top: 15px; width: 16px; height: 16px; margin-left: -8px; border-radius: 8px; background: var(--card); border: 3px solid var(--acc); }
 .gval { position: absolute; top: 15px; font-size: 12px; font-weight: 600; color: var(--accText); white-space: nowrap; transition: color 400ms; }
 .gval.onbar { color: var(--ink); }
