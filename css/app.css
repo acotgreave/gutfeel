@@ -2,11 +2,12 @@
   color-scheme: light;
   --bg: #F6F1E7; --ink: #1B1B1F; --acc: #E8572A; --accText: #C2410C; --muted: #5E5A52;
   --grid: #ECE6DA; --card: #FFFFFF; --line: #E6DFD0;
+  --sh1: #7C2D12; --sh2: #C2410C; --sh3: #E8572A; --sh4: #F6A57F;   /* the new pie's four shades (orange; blue below) */
   --land: 850ms; --sort: 1100ms;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 /* The colour test: half of players see How To Speak Data blue instead of orange (data-arm is set in app.js) */
-:root[data-arm="blue"] { --acc: #46B8E6; --accText: #14336B; }
+:root[data-arm="blue"] { --acc: #46B8E6; --accText: #14336B; --sh1: #14336B; --sh2: #1F5FA8; --sh3: #46B8E6; --sh4: #A9DDF3; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; overflow-x: clip; }
 a { color: var(--ink); }
@@ -245,3 +246,31 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 
 /* the line under the Settings card when US units are chosen */
 .setnote { margin: -4px 4px 0; line-height: 1.45; }
+
+/* ----- the new pie (parts of a whole) ----- */
+.partscard { padding: 8px 4px; }
+.parts { width: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
+.parts.done { cursor: default; }
+.parts path { stroke: var(--card); stroke-width: 2; stroke-linejoin: round; }
+.pt-s1 { fill: var(--sh1); } .pt-s2 { fill: var(--sh2); } .pt-s3 { fill: var(--sh3); } .pt-s4 { fill: var(--sh4); }
+.pt-other { fill: #D9D3C6; }
+.pt-lab { font: 600 12px Inter, system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
+.pt-val { font-weight: 800; fill: var(--accText); }
+.pt-you { font-weight: 400; fill: var(--muted); font-size: 11px; }
+.pt-handle { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; cursor: grab; }
+.pt-handle:focus { outline: none; }
+.pt-handle:focus-visible { stroke: var(--accText); stroke-width: 4; }
+
+/* ----- circles ----- */
+.circcard { padding: 8px 4px; }
+.circles { width: 100%; display: block; touch-action: none; user-select: none; }
+.cc-hit { fill: transparent; cursor: grab; }
+.circles.done .cc-hit { cursor: default; }
+.cc-given { fill: var(--ink); }
+.cc-givenval { font: 800 16px var(--display); fill: #FFFFFF; pointer-events: none; }
+.cc-disc { fill: var(--acc); pointer-events: none; }
+.cc-ring { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; transition: opacity 250ms; }
+.cc-truth { fill: none; stroke: var(--ink); stroke-width: 3; pointer-events: none; transition: opacity 250ms; }
+.cc-handle { fill: var(--card); stroke: var(--acc); stroke-width: 3.5; pointer-events: none; }
+.cc-name { font: 600 12px Inter, system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
+.cc-val { font: 800 13px var(--display); fill: var(--accText); pointer-events: none; }

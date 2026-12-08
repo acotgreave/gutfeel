@@ -10,9 +10,11 @@ import { toUS } from './units.js';
 import { createBars } from './games/bars.js';
 import { createPies } from './games/pies.js';
 import { createSlopes } from './games/slopes.js';
+import { createParts } from './games/parts.js';
+import { createCircles } from './games/circles.js';
 
-const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes };
-const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now' };
+const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes, parts: createParts, circles: createCircles };
+const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles' };
 const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 };
 
 const view = $('#view');
@@ -121,6 +123,8 @@ const FIRST_HINT = {
   bars: () => `No numbers here. Size each ${ARM_WORD[state().arm]} bar by eye against the black one.`,
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
   slopes: () => 'No numbers here. Judge each line by eye against where it started.',
+  parts: () => 'No numbers here. Drag the white dots round the edge to share out the pie.',
+  circles: () => `No numbers here. Drag each ${ARM_WORD[state().arm]} circle to size it against the black one.`,
 };
 
 async function showGame(date) {
@@ -293,7 +297,7 @@ async function showResult(foot, puzzle, result, date) {
   const src = el('details', { class: 'sources' });
   src.append(el('summary', {}, 'Sources'));
   const ul = el('ul');
-  const list = puzzle.type === 'bars' ? [puzzle.anchor, ...puzzle.items] : puzzle.items;
+  const list = puzzle.anchor ? [puzzle.anchor, ...puzzle.items] : puzzle.items;
   list.forEach((it) => {
     const li = el('li');
     li.append(`${it.name}: `);
@@ -547,11 +551,13 @@ async function showAdmin() {
     c.append(head, el('h3', {}, p.title));
     const ul = el('ul', { class: 'adminlist' });
     const unit = p.unit && p.unit !== 'count' ? ` ${p.unit}` : '';
-    if (p.type === 'bars') {
+    if (p.type === 'bars' || p.type === 'circles') {
       ul.append(el('li', {}, `${p.anchor.name}: ${fmt(p.anchor.value, p.decimals)}${unit} (given)`));
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.value, p.decimals)}${unit}`)));
-    } else if (p.type === 'pies') {
+    } else if (p.type === 'pies' || p.type === 'parts') {
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${it.value}%`)));
+      const rest = Math.round((100 - p.items.reduce((s, it) => s + it.value, 0)) * 10) / 10;
+      if (p.type === 'parts' && rest > 0) ul.append(el('li', {}, `${p.otherName || 'Other'}: ${rest}%`));
     } else {
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.then, p.decimals)} → ${fmt(it.value, p.decimals)}${unit} (${p.from} → ${p.to})`)));
     }
