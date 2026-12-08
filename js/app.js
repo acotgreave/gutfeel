@@ -2,8 +2,8 @@
 import { CONFIG } from './config.js';
 import { $, el, fmt, todayISO, prettyDate, seededShuffle } from './util.js';
 import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks } from './storage.js';
-import { squares, dayScore } from './score.js';
-import { shareText, share } from './share.js';
+import { squares, dayScore, mood, keycap } from './score.js';
+import { shareText, share, answerScores } from './share.js';
 import { track } from './analytics.js';
 import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
 import { toUS } from './units.js';
@@ -194,6 +194,7 @@ async function showGame(date) {
       number: puzzle.number, type: puzzle.type, live: date === todayISO(),
       guesses: board.guesses(), scores,
       squares: order.map((i) => squares(scores[i])),
+      rows: order.map((i) => scores[i]),   // each answer's score, in the order shown and shared
       score: dayScore(scores), at: Date.now(), ...(puzzle.units ? { units: puzzle.units } : {}), ...(EASY ? { easy: true } : {}), ...(date > todayISO() ? { preview: true } : {}),
     };
     if (practiceGiven) {   // ?given= practice: show it, never save over the real day or send it
@@ -235,13 +236,10 @@ function showDragHint(stage, type) {
   });
 }
 
-function squaresRows(sq) {
-  const wrap = el('div', { class: 'rows', 'aria-label': sq.map((n) => `${n} of 5`).join(', ') });
-  sq.forEach((n) => {
-    const r = el('div', { class: 'trow' });
-    for (let k = 1; k <= 5; k++) r.append(el('span', { class: k <= n ? 'pip' : 'pip off' }));
-    wrap.append(r);
-  });
+// one line per answer, as in the share text: 1️⃣ 82% 😁
+function answerRows(result) {
+  const wrap = el('div', { class: 'rows' });
+  answerScores(result).forEach((s, i) => wrap.append(el('div', { class: 'trow' }, `${keycap(i + 1)} ${s}% ${mood(s)}`)));
   return wrap;
 }
 
@@ -250,10 +248,15 @@ async function showResult(foot, puzzle, result, date) {
   if (board.hint) foot.append(el('div', { class: 'skiphint' }, board.hint));
   const card = el('div', { class: 'result' });
   const left = el('div');
-  left.append(el('small', {}, 'Your gut'), el('div', { class: 'score' }, `${result.score}%`));
+  const scoreEl = el('div', { class: 'score' }, `${result.score}% `);
+  scoreEl.append(el('span', { class: 'mood' }, mood(result.score)));
+  left.append(el('small', {}, 'Your gut'), scoreEl);
+  // the streak, before sharing: only real days count, never practice
+  const streak = result.practice ? 0 : streaks(todayISO()).current;
+  if (streak > 0) left.append(el('div', { class: 'streak' }, `🔥 ${streak}-day streak`));
   const pctLine = el('div', { class: 'better' });
   left.append(pctLine);
-  card.append(left, squaresRows(result.squares));
+  card.append(left, answerRows(result));
   const resultCard = el('div', { class: 'card resultcard' });
   resultCard.append(card);
   foot.append(resultCard);
@@ -270,7 +273,7 @@ async function showResult(foot, puzzle, result, date) {
   const sb = el('button', { class: `btn dark share${firstGames ? ' nudge' : ''}`, type: 'button' }, 'Share result');
   sb.addEventListener('click', async () => {
     sb.classList.remove('nudge');
-    const text = shareText(puzzle, result, state().arm);
+    const text = shareText(puzzle, result, streak);
     const how = await share(text);
     toast.textContent = how === 'copied' ? 'Copied. Paste it anywhere.' : how === 'failed' ? text.replace(/\n/g, '  ') : '';
     track('shared', { date, method: how });

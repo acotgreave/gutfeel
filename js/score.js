@@ -25,3 +25,11 @@ export function squares(score) {
 export function dayScore(scores) {
   return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
 }
+
+// The mood scale on results and in shares: delirious joy down to misery.
+export function mood(score) {
+  return score >= 90 ? '🤩' : score >= 75 ? '😁' : score >= 60 ? '🙂' : score >= 45 ? '😐' : score >= 30 ? '😕' : '😩';
+}
+
+// Keycap numbers for the answer lines: 1️⃣ 2️⃣ 3️⃣ ...
+export const keycap = (n) => `${n}️⃣`;

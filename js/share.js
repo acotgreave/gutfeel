@@ -1,15 +1,22 @@
-// The share text: one row of five squares per answer.
+// The share text: the day's score with a mood emoji and the streak, then one line per answer.
+//   gutfeel #009 · Bars
+//   72% 🙂 · 🔥 5-day streak
+//   1️⃣ 82% 😁
 import { CONFIG } from './config.js';
+import { mood, keycap } from './score.js';
 
 const TYPE_LABEL = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now' };
 
-const SQUARE = { orange: '\u{1F7E7}', blue: '\u{1F7E6}' };  // the player's colour (the colour test)
+// each answer's score in the order the result shows them (older saved results only have puzzle order)
+export const answerScores = (result) => result.rows || result.scores || [];
 
-export function shareText(puzzle, result, arm = 'orange') {
-  const rows = result.squares.map((n) => (SQUARE[arm] || SQUARE.orange).repeat(n) + '⬜'.repeat(5 - n)).join('\n');
+export function shareText(puzzle, result, streak = 0) {
   const num = String(puzzle.number).padStart(3, '0');
   const name = CONFIG.prerelease ? `${CONFIG.siteName} (pre-release)` : CONFIG.siteName;
-  return `${name} #${num} · ${TYPE_LABEL[puzzle.type]}${result.easy ? ' · Easy' : ''} · ${result.score}%\n${rows}\n${CONFIG.siteUrl}`;
+  const head = `${name} #${num} · ${TYPE_LABEL[puzzle.type] || puzzle.type}${result.easy ? ' · Easy' : ''}`;
+  const total = `${result.score}% ${mood(result.score)}${streak > 0 ? ` · 🔥 ${streak}-day streak` : ''}`;
+  const lines = answerScores(result).map((s, i) => `${keycap(i + 1)} ${s}% ${mood(s)}`);
+  return [head, total, ...lines, CONFIG.siteUrl].join('\n');
 }
 
 export async function share(text) {
