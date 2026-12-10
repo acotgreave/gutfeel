@@ -96,6 +96,7 @@ export function createCircles(root, puzzle, { easy = false } = {}) {
   draw();
   return {
     guesses: () => items.map((it) => it.guess),
+    values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = it.shown = g[k]; }); draw(); },
     scores: () => items.map((it) => scoreBar(it.guess, it.value)),
     order: () => items.slice().sort((a, b) => b.value - a.value).map((it) => it.i),

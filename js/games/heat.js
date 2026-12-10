@@ -157,6 +157,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   draw();
   return {
     guesses: () => items.map((it) => it.t * top),
+    values: () => items.map((it) => it.value),
     setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / top, MIN_T, 1); }); draw(); },
     scores: () => items.map((it) => scoreBar(it.t * top, it.value)),
     order: () => ranked.map((r) => r.i),

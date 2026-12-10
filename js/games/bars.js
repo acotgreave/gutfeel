@@ -175,6 +175,7 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
 
   return {
     guesses: () => items.map((it) => it.guess),
+    values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = g[k]; }); draw(); },
     scores: () => items.map((it) => scoreBar(it.guess, it.value)),
     // the order the share rows follow: largest first

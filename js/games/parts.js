@@ -264,6 +264,7 @@ export function createParts(root, puzzle, { easy = false, tester = false } = {})
 
   draw();
   return {
+    values: () => puzzle.items.map((it) => it.value),
     guesses: () => { if (!guess) { const g = []; four.forEach((s, k) => { g[s.i] = Math.round(size(k)); }); return g; } return guess.slice(); },
     setGuesses(g) {
       guess = g.slice();

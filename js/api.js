@@ -2,13 +2,14 @@
 // the game never depends on it.
 import { CONFIG } from './config.js';
 
-export async function postResult(date, playerId, score, scores, arm) {
+// { date, playerId, score, scores, arm, guesses, values, easy, version, seconds }: no personal data.
+export async function postResult(result) {
   if (!CONFIG.apiBase) return null;
   try {
     const r = await fetch(`${CONFIG.apiBase}/api/result`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ date, playerId, score, scores, arm }),
+      body: JSON.stringify(result),
     });
     return r.ok ? await r.json() : null;   // { percentile, players }
   } catch { return null; }

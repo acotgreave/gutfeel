@@ -203,10 +203,12 @@ async function showGame(date) {
   }
 
   track('puzzle_opened', { date, type: puzzle.type });
+  const openedAt = Date.now();   // for the time taken, sent with the result
   if (firstOfType) showDragHint(stage, puzzle.type);
   const go = el('button', { class: 'btn primary', type: 'button' }, 'Am I right?');
   foot.append(go, aboutData(puzzle, false));
   go.addEventListener('click', async () => {
+    const seconds = Math.round((Date.now() - openedAt) / 1000);
     go.remove();
     setFlag(`tip_${tipKind(puzzle)}`);
     track('guesses_locked', { date, type: puzzle.type });
@@ -224,6 +226,7 @@ async function showGame(date) {
     track('reveal_finished', { date, how: run.wasSkipped ? 'skipped' : 'watched' });
 
     const scores = board.scores();
+    const values = board.values();   // the true values, in the same order, sent with the guesses
     const order = board.order();
     const result = {
       number: puzzle.number, type: puzzle.type, live: date === todayISO(),
@@ -243,7 +246,10 @@ async function showGame(date) {
     track('score', { date, type: puzzle.type, score: result.score });
     showResult(foot, puzzle, result, date);
     // only real days count towards everyone's comparison: never a future puzzle opened in preview
-    const api = date <= todayISO() ? await postResult(date, state().playerId, result.score, scores, state().arm) : null;
+    const api = date <= todayISO() ? await postResult({
+      date, playerId: state().playerId, score: result.score, scores, arm: state().arm,
+      guesses: result.guesses, values, easy: !!EASY, version: CONFIG.version, seconds,
+    }) : null;
     if (api?.percentile != null) { result.percentile = api.percentile; result.players = api.players; saveResult(date, result); showResult(foot, puzzle, result, date); }
     maybeScienceReward();
   });
@@ -334,7 +340,7 @@ async function showResult(foot, puzzle, result, date) {
 
   const setPct = (p, n) => { pctLine.textContent = p != null ? `Better than ${p}% of ${n ? fmt(n) + ' ' : ''}players` : ''; };
   setPct(result.percentile, result.players);
-  if (result.percentile == null && CONFIG.apiBase && !result.practice) {
+  if (result.percentile == null && CONFIG.apiBase && !result.practice && !result.easy) {   // Easy plays aren't compared
     getPercentile(date, result.score).then((r) => { if (r?.percentile != null) setPct(r.percentile, r.players); });
   }
 

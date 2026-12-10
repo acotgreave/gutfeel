@@ -203,6 +203,7 @@ export function createSlopes(root, puzzle, { easy = false } = {}) {
   draw();
   return {
     guesses: () => items.map((it) => it.guess),
+    values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = it.shown = g[k]; }); draw(); },
     scores: () => items.map((it) => scoreSlope(it.guess, it.value, hi - lo)),
     order: () => items.map((it) => it.i),
