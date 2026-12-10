@@ -2,7 +2,7 @@
 // Drag left or right on each other cell to make it lighter or darker. Same question shape as bars (one given,
 // four answers) and scored the same way, on the ratio, so half and double are equally wrong.
 // The colour runs from near-white (zero) through the bright brand colour to the darkest shade (a round number at or
-// above the given value), mixed in OKLab. A legend under the cells shows the ramp from 0 to that round number.
+// above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with an arrow between.
 // Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
 // Reveal per cell: a small "you" swatch keeps your colour, the cell shifts to the true colour, then the numbers;
 // once all have landed the cells sort, darkest first.
@@ -108,13 +108,19 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     col.append(c);
     return { c, you, val };
   });
-  // the legend: the whole ramp, 0 on the left to the round number on the right
-  const strip = el('div', { class: 'hstrip' });
-  strip.style.background = `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, k) => colour(k / 12)).join(', ')})`;
-  const legend = el('div', { class: 'hlegend', 'aria-label': `Colour key: white is 0, darkest is ${fmt(top, 0)}` });
-  const ends = el('div', { class: 'hends' });
-  ends.append(el('span', {}, '0'), el('span', {}, fmt(top, 0)));
-  legend.append(strip, ends);
+  // the key: just the two ends, white (0) and the darkest (the round number), with an arrow between.
+  // No shades in between: a full gradient would let you match colours instead of judging them.
+  const legend = el('div', { class: 'hlegend', role: 'img', 'aria-label': `Colour key: white is 0, darkest is ${fmt(top, 0)}` });
+  const end = (t, label) => {
+    const k = el('span', { class: 'hkey' });
+    const sw = el('span', { class: 'hsw' });
+    sw.style.background = colour(t);
+    k.append(sw, el('span', { class: 'hkl' }, label));
+    return k;
+  };
+  const arrow = el('span', { class: 'harrow', 'aria-hidden': 'true' });
+  arrow.innerHTML = '<svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6H98"/></svg><svg class="hhead" viewBox="0 0 10 12"><path d="M1 1l7 5-7 5"/></svg>';
+  legend.append(end(0, '0'), arrow, end(1, fmt(top, 0)));
   card.append(col, legend);
   root.append(card);
 
