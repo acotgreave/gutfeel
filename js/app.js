@@ -119,6 +119,27 @@ function regive(puzzle, date) {
   return { ...puzzle, subtitle: subtitle.trim(), anchor: g, items: [puzzle.anchor, ...puzzle.items].filter((b) => b !== g) };
 }
 
+// How hard each kind of day is, 1 to 7, shown as a seven-step bar beside the puzzle number.
+// Bars: 1 with the biggest given, 2 with a smaller bar given, 3 with none given.
+const DIFFICULTY = { slopes: 4, heat: 5, circles: 6, parts: 7, pies: 7 };
+function difficulty(p) {
+  if (p.type === 'bars') {
+    if (!p.anchor) return 3;
+    return p.items.some((it) => it.value > p.anchor.value) ? 2 : 1;
+  }
+  return DIFFICULTY[p.type] || 1;
+}
+function difficultyBar(n) {
+  const bar = el('span', { class: 'diff', role: 'img', 'aria-label': `Difficulty ${n} of 7` });
+  for (let k = 1; k <= 7; k++) bar.append(el('span', { class: k <= n ? 'dseg on' : 'dseg' }));
+  return bar;
+}
+// The description above the chart stays short: on bar and circle days the black given shape shows
+// which one is given (with its number), so the "X is given." sentence isn't repeated there.
+function shortSubtitle(p) {
+  return p.anchor ? p.subtitle.replace(/\s*[^.*]*\b(is|are) given\.?\s*$/, '').trim() : p.subtitle;
+}
+
 const FIRST_HINT = {
   bars: () => `No numbers here. Size each ${ARM_WORD[state().arm]} bar by eye against the black one.`,
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
@@ -145,12 +166,15 @@ async function showGame(date) {
 
   const head = el('div', { class: 'head' });
   const kicker = el('div', { class: 'kicker' },
-    `${prettyDate(date, { weekday: 'long' })} · ${TYPE_NAME[puzzle.type]} · #${String(puzzle.number).padStart(3, '0')}`);
+    `${prettyDate(date, { weekday: 'long' })} · ${TYPE_NAME[puzzle.type]} · #${String(puzzle.number).padStart(3, '0')} `);
+  const diffWrap = el('span', { class: 'dwrap' }, '· Difficulty');   // the word and its bar never split across lines
+  diffWrap.append(difficultyBar(difficulty(puzzle)));
+  kicker.append(diffWrap);
   head.append(kicker);
   if (date !== today) head.append(el('div', { class: 'pastnote' }, `From ${prettyDate(date)}. Old puzzles don't count towards your streak.`));
   else if (isPreview()) head.append(el('div', { class: 'pastnote' }, `Preview: the first puzzle goes live on ${prettyDate(index[0].date)}.`));
   head.append(el('h1', {}, puzzle.title));
-  head.append(el('p', { class: 'sub' }, puzzle.subtitle));
+  head.append(el('p', { class: 'sub' }, shortSubtitle(puzzle)));
   // the first time you meet each chart type, say once that there are no numbers to read, and show the drag
   const EASY = easyOn();
   const firstOfType = !prior && !s.flags[`tip_${puzzle.type}`];
@@ -163,6 +187,8 @@ async function showGame(date) {
 
   const foot = el('div', { class: 'foot' });
   view.append(foot);
+  // a clarification marked * in the description sits under the button, out of the way of the chart
+  if (puzzle.footnote) view.append(el('p', { class: 'footnote' }, `* ${puzzle.footnote}`));
 
   if (prior) {
     board.setGuesses(prior.guesses);
@@ -221,19 +247,55 @@ async function showGame(date) {
 // A hand on the first handle, nudging left and right (up and down on slopes), until you touch the chart.
 function showDragHint(stage, type) {
   requestAnimationFrame(() => {
-    const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring')]
+    const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring, .pt-handle, .cc-handle')]
       .map((h) => ({ h, box: h.getBoundingClientRect() })).filter((o) => o.box.width);
     if (!handles.length) return;
-    handles.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
+    // the new pie is read clockwise from 12 o'clock: keep its first dot (the end of slice one); others go topmost first
+    if (type !== 'parts') handles.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left);
     const { box } = handles[0], sb = stage.getBoundingClientRect();
-    const hint = el('div', { class: `draghint ${type === 'slopes' ? 'vertical' : ''}`, 'aria-hidden': 'true' });
+    const orbit = type === 'parts';   // the new pie: the hand swings round the rim, the way its dots move
+    const hint = el('div', { class: `draghint ${type === 'slopes' ? 'vertical' : orbit ? 'orbit' : ''}`, 'aria-hidden': 'true' });
     hint.innerHTML = `<svg viewBox="0 0 56 64" width="56" height="64">
-      <g class="arrows"><path d="${type === 'slopes' ? 'M22 -2l6-6 6 6M22 68l6 6 6-6' : 'M9 14 4 20l5 6M47 14l5 6-5 6'}"/></g>
+      <g class="arrows"><path d="${type === 'slopes' ? 'M22 -2l6-6 6 6M22 68l6 6 6-6' : orbit ? 'M6 22Q28 0 50 22M6 22l0-8M6 22l8 1M50 22l0-8M50 22l-8 1' : 'M9 14 4 20l5 6M47 14l5 6-5 6'}"/></g>
       <path class="hand" d="M25 10a3.5 3.5 0 0 1 7 0v17l1-1a3.5 3.5 0 0 1 6 2v1a3.5 3.5 0 0 1 6 2v2a3.5 3.5 0 0 1 5 3v9c0 8-6 14-14 14h-3c-5 0-9-3-11-7l-7-12a3.5 3.5 0 0 1 6-4l4 5z"/>
     </svg>`;
     hint.style.left = box.left - sb.left + box.width / 2 + 'px';
     hint.style.top = box.top - sb.top + box.height / 2 + 'px';
     stage.append(hint);
+    if (orbit) {
+      const pie = stage.querySelector('svg.parts');
+      const pb = pie ? pie.getBoundingClientRect() : null;
+      if (pb && pb.width) {
+        const k = pb.width / 360;
+        const cx = pb.left - sb.left + 180 * k, cy = pb.top - sb.top + 150 * k;
+        const hx = box.left - sb.left + box.width / 2, hy = box.top - sb.top + box.height / 2;
+        const r = Math.hypot(hx - cx, hy - cy), a0 = Math.atan2(hy - cy, hx - cx);
+        // redraw the arrow as a true arc of the pie's own circle (just inside the rim), with heads along its tangent
+        {
+          const rr = Math.max(20, r - 10), span = 26 / rr, ccx = 28, ccy = 6 + r;
+          const P = (t) => [ccx + rr * Math.sin(t), ccy - rr * Math.cos(t)];
+          const f = (n) => n.toFixed(1);
+          const head = (t, dir) => {
+            const [px, py] = P(t), T = [Math.cos(t) * dir, Math.sin(t) * dir], N = [Math.sin(t), -Math.cos(t)];
+            return `M${f(px - 7 * T[0] + 5 * N[0])} ${f(py - 7 * T[1] + 5 * N[1])}L${f(px)} ${f(py)}L${f(px - 7 * T[0] - 5 * N[0])} ${f(py - 7 * T[1] - 5 * N[1])}`;
+          };
+          const [x0, y0] = P(-span), [x1, y1] = P(span);
+          hint.querySelector('.arrows path')?.setAttribute('d', `M${f(x0)} ${f(y0)}A${f(rr)} ${f(rr)} 0 0 1 ${f(x1)} ${f(y1)}${head(span, 1)}${head(-span, -1)}`);
+        }
+        const still = state().settings.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const t0 = performance.now();
+        const step = (now) => {
+          if (!hint.isConnected) return;
+          const a = a0 + (still ? 0 : 0.28 * Math.sin(((now - t0) / 1600) * 2 * Math.PI));
+          hint.style.left = cx + r * Math.cos(a) + 'px';
+          hint.style.top = cy + r * Math.sin(a) + 'px';
+          // the curved arrow follows the rim: drawn for 12 o'clock, turned to wherever the hand is
+          hint.querySelector('.arrows')?.setAttribute('transform', `rotate(${((a + Math.PI / 2) * 180 / Math.PI).toFixed(1)} 28 6)`);
+          if (!still) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
     const off = () => { hint.remove(); stage.removeEventListener('pointerdown', off); stage.removeEventListener('keydown', off); };
     stage.addEventListener('pointerdown', off);
     stage.addEventListener('keydown', off);
@@ -463,6 +525,12 @@ function showArchive() {
     list.append(a);
   });
   v.append(list);
+  // while testing: wipe this browser's results so every puzzle can be played again
+  if (CONFIG.previewAll || isTester()) {
+    const clr = el('button', { type: 'button', class: 'btn ghost' }, 'Clear my results to play again');
+    clr.addEventListener('click', () => { clearResults(); showArchive(); view.append(bookFooter()); });
+    v.append(clr);
+  }
   if (CONFIG.previewAll) v.append(el('p', { class: 'note' }, 'Testing mode: every puzzle is open. Set previewAll to false in js/config.js before launch.'));
   else if (isTester()) v.append(el('p', { class: 'note' }, 'Tester mode: every puzzle is open, including future ones. Turn it off in Settings.'));
 }

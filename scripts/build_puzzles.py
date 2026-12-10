@@ -39,6 +39,8 @@ def build():
     for n, (date, rows) in enumerate(sorted(days.items()), start=1):
         chart = rows[0]["chart"].strip().lower()
         base = {"number": n, "date": date, "title": rows[0]["question"]}
+        if (rows[0].get("footnote") or "").strip():
+            base["footnote"] = rows[0]["footnote"].strip()   # shown under the button; the subtitle ends in *
         if chart == "bars":
             given = [r for r in rows if r["role"] == "Given"]
             answers = [r for r in rows if r["role"] == "Answer"]

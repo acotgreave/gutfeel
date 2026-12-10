@@ -2,8 +2,9 @@
   "number": 39,
   "date": "2027-01-07",
   "title": "How many Test runs?",
+  "footnote": "All five players have retired, so these totals are final.",
   "type": "bars",
-  "subtitle": "Career Test runs (all retired). Sachin Tendulkar is given.",
+  "subtitle": "Career Test runs*. Sachin Tendulkar is given.",
   "unit": "runs",
   "decimals": 0,
   "anchor": {

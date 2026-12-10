@@ -2,8 +2,9 @@
   "number": 18,
   "date": "2026-12-17",
   "title": "How many live there?",
+  "footnote": "2020 census. The city proper, not the wider metro area.",
   "type": "bars",
-  "subtitle": "People living in the city itself, in millions (2020 census). New York City is given.",
+  "subtitle": "People living in the city itself, in millions*. New York City is given.",
   "unit": "million people",
   "decimals": 2,
   "anchor": {

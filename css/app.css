@@ -26,13 +26,13 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accText); outli
 
 .app { max-width: 440px; margin: 0 auto; padding: 8px 18px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 70px); }
 .head { padding: 0 4px; }
-.kicker { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accText); font-weight: 600; }
+.kicker { font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accText); font-weight: 600; }
 .pastnote { font-size: 12px; color: var(--muted); margin-top: 4px; }
 h1 { font: 800 30px/1.05 var(--display); margin: 6px 0 0; text-wrap: balance; }
 h2 { font: 800 22px/1.1 var(--display); margin: 0; }
 h3 { font-size: 15px; margin: 0 0 6px; }
 .sub { font-size: 14px; line-height: 1.4; margin: 6px 0 0; color: var(--muted); }
-.hint { font-size: 13px; line-height: 1.4; margin: 8px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--card); color: var(--ink); font-weight: 600; }
+.hint { font-size: 11.5px; line-height: 1.35; margin: 6px 0 0; padding: 4px 9px; border-radius: 8px; background: var(--card); color: var(--ink); font-weight: 500; }
 .card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: 0 1px 0 var(--line); }
 .card.dark { background: var(--ink); color: var(--bg); }
 small { font-size: 12px; color: var(--muted); }
@@ -202,6 +202,7 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .draghint { position: absolute; z-index: 5; pointer-events: none; transform: translate(-28px, -6px); }
 .draghint svg { display: block; overflow: visible; animation: nudge-x 1.6s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
 .draghint.vertical svg { animation-name: nudge-y; }
+.draghint.orbit svg { animation: none; }
 .draghint .hand { fill: #FFFFFF; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
 .draghint .arrows path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes nudge-x { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
@@ -259,6 +260,13 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .pt-you { font-weight: 400; fill: var(--muted); font-size: 11px; }
 .pt-handle { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; cursor: grab; }
 .pt-handle:focus { outline: none; }
+/* the reveal: the slice being adjusted stays bright, the rest fade; your guess is a dashed arc just outside the rim */
+.parts path, .pt-lab { transition: opacity 250ms; }
+.parts .pt-dim { opacity: .3; }
+.parts .pt-ghost { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; stroke-linecap: round; pointer-events: none; }
+/* under the new pie: Reset (here to stay) and the temporary drag-method switch */
+.pt-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 10px 8px; }
+.pt-reset { height: 34px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
 .pt-handle:focus-visible { stroke: var(--accText); stroke-width: 4; }
 
 /* ----- circles ----- */
@@ -274,3 +282,11 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .cc-handle { fill: var(--card); stroke: var(--acc); stroke-width: 3.5; pointer-events: none; }
 .cc-name { font: 600 12px Inter, system-ui, sans-serif; fill: var(--ink); pointer-events: none; }
 .cc-val { font: 800 13px var(--display); fill: var(--accText); pointer-events: none; }
+
+/* difficulty: seven small steps after the puzzle number */
+.dwrap { white-space: nowrap; }
+.diff { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: 0; }
+.dseg { width: 7px; height: 9px; border-radius: 2px; background: var(--line); }
+.dseg.on { background: var(--accText); }
+/* a clarification marked * in the description, under the button */
+.footnote { font-size: 12px; line-height: 1.4; color: var(--muted); margin: -4px 4px 0; }
