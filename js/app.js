@@ -151,7 +151,7 @@ const FIRST_HINT = {
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
   slopes: () => 'No numbers here. Judge each line by eye against where it started.',
   parts: () => 'No numbers here. Drag the white dots round the edge to share out the pie.',
-  heat: () => 'No numbers here. Drag left or right on each cell to make it lighter or darker, against the darkest one.',
+  heat: () => 'Slide along each cell to set its colour: far left is 0, far right is the darkest on the key below.',
   circles: () => `No numbers here. Drag each ${ARM_WORD[state().arm]} circle to size it against the black one.`,
 };
 

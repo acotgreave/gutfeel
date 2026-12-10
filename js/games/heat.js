@@ -1,8 +1,9 @@
 // Colour ramp (a one-column heat map): five cells in a column. The biggest is given: the darkest cell, with its number.
 // Drag left or right on each other cell to make it lighter or darker. Same question shape as bars (one given,
 // four answers) and scored the same way, on the ratio, so half and double are equally wrong.
-// The colour runs from near-white (nothing) through the bright brand colour to the given cell's dark shade, mixed in OKLab.
-// There is no position cue: a drag moves the colour from where it was, so only the colour shows your answer.
+// The colour runs from near-white (zero) through the bright brand colour to the darkest shade (a round number at or
+// above the given value), mixed in OKLab. A legend under the cells shows the ramp from 0 to that round number.
+// Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
 // Reveal per cell: a small "you" swatch keeps your colour, the cell shifts to the true colour, then the numbers;
 // once all have landed the cells sort, darkest first.
 import { el, clamp, fmt, seededShuffle } from '../util.js';
@@ -10,6 +11,7 @@ import { scoreBar } from '../score.js';
 
 const ROW = 64;                // cell pitch in px (cell height + gap)
 const START = 0.5;             // every cell starts half way along the ramp
+const PAD = 12;                // px at each end of a cell that count as the very end
 const MIN_T = 0.02;            // the lightest you can go (a value can't be guessed as nothing)
 
 // --- colour: hex -> OKLab, mix, back to sRGB ---
@@ -45,7 +47,10 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   };
   const colour = (t) => labToCss(mix(t));
   const inkOn = (t) => (mix(t)[0] < 0.62 ? 'light' : 'dark');   // white text on dark cells, black on light
-  const tOf = (v) => v / given;
+  // the dark end is a round number at or above the given value: steps of a quarter of its power of ten (1723 -> 1750)
+  const q = Math.pow(10, Math.floor(Math.log10(given))) / 4;
+  const top = Math.ceil(given / q - 1e-9) * q;
+  const tOf = (v) => v / top;
 
   const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
   let shuffled = seededShuffle(ranked, puzzle.date);
@@ -64,27 +69,30 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
 
   const g = el('div', { class: 'hcell given' });
   g.append(el('span', { class: 'hname' }, puzzle.anchor.name), el('span', { class: 'hval' }, fmt(given, dec)));
-  g.style.background = colour(1);
-  g.dataset.ink = inkOn(1);
+  g.style.background = colour(tOf(given));
+  g.dataset.ink = inkOn(tOf(given));
   col.append(g);
 
   const views = items.map((it) => {
-    const c = el('div', { class: 'hcell live', tabindex: 0, role: 'slider', 'aria-label': `${it.name}: how dark, against the given cell` });
+    const c = el('div', { class: 'hcell live', tabindex: 0, role: 'slider', 'aria-label': `${it.name}: how dark, against the key` });
     const you = el('span', { class: 'hyou', 'aria-hidden': 'true' }, 'you');
     const val = el('span', { class: 'hval' });
     const grip = el('span', { class: 'hgrip', 'aria-hidden': 'true' });
     grip.innerHTML = '<svg viewBox="0 0 24 12" width="24" height="12"><path d="M7 1 2 6l5 5M17 1l5 5-5 5"/></svg>';
     c.append(el('span', { class: 'hname' }, it.name), val, you, grip);
-    // a drag moves the colour from where it was: the whole width of the cell is the whole ramp
-    let x0 = 0, t0 = 0;
+    // the finger's place across the cell is the colour: far left is white, far right the darkest
+    const setFrom = (e) => {
+      const r = c.getBoundingClientRect();
+      it.t = it.shown = clamp((e.clientX - r.left - PAD) / (r.width - 2 * PAD), MIN_T, 1);
+      draw();
+    };
     c.addEventListener('pointerdown', (e) => {
       if (locked) return;
-      c.setPointerCapture(e.pointerId); x0 = e.clientX; t0 = it.t; c.classList.add('drag');
+      c.setPointerCapture(e.pointerId); c.classList.add('drag'); setFrom(e);
     });
     c.addEventListener('pointermove', (e) => {
       if (locked || !c.hasPointerCapture(e.pointerId)) return;
-      it.t = it.shown = clamp(t0 + (e.clientX - x0) / c.clientWidth, MIN_T, 1);
-      draw();
+      setFrom(e);
     });
     const up = () => c.classList.remove('drag');
     c.addEventListener('pointerup', up);
@@ -100,7 +108,14 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     col.append(c);
     return { c, you, val };
   });
-  card.append(col);
+  // the legend: the whole ramp, 0 on the left to the round number on the right
+  const strip = el('div', { class: 'hstrip' });
+  strip.style.background = `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, k) => colour(k / 12)).join(', ')})`;
+  const legend = el('div', { class: 'hlegend', 'aria-label': `Colour key: white is 0, darkest is ${fmt(top, 0)}` });
+  const ends = el('div', { class: 'hends' });
+  ends.append(el('span', {}, '0'), el('span', {}, fmt(top, 0)));
+  legend.append(strip, ends);
+  card.append(col, legend);
   root.append(card);
 
   function draw() {
@@ -113,10 +128,10 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       v.you.style.background = colour(it.t);
       v.you.dataset.ink = inkOn(it.t);
       v.you.style.opacity = it.stage >= 1 ? 1 : 0;
-      const guess = it.t * given;
+      const guess = it.t * top;
       v.val.textContent = it.stage >= 4 ? `${fmt(it.value, dec)} · you ${fmt(guess, dec)}` : easy ? fmt(guess, dec) : '';
       v.c.setAttribute('aria-valuenow', Math.round(it.t * 100));
-      v.c.setAttribute('aria-valuetext', `${Math.round(it.t * 100)}% as dark as ${puzzle.anchor.name}`);
+      v.c.setAttribute('aria-valuetext', `${Math.round(it.t * 100)}% of the way to the darkest`);
     });
     col.classList.toggle('sorted', sorted);
   }
@@ -135,9 +150,9 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
 
   draw();
   return {
-    guesses: () => items.map((it) => it.t * given),
-    setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / given, MIN_T, 1); }); draw(); },
-    scores: () => items.map((it) => scoreBar(it.t * given, it.value)),
+    guesses: () => items.map((it) => it.t * top),
+    setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / top, MIN_T, 1); }); draw(); },
+    scores: () => items.map((it) => scoreBar(it.t * top, it.value)),
     order: () => ranked.map((r) => r.i),
     async reveal(run) {
       locked = true; draw();
