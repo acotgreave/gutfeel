@@ -28,7 +28,7 @@ export function dayScore(scores) {
 // The mood scale on results and in shares: star-struck down to angry, each face easy to tell apart when small.
 // The mood scale on results and in shares: delirious joy down to misery.
 export function mood(score) {
-  return score >= 90 ? '🤩' : score >= 75 ? '😎' : score >= 60 ? '😐' : score >= 40 ? '😬' : '😡';
+  return score >= 90 ? '🤩' : score >= 75 ? '😎' : score >= 60 ? '🙂' : score >= 45 ? '😐' : score >= 30 ? '😬' : '😡';
 }
 
 // Keycap numbers for the answer lines: 1️⃣ 2️⃣ 3️⃣ ...
