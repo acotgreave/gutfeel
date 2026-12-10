@@ -385,18 +385,18 @@ function aboutData(puzzle, revealed) {
       ul.append(li);
     });
   } else {
-    // each source once, no figures
+    // before answering: just the site names, as plain text (a link or page name could give the answer away)
     const seen = new Set();
     list.forEach((it) => {
       const src = it.source || '';
-      if (seen.has(src)) return;
-      seen.add(src);
-      const li = el('li');
-      li.append(/^https?:/.test(src) ? link(src) : `${src} (the sums appear after you answer)`);
-      if (src) ul.append(li);
+      const site = /^https?:/.test(src) ? new URL(src).hostname.replace(/^(www|en)\./, '') : src;
+      if (!site || seen.has(site)) return;
+      seen.add(site);
+      ul.append(el('li', {}, site));
     });
   }
   box.append(el('div', { class: 'srchead' }, 'Sources'), ul);
+  if (!revealed) box.append(el('p', { class: 'note' }, 'Link available after you submit your answers. No cheating allowed here 🙂'));
   if (revealed) box.append(el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
   return wrap;
 }
