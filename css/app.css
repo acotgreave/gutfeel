@@ -289,11 +289,12 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .dseg { width: 7px; height: 9px; border-radius: 2px; background: var(--line); }
 .dseg.on { background: var(--accText); }
 /* a clarification marked * in the description, under the button */
-.footnote { font-size: 13px; line-height: 1.4; color: var(--ink); margin: 0; }
+.footnote { font-size: 12px; line-height: 1.4; color: var(--muted); margin: 0; }
 /* About the data: under Am I right? while playing, under Share once answered */
-.about { font-size: 13px; line-height: 1.45; color: var(--ink); padding: 2px 4px 0; display: flex; flex-direction: column; gap: 6px; }
-.about h3 { font-size: 13px; margin: 0; }
-.about p { margin: 0; }
+.aboutwrap { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+.about[open] { color: var(--ink); }
+.about > p, .about > .srchead, .about > ul { margin-top: 6px; }
+.about p { margin: 6px 0 0; line-height: 1.45; }
 .about .srchead { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .about .srclist { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .about .srclist a { color: var(--accText); }

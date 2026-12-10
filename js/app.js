@@ -361,9 +361,13 @@ async function showResult(foot, puzzle, result, date) {
 // Before the reveal it explains the measure and links the sources, but never shows the answers (the notes
 // beside each source carry the exact figures, so they only appear afterwards).
 function aboutData(puzzle, revealed) {
-  const box = el('section', { class: 'about', 'aria-label': 'About the data' });
-  box.append(el('h3', {}, 'About the data'));
-  if (puzzle.footnote) box.append(el('p', { class: 'footnote' }, `* ${puzzle.footnote}`));
+  // closed until tapped, to keep the screen clean; a * clarification stays visible, since the description points to it
+  const wrap = el('div', { class: 'aboutwrap' });
+  if (puzzle.footnote) wrap.append(el('p', { class: 'footnote' }, `* ${puzzle.footnote}`));
+  const box = el('details', { class: 'about sources' });
+  box.append(el('summary', {}, 'About the data'));
+  wrap.append(box);
+  box.addEventListener('toggle', () => { if (box.open) track('about_opened', { revealed }); });
   if (puzzle.about) box.append(el('p', {}, puzzle.about));
   const link = (url) => {
     const u = new URL(url);
@@ -394,7 +398,7 @@ function aboutData(puzzle, revealed) {
   }
   box.append(el('div', { class: 'srchead' }, 'Sources'), ul);
   if (revealed) box.append(el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
-  return box;
+  return wrap;
 }
 
 // ---------- the soft feedback prompt ----------
