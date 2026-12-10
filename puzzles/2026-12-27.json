@@ -2,6 +2,7 @@
   "number": 28,
   "date": "2026-12-27",
   "title": "Then and now: meat on the menu",
+  "about": "Meat supply per person: the meat available for people to eat in each country, worked out by the UN's Food and Agriculture Organization from what is produced, imported and exported. It is measured before anything is wasted, so people actually eat less than this. Via Our World in Data.",
   "type": "slopes",
   "subtitle": "Meat available per person a year, in kg. 1961 is given; guess 2023.",
   "unit": "kg per person",

@@ -2,6 +2,7 @@
   "number": 40,
   "date": "2027-01-08",
   "title": "How long did they reign?",
+  "about": "Years from first becoming monarch to death or abdication.",
   "type": "bars",
   "subtitle": "Length of reign in years. Louis XIV of France is given.",
   "unit": "years",

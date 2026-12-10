@@ -2,6 +2,7 @@
   "number": 35,
   "date": "2027-01-03",
   "title": "Then and now: city dwellers",
+  "about": "The share of people living in places their country counts as urban. Countries draw that line differently, so this is a rough comparison. From the World Bank, based on UN estimates.",
   "type": "slopes",
   "subtitle": "Share of people living in towns and cities. 1960 is given; guess 2024.",
   "unit": "%",

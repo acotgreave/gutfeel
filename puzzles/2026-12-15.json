@@ -2,6 +2,7 @@
   "number": 16,
   "date": "2026-12-15",
   "title": "How long are these rivers?",
+  "about": "Length from the furthest source to the sea. Rivers are hard to measure (where does a river start, and which channel counts?), so sources differ; these are widely used figures.",
   "type": "bars",
   "subtitle": "Kilometres, source to sea. The Nile is given.",
   "unit": "km",

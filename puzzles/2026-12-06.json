@@ -2,6 +2,7 @@
   "number": 7,
   "date": "2026-12-06",
   "title": "How long do people live?",
+  "about": "Period life expectancy at birth: how many years a newborn would live, on average, if death rates at every age stayed as they were that year. From the UN's World Population Prospects, via Our World in Data.",
   "type": "slopes",
   "subtitle": "Life expectancy at birth. 1950 is given; guess 2023.",
   "unit": "years",

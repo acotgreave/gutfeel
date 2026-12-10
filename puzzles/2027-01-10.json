@@ -2,6 +2,7 @@
   "number": 42,
   "date": "2027-01-10",
   "title": "Then and now: babies per woman",
+  "about": "The total fertility rate: the number of children a woman would have over her lifetime if, at each age, she had children at that year's rates. It's an estimate built from one year's births, not a count of any real woman's children. From the UN's World Population Prospects, via Our World in Data.",
   "type": "slopes",
   "subtitle": "Average children per woman. 1960 is given; guess 2023.",
   "unit": "children per woman",

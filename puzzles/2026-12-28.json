@@ -2,6 +2,7 @@
   "number": 29,
   "date": "2026-12-28",
   "title": "How long are these bridges?",
+  "about": "The main span of a suspension bridge: the distance between its two main towers, not the bridge's total length.",
   "type": "bars",
   "subtitle": "Main span between the towers, in metres. The Akashi Kaikyō Bridge is given.",
   "unit": "metres",

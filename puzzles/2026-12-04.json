@@ -2,6 +2,7 @@
   "number": 5,
   "date": "2026-12-04",
   "title": "How big are these countries?",
+  "about": "Total area, including inland water such as lakes and rivers.",
   "type": "bars",
   "subtitle": "Total area in millions of km². Russia is given.",
   "unit": "million km²",

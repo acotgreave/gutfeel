@@ -2,6 +2,7 @@
   "number": 36,
   "date": "2027-01-04",
   "title": "How far from London?",
+  "about": "Straight-line distance between city centres, as the crow flies, worked out from their coordinates and rounded to 10 km.",
   "type": "bars",
   "subtitle": "Straight-line distance in km. Sydney is given.",
   "unit": "km",

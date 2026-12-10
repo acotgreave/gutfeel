@@ -41,6 +41,8 @@ def build():
         base = {"number": n, "date": date, "title": rows[0]["question"]}
         if (rows[0].get("footnote") or "").strip():
             base["footnote"] = rows[0]["footnote"].strip()   # shown under the button; the subtitle ends in *
+        if (rows[0].get("about") or "").strip():
+            base["about"] = rows[0]["about"].strip()   # "About the data": what exactly is measured
         if chart == "bars":
             given = [r for r in rows if r["role"] == "Given"]
             answers = [r for r in rows if r["role"] == "Answer"]

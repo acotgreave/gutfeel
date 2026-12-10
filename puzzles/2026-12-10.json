@@ -2,6 +2,7 @@
   "number": 11,
   "date": "2026-12-10",
   "title": "How hot to melt them?",
+  "about": "The temperature at which each pure metal turns from solid to liquid, at normal air pressure.",
   "type": "bars",
   "subtitle": "Melting point in °C. Tungsten is given.",
   "unit": "°C",

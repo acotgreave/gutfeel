@@ -2,6 +2,7 @@
   "number": 14,
   "date": "2026-12-13",
   "title": "Then and now: where Americans live",
+  "about": "The number of people living in each state, as counted by the US census in 1960 and 2020.",
   "type": "slopes",
   "subtitle": "People living in each state, in millions. 1960 is given; guess 2020.",
   "unit": "million people",

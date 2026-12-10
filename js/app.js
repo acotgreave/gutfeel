@@ -187,8 +187,6 @@ async function showGame(date) {
 
   const foot = el('div', { class: 'foot' });
   view.append(foot);
-  // a clarification marked * in the description sits under the button, out of the way of the chart
-  if (puzzle.footnote) view.append(el('p', { class: 'footnote' }, `* ${puzzle.footnote}`));
 
   if (prior) {
     board.setGuesses(prior.guesses);
@@ -200,7 +198,7 @@ async function showGame(date) {
   track('puzzle_opened', { date, type: puzzle.type });
   if (firstOfType) showDragHint(stage, puzzle.type);
   const go = el('button', { class: 'btn primary', type: 'button' }, 'Am I right?');
-  foot.append(go);
+  foot.append(go, aboutData(puzzle, false));
   go.addEventListener('click', async () => {
     go.remove();
     setFlag(`tip_${puzzle.type}`);
@@ -208,7 +206,7 @@ async function showGame(date) {
     const run = makeRun();
     activeRun = run;
     const hint = el('div', { class: 'skiphint' }, s.settings.skip ? 'Tap the chart to skip ahead' : '');
-    foot.append(hint);
+    foot.prepend(hint);   // above About the data
     const onTap = () => run.skip();
     if (s.settings.skip) stage.addEventListener('click', onTap);
     await board.reveal(run);
@@ -356,20 +354,47 @@ async function showResult(foot, puzzle, result, date) {
   const next = index.find((p) => p.date > date);
   if (date === todaysDate() && next) foot.append(el('div', { class: 'nextup' }, `Next: ${TYPE_NAME[next.type]} on ${prettyDate(next.date, { weekday: 'long' })}`));
 
-  const src = el('details', { class: 'sources' });
-  src.append(el('summary', {}, 'Sources'));
-  const ul = el('ul');
+  foot.append(aboutData(puzzle, true), bookFooter());
+}
+
+// "About the data": always on show, under Am I right? while you play and under Share once you've answered.
+// Before the reveal it explains the measure and links the sources, but never shows the answers (the notes
+// beside each source carry the exact figures, so they only appear afterwards).
+function aboutData(puzzle, revealed) {
+  const box = el('section', { class: 'about', 'aria-label': 'About the data' });
+  box.append(el('h3', {}, 'About the data'));
+  if (puzzle.footnote) box.append(el('p', { class: 'footnote' }, `* ${puzzle.footnote}`));
+  if (puzzle.about) box.append(el('p', {}, puzzle.about));
+  const link = (url) => {
+    const u = new URL(url);
+    const page = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').replace(/_/g, ' ');
+    return el('a', { href: url, target: '_blank', rel: 'noopener' }, `${u.hostname.replace('www.', '')}${page ? ` › ${page}` : ''}`);
+  };
+  const ul = el('ul', { class: 'srclist' });
   const list = puzzle.anchor ? [puzzle.anchor, ...puzzle.items] : puzzle.items;
-  list.forEach((it) => {
-    const li = el('li');
-    li.append(`${it.name}: `);
-    if (/^https?:/.test(it.source)) li.append(el('a', { href: it.source, target: '_blank', rel: 'noopener' }, new URL(it.source).hostname.replace('www.', '')));
-    else li.append(it.source);
-    if (it.note) li.append(el('span', { class: 'note' }, ` · ${it.note}`));
-    ul.append(li);
-  });
-  src.append(ul, el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
-  foot.append(src, bookFooter());
+  if (revealed) {
+    list.forEach((it) => {
+      const li = el('li');
+      li.append(`${it.name}: `);
+      li.append(/^https?:/.test(it.source) ? link(it.source) : it.source || '');
+      if (it.note) li.append(el('span', { class: 'note' }, ` · ${it.note}`));
+      ul.append(li);
+    });
+  } else {
+    // each source once, no figures
+    const seen = new Set();
+    list.forEach((it) => {
+      const src = it.source || '';
+      if (seen.has(src)) return;
+      seen.add(src);
+      const li = el('li');
+      li.append(/^https?:/.test(src) ? link(src) : `${src} (the sums appear after you answer)`);
+      if (src) ul.append(li);
+    });
+  }
+  box.append(el('div', { class: 'srchead' }, 'Sources'), ul);
+  if (revealed) box.append(el('p', { class: 'note' }, 'Spotted a mistake? Tell us on the Support page.'));
+  return box;
 }
 
 // ---------- the soft feedback prompt ----------
