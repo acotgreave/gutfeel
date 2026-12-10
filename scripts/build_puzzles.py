@@ -43,11 +43,11 @@ def build():
             base["footnote"] = rows[0]["footnote"].strip()   # shown under the button; the subtitle ends in *
         if (rows[0].get("about") or "").strip():
             base["about"] = rows[0]["about"].strip()   # "About the data": what exactly is measured
-        if chart in ("bars", "circles"):
+        if chart in ("bars", "circles", "heat"):
             # bars: one Given (the biggest on Mondays, a smaller one on Tuesdays) or none (Wednesdays: five to size)
             given = [r for r in rows if r["role"] == "Given"]
             answers = [r for r in rows if r["role"] == "Answer"]
-            if len(rows) != 5 or len(given) > 1 or (chart == "circles" and len(given) != 1):
+            if len(rows) != 5 or len(given) > 1 or (chart != "bars" and len(given) != 1):
                 sys.exit(f"{date}: {chart} need 1 given and 4 answers" + (" (or 5 answers on no-given days)" if chart == "bars" else ""))
             first = rows[0]
             values = [num(r["answer"]) for r in rows]

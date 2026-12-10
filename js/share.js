@@ -5,7 +5,7 @@
 import { CONFIG } from './config.js';
 import { mood, keycap } from './score.js';
 
-const TYPE_LABEL = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles' };
+const TYPE_LABEL = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles', heat: 'Colour ramp' };
 
 // each answer's score in the order the result shows them (older saved results only have puzzle order)
 export const answerScores = (result) => result.rows || result.scores || [];

@@ -9,6 +9,7 @@
 - No-numbers milestone (M16, branch `no-numbers`): https://claude.ai/artifact/YEaQjgPDBwuiienmWKu32L
 - Given bar anywhere mock-up (M17; live from v0.11 behind `?given=`): https://claude.ai/artifact/QPkucDviXaiqJFaM7GLeAG
 - New pie and circles mock-up (M18): https://claude.ai/artifact/Wdmy6CQiidsfF8P3EMxK2w
+- Colour ramp (heat map) prototype (M19): https://claude.ai/artifact/3LwVhghhZCMGzHjAsRhvYM
 - Charts explainer and books page (public): https://howtospeakdata.com/gutfeel/
 
 These pages are private to the owner unless shared.

@@ -12,9 +12,10 @@ import { createPies } from './games/pies.js';
 import { createSlopes } from './games/slopes.js';
 import { createParts } from './games/parts.js';
 import { createCircles } from './games/circles.js';
+import { createHeat } from './games/heat.js';
 
-const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes, parts: createParts, circles: createCircles };
-const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles' };
+const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes, parts: createParts, circles: createCircles, heat: createHeat };
+const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles', heat: 'Colour ramp' };
 const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 };
 
 const view = $('#view');
@@ -150,6 +151,7 @@ const FIRST_HINT = {
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
   slopes: () => 'No numbers here. Judge each line by eye against where it started.',
   parts: () => 'No numbers here. Drag the white dots round the edge to share out the pie.',
+  heat: () => 'No numbers here. Drag left or right on each cell to make it lighter or darker, against the darkest one.',
   circles: () => `No numbers here. Drag each ${ARM_WORD[state().arm]} circle to size it against the black one.`,
 };
 
@@ -250,7 +252,7 @@ async function showGame(date) {
 // A hand on the first handle, nudging left and right (up and down on slopes), until you touch the chart.
 function showDragHint(stage, type) {
   requestAnimationFrame(() => {
-    const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring, .pt-handle, .cc-handle')]
+    const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring, .pt-handle, .cc-handle, .hcell.live .hgrip')]
       .map((h) => ({ h, box: h.getBoundingClientRect() })).filter((o) => o.box.width);
     if (!handles.length) return;
     // the new pie is read clockwise from 12 o'clock: keep its first dot (the end of slice one); others go topmost first
@@ -653,7 +655,7 @@ async function showAdmin() {
     c.append(head, el('h3', {}, p.title));
     const ul = el('ul', { class: 'adminlist' });
     const unit = p.unit && p.unit !== 'count' ? ` ${p.unit}` : '';
-    if (p.type === 'bars' || p.type === 'circles') {
+    if (p.type === 'bars' || p.type === 'circles' || p.type === 'heat') {
       if (p.anchor) ul.append(el('li', {}, `${p.anchor.name}: ${fmt(p.anchor.value, p.decimals)}${unit} (given)`));
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.value, p.decimals)}${unit}`)));
     } else if (p.type === 'pies' || p.type === 'parts') {

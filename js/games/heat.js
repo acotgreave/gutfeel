@@ -1,0 +1,159 @@
+// Colour ramp (a one-column heat map): five cells in a column. The biggest is given: the darkest cell, with its number.
+// Drag left or right on each other cell to make it lighter or darker. Same question shape as bars (one given,
+// four answers) and scored the same way, on the ratio, so half and double are equally wrong.
+// The colour runs from near-white (nothing) through the bright brand colour to the given cell's dark shade, mixed in OKLab.
+// There is no position cue: a drag moves the colour from where it was, so only the colour shows your answer.
+// Reveal per cell: a small "you" swatch keeps your colour, the cell shifts to the true colour, then the numbers;
+// once all have landed the cells sort, darkest first.
+import { el, clamp, fmt, seededShuffle } from '../util.js';
+import { scoreBar } from '../score.js';
+
+const ROW = 64;                // cell pitch in px (cell height + gap)
+const START = 0.5;             // every cell starts half way along the ramp
+const MIN_T = 0.02;            // the lightest you can go (a value can't be guessed as nothing)
+
+// --- colour: hex -> OKLab, mix, back to sRGB ---
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+function hexToLab(hex) {
+  const n = parseInt(hex.replace('#', '').trim(), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => toLin(v / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function labToCss([L, A, B]) {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3,
+    s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return `rgb(${rgb.map((c) => Math.round(clamp(toGam(clamp(c, 0, 1)), 0, 1) * 255)).join(',')})`;
+}
+
+export function createHeat(root, puzzle, { easy = false } = {}) {
+  const dec = puzzle.decimals || 0;
+  const given = puzzle.anchor.value;
+  // the two ends of the ramp come from the page's colours (orange or blue): the given shade and the card
+  const css = getComputedStyle(document.documentElement);
+  // three stops, near-white -> the bright brand colour -> the darkest shade, so the middle stays vivid, not muddy
+  const stops = [['--ramp0', '#FDFBF7'], ['--sh3', '#E8572A'], ['--sh1', '#7C2D12']].map(([v, d]) => hexToLab(css.getPropertyValue(v) || d));
+  const mix = (t) => {
+    const x = clamp(t, 0, 1) * (stops.length - 1), k = Math.min(Math.floor(x), stops.length - 2), f = x - k;
+    return stops[k].map((a, j) => a + (stops[k + 1][j] - a) * f);
+  };
+  const colour = (t) => labToCss(mix(t));
+  const inkOn = (t) => (mix(t)[0] < 0.62 ? 'light' : 'dark');   // white text on dark cells, black on light
+  const tOf = (v) => v / given;
+
+  const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
+  let shuffled = seededShuffle(ranked, puzzle.date);
+  if (shuffled.every((it, k) => it === ranked[k])) shuffled = [ranked[1], ranked[3], ranked[0], ranked[2]];
+  const items = puzzle.items.map((it, i) => ({
+    ...it, i, t: START, shown: START, stage: 0,
+    rank: ranked.findIndex((r) => r.i === i), shuf: shuffled.findIndex((r) => r.i === i),
+  }));
+  let locked = false, sorted = false;
+  const rafs = new Set();
+
+  root.innerHTML = '';
+  const card = el('section', { class: 'card heatcard', 'aria-label': 'Colour ramp' });
+  const col = el('div', { class: 'heat' });
+  col.style.height = (items.length + 1) * ROW - 6 + 'px';
+
+  const g = el('div', { class: 'hcell given' });
+  g.append(el('span', { class: 'hname' }, puzzle.anchor.name), el('span', { class: 'hval' }, fmt(given, dec)));
+  g.style.background = colour(1);
+  g.dataset.ink = inkOn(1);
+  col.append(g);
+
+  const views = items.map((it) => {
+    const c = el('div', { class: 'hcell live', tabindex: 0, role: 'slider', 'aria-label': `${it.name}: how dark, against the given cell` });
+    const you = el('span', { class: 'hyou', 'aria-hidden': 'true' }, 'you');
+    const val = el('span', { class: 'hval' });
+    const grip = el('span', { class: 'hgrip', 'aria-hidden': 'true' });
+    grip.innerHTML = '<svg viewBox="0 0 24 12" width="24" height="12"><path d="M7 1 2 6l5 5M17 1l5 5-5 5"/></svg>';
+    c.append(el('span', { class: 'hname' }, it.name), val, you, grip);
+    // a drag moves the colour from where it was: the whole width of the cell is the whole ramp
+    let x0 = 0, t0 = 0;
+    c.addEventListener('pointerdown', (e) => {
+      if (locked) return;
+      c.setPointerCapture(e.pointerId); x0 = e.clientX; t0 = it.t; c.classList.add('drag');
+    });
+    c.addEventListener('pointermove', (e) => {
+      if (locked || !c.hasPointerCapture(e.pointerId)) return;
+      it.t = it.shown = clamp(t0 + (e.clientX - x0) / c.clientWidth, MIN_T, 1);
+      draw();
+    });
+    const up = () => c.classList.remove('drag');
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
+    c.addEventListener('keydown', (e) => {
+      if (locked) return;
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      it.t = it.shown = clamp(it.t + d * 0.02, MIN_T, 1);
+      draw();
+    });
+    col.append(c);
+    return { c, you, val };
+  });
+  card.append(col);
+  root.append(card);
+
+  function draw() {
+    items.forEach((it, k) => {
+      const v = views[k];
+      v.c.style.top = (1 + (sorted ? it.rank : it.shuf)) * ROW + 'px';
+      v.c.style.background = colour(it.shown);
+      v.c.dataset.ink = inkOn(it.shown);
+      v.c.classList.toggle('live', !locked);
+      v.you.style.background = colour(it.t);
+      v.you.dataset.ink = inkOn(it.t);
+      v.you.style.opacity = it.stage >= 1 ? 1 : 0;
+      const guess = it.t * given;
+      v.val.textContent = it.stage >= 4 ? `${fmt(it.value, dec)} · you ${fmt(guess, dec)}` : easy ? fmt(guess, dec) : '';
+      v.c.setAttribute('aria-valuenow', Math.round(it.t * 100));
+      v.c.setAttribute('aria-valuetext', `${Math.round(it.t * 100)}% as dark as ${puzzle.anchor.name}`);
+    });
+    col.classList.toggle('sorted', sorted);
+  }
+  function tween(it, ms) {
+    return new Promise((resolve) => {
+      const from = it.shown, to = tOf(it.value), t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 3);
+      const step = (now) => {
+        const t = ms <= 0 ? 1 : Math.min(1, (now - t0) / ms);
+        it.shown = from + (to - from) * ease(t);
+        draw();
+        if (t < 1) { const id = requestAnimationFrame(step); rafs.add(id); } else resolve();
+      };
+      rafs.add(requestAnimationFrame(step));
+    });
+  }
+
+  draw();
+  return {
+    guesses: () => items.map((it) => it.t * given),
+    setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / given, MIN_T, 1); }); draw(); },
+    scores: () => items.map((it) => scoreBar(it.t * given, it.value)),
+    order: () => ranked.map((r) => r.i),
+    async reveal(run) {
+      locked = true; draw();
+      for (const it of items.slice().sort((a, b) => a.shuf - b.shuf)) {
+        await run.wait('mark'); it.stage = 1; draw();
+        await run.wait('move'); it.stage = 3; await Promise.race([tween(it, run.dur('land')), run.skipped()]);
+        it.stage = 4; it.shown = tOf(it.value); draw();
+        await run.wait('gap');
+      }
+      sorted = true; draw();
+      await run.wait('sort');
+    },
+    finish() {
+      locked = true; sorted = true; rafs.forEach(cancelAnimationFrame);
+      items.forEach((it) => { it.stage = 4; it.shown = tOf(it.value); }); draw();
+    },
+    destroy() { rafs.forEach(cancelAnimationFrame); },
+  };
+}
