@@ -1,5 +1,5 @@
 // Gutfeel results service: a Cloudflare Worker with a D1 database.
-// POST /api/result     { date, playerId, score, scores[] } -> { percentile, players }
+// POST /api/result     { date, playerId, score, scores[4 or 5] } -> { percentile, players }
 // GET  /api/percentile ?date=YYYY-MM-DD&score=82        -> { percentile, players }
 // "Better than X%" = share of other players that day who scored lower.
 
@@ -35,11 +35,13 @@ export default {
       const arm = ARMS.includes(b?.arm) ? b.arm : null;  // the colour test
       if (!validDate(date) || typeof playerId !== 'string' || playerId.length > 64
         || !Number.isInteger(score) || score < 0 || score > 100
-        || !Array.isArray(scores) || scores.length !== 4) return json({ error: 'bad result' }, 400);
+        || !Array.isArray(scores) || scores.length < 4 || scores.length > 5) return json({ error: 'bad result' }, 400);
+      // four answers most days, five on Wednesday's no-given bars (s5 stays empty otherwise)
+      const s = scores.map((v) => Math.min(Math.max(Math.round(Number(v) || 0), 0), 100));
       // one result per player per day: the first one counts
       await env.DB.prepare(
-        'INSERT OR IGNORE INTO results (date, player_id, score, s1, s2, s3, s4, created_at, arm) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)'
-      ).bind(date, playerId, score, ...scores.map((s) => Math.round(Number(s) || 0)), Date.now(), arm).run();
+        'INSERT OR IGNORE INTO results (date, player_id, score, s1, s2, s3, s4, s5, created_at, arm) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)'
+      ).bind(date, playerId, score, s[0], s[1], s[2], s[3], s[4] ?? null, Date.now(), arm).run();
       return json(await percentile(env.DB, date, score));
     }
 

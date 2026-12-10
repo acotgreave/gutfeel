@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS results (
   player_id  TEXT    NOT NULL,
   score      INTEGER NOT NULL,
   s1 INTEGER, s2 INTEGER, s3 INTEGER, s4 INTEGER,   -- per-answer scores, for measuring difficulty
+  s5 INTEGER,                                       -- the fifth answer on Wednesday's no-given bars; empty other days
   created_at INTEGER NOT NULL,
   arm        TEXT,                                  -- the colour test: 'blue' or 'orange'
   PRIMARY KEY (date, player_id)
