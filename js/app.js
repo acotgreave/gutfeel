@@ -497,7 +497,7 @@ function maybeScienceReward() {
   setFlag('scienceShown');
   const dlg = el('dialog', { class: 'modal' });
   dlg.innerHTML = `<h2>You've earned the secret</h2>
-    <p>Ever noticed Saturdays feel harder than Mondays? There's a reason, and it's been studied for decades.</p>`;
+    <p>Ever noticed Sundays feel harder than Mondays? There's a reason, and it's been studied for decades.</p>`;
   const go = el('a', { class: 'btn primary', href: CONFIG.scienceUrl, target: '_blank', rel: 'noopener' }, 'Read the science behind the charts');
   const close = el('button', { class: 'btn ghost', type: 'button' }, 'Maybe later');
   close.addEventListener('click', () => dlg.close());
@@ -532,11 +532,14 @@ function showStats() {
 
   const byType = el('div', { class: 'card' });
   byType.append(el('h3', {}, 'Your gut, by chart'));
-  ['bars', 'pies', 'slopes'].forEach((t) => {
+  // every kind of day in the week, in week order (the colour ramp once it has been played); old pies only if played
+  const LABEL = { bars: 'Bars', slopes: 'Then and now', circles: 'Circles', heat: 'Colour ramp', pies: 'Four pies', parts: 'Pie' };
+  const playedType = (t) => res.some(([, r]) => r.type === t);
+  ['bars', 'slopes', 'circles', 'heat', 'pies', 'parts'].filter((t) => !['heat', 'pies'].includes(t) || playedType(t)).forEach((t) => {
     const rs = res.filter(([, r]) => r.type === t).map(([, r]) => r.score);
     const a = rs.length ? Math.round(rs.reduce((x, y) => x + y, 0) / rs.length) : null;
     const row = el('div', { class: 'hbar' });
-    row.append(el('span', { class: 'k' }, TYPE_NAME[t]));
+    row.append(el('span', { class: 'k' }, LABEL[t]));
     const track_ = el('span', { class: 'track' }); const fill = el('span', { class: `fill ${t}` });
     fill.style.width = (a ?? 0) + '%'; track_.append(fill);
     row.append(track_, el('span', { class: 'v' }, a == null ? '–' : a + '%'));

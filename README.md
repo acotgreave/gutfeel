@@ -2,7 +2,7 @@
 
 Four answers a day. Drag to guess, then watch the truth land.
 
-A daily guessing game: bars Monday to Friday, four pies on Saturday, a then-and-now slope chart on Sunday. Every day has four answers, so every share is four rows of five squares.
+A daily guessing game that gets harder through the week: bars Monday to Wednesday (biggest given, a smaller one given, none given), then and now on Thursday, circles on Friday, a colour ramp on Saturday (old pies until it is scheduled) and one pie on Sunday.
 
 ## Run it locally
 

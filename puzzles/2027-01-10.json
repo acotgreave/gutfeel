@@ -1,36 +1,36 @@
 {
   "number": 42,
   "date": "2027-01-10",
-  "title": "What is the ground made of?",
-  "footnote": "Other includes calcium, sodium, magnesium and potassium.",
-  "about": "The make-up of the Earth's outer rocky layer by element, as a share of its weight.",
+  "title": "Where does everyone live?",
+  "footnote": "Other is South America (5.3%) and Oceania (0.6%).",
+  "about": "Mid-2026 estimates from the UN (World Population Prospects 2024). North America includes Central America and the Caribbean.",
   "type": "parts",
-  "subtitle": "The Earth's crust by weight*.",
+  "subtitle": "Share of the world's people, by continent, in 2026*.",
   "unit": "%",
   "items": [
     {
-      "name": "Oxygen",
-      "value": 46.1,
-      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
-      "note": "461,000 parts per million"
+      "name": "Asia",
+      "value": 58.6,
+      "source": "https://statisticstimes.com/demographics/continents-by-population.php",
+      "note": "4.86 billion"
     },
     {
-      "name": "Silicon",
-      "value": 28.2,
-      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
-      "note": "282,000 parts per million"
+      "name": "Africa",
+      "value": 19.1,
+      "source": "https://statisticstimes.com/demographics/continents-by-population.php",
+      "note": "1.58 billion"
     },
     {
-      "name": "Aluminium",
-      "value": 8.2,
-      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
-      "note": "82,300 parts per million"
+      "name": "Europe",
+      "value": 9,
+      "source": "https://statisticstimes.com/demographics/continents-by-population.php",
+      "note": "743 million"
     },
     {
-      "name": "Iron",
-      "value": 5.6,
-      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
-      "note": "56,300 parts per million"
+      "name": "North America",
+      "value": 7.5,
+      "source": "https://statisticstimes.com/demographics/continents-by-population.php",
+      "note": "621 million, including Central America and the Caribbean"
     }
   ]
 }
