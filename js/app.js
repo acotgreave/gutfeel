@@ -120,8 +120,9 @@ function regive(puzzle, date) {
 }
 
 // How hard each kind of day is, 1 to 7, shown as a seven-step bar beside the puzzle number.
-// Bars: 1 with the biggest given, 2 with a smaller bar given, 3 with none given.
-const DIFFICULTY = { slopes: 4, heat: 5, circles: 6, parts: 7, pies: 7 };
+// Bars: 1 with the biggest given (Monday), 2 with a smaller bar given (Tuesday), 3 with none given (Wednesday).
+// The week ramps up: Mon 1, Tue 2, Wed 3, Thu slopes 4, Fri circles 5, Sat colour ramp 6 (old pies stand in), Sun pie 7.
+const DIFFICULTY = { slopes: 4, circles: 5, heat: 6, pies: 6, parts: 7 };
 function difficulty(p) {
   if (p.type === 'bars') {
     if (!p.anchor) return 3;
@@ -140,8 +141,12 @@ function shortSubtitle(p) {
   return p.anchor ? p.subtitle.replace(/\s*[^.*]*\b(is|are) given\.?\s*$/, '').trim() : p.subtitle;
 }
 
+// The first time a player meets each kind of day (bar days come in three kinds) they get a one-line tip
+const tipKind = (p) => p.type !== 'bars' ? p.type : !p.anchor ? 'barsnone' : difficulty(p) === 2 ? 'barssmall' : 'bars';
 const FIRST_HINT = {
   bars: () => `No numbers here. Size each ${ARM_WORD[state().arm]} bar by eye against the black one.`,
+  barssmall: () => `The black bar isn't the biggest today. Some bars will be longer than it.`,
+  barsnone: () => `No given bar today. Size each ${ARM_WORD[state().arm]} bar against the number at the end of the axis.`,
   pies: () => 'No numbers here. Judge each slice by eye; the ticks mark the quarters.',
   slopes: () => 'No numbers here. Judge each line by eye against where it started.',
   parts: () => 'No numbers here. Drag the white dots round the edge to share out the pie.',
@@ -150,7 +155,7 @@ const FIRST_HINT = {
 
 async function showGame(date) {
   let puzzle = await loadPuzzle(date);
-  const practiceGiven = puzzle.type === 'bars' && GIVEN_URL != null;
+  const practiceGiven = puzzle.type === 'bars' && !!puzzle.anchor && GIVEN_URL != null;
   const s = state();
   // US units (a setting): a finished day is shown in the units it was played in
   const units = (!practiceGiven && s.results[date]?.units) || s.settings.units;
@@ -177,13 +182,13 @@ async function showGame(date) {
   head.append(el('p', { class: 'sub' }, shortSubtitle(puzzle)));
   // the first time you meet each chart type, say once that there are no numbers to read, and show the drag
   const EASY = easyOn();
-  const firstOfType = !prior && !s.flags[`tip_${puzzle.type}`];
-  if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[puzzle.type]()));
+  const firstOfType = !prior && !s.flags[`tip_${tipKind(puzzle)}`];
+  if (firstOfType && !EASY) head.append(el('p', { class: 'hint' }, FIRST_HINT[tipKind(puzzle)]()));
   view.append(head);
 
   const stage = el('div', { class: 'stage' });
   view.append(stage);
-  board = BUILDERS[puzzle.type](stage, puzzle, { lefty: s.settings.hand === 'left', easy: EASY });
+  board = BUILDERS[puzzle.type](stage, puzzle, { lefty: s.settings.hand === 'left', easy: EASY, tester: isTester() });
 
   const foot = el('div', { class: 'foot' });
   view.append(foot);
@@ -201,7 +206,7 @@ async function showGame(date) {
   foot.append(go, aboutData(puzzle, false));
   go.addEventListener('click', async () => {
     go.remove();
-    setFlag(`tip_${puzzle.type}`);
+    setFlag(`tip_${tipKind(puzzle)}`);
     track('guesses_locked', { date, type: puzzle.type });
     const run = makeRun();
     activeRun = run;
@@ -649,7 +654,7 @@ async function showAdmin() {
     const ul = el('ul', { class: 'adminlist' });
     const unit = p.unit && p.unit !== 'count' ? ` ${p.unit}` : '';
     if (p.type === 'bars' || p.type === 'circles') {
-      ul.append(el('li', {}, `${p.anchor.name}: ${fmt(p.anchor.value, p.decimals)}${unit} (given)`));
+      if (p.anchor) ul.append(el('li', {}, `${p.anchor.name}: ${fmt(p.anchor.value, p.decimals)}${unit} (given)`));
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${fmt(it.value, p.decimals)}${unit}`)));
     } else if (p.type === 'pies' || p.type === 'parts') {
       p.items.forEach((it) => ul.append(el('li', {}, `${it.name}: ${it.value}%`)));
@@ -727,13 +732,18 @@ function showSettings() {
 function showHow() {
   const v = page('How to play');
   const c = el('div', { class: 'card prose' });
-  c.innerHTML = `<p><b>Four answers a day.</b> One number is given. Size the others against it by dragging.</p>
-    <p><b>Monday to Friday: bars.</b> Drag each orange bar to the length you think is right.</p>
+  c.innerHTML = `<p><b>A new chart every day.</b> Most days one number is given. Size the others against it by dragging.</p>
+    <p>The week gets harder as it goes.</p>
+    <p><b>Monday: bars.</b> The biggest bar is given. Drag each of the others to the length you think is right.</p>
+    <p><b>Tuesday: bars.</b> A smaller bar is given, so some bars will be longer than it.</p>
+    <p><b>Wednesday: bars.</b> No bar is given: judge them against the number at the end of the axis.</p>
+    <p><b>Thursday: then and now.</b> The earlier year is given. Drag each later point up or down.</p>
+    <p><b>Friday: circles.</b> The biggest circle is given. Drag each of the others to size it, by area.</p>
     <p><b>Saturday: pies.</b> Four questions. Drag the edge of each slice to the share you think is right.</p>
-    <p><b>Sunday: then and now.</b> The earlier year is given. Drag each later point up or down.</p>
+    <p><b>Sunday: one pie.</b> Drag the dots round the edge to share it out between the slices.</p>
     <p>Then press <b>Am I right?</b> and watch each answer land, one at a time.</p>
     <h3>Scoring</h3>
-    <p>Each answer scores up to 100% and fills up to five squares. Bars are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
+    <p>Each answer scores up to 100% and fills up to five squares. Bars and circles are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
     <p>Play every day to build a streak. Old puzzles in the archive are there for fun, but don't count towards it.</p>`;
   v.append(c);
   const play = el('a', { class: 'btn primary playnow', href: '#/' }, 'Play now');

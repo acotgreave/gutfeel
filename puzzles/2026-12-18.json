@@ -1,42 +1,42 @@
 {
   "number": 19,
   "date": "2026-12-18",
-  "title": "How many teeth?",
-  "footnote": "Wisdom teeth included.",
-  "type": "bars",
-  "subtitle": "Adult teeth*. A pig is given.",
-  "unit": "teeth",
-  "decimals": 0,
+  "title": "How many live there?",
+  "footnote": "2020 census. The city proper, not the wider metro area.",
+  "type": "circles",
+  "subtitle": "People living in the city itself, in millions*. New York City is given.",
+  "unit": "million people",
+  "decimals": 2,
   "anchor": {
-    "name": "Pig",
-    "value": 44,
-    "source": "https://en.wikipedia.org/wiki/Dentition",
-    "note": "Dental formula 3.1.4.3 upper and lower"
+    "name": "New York City",
+    "value": 8.8,
+    "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+    "note": "8,804,190 (2020 census)"
   },
   "items": [
     {
-      "name": "Dog",
-      "value": 42,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "3.1.4.2 upper, 3.1.4.3 lower"
+      "name": "Los Angeles",
+      "value": 3.9,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "3,898,747 (2020 census)"
     },
     {
-      "name": "Adult human",
-      "value": 32,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "2.1.2.3 upper and lower, with all four wisdom teeth"
+      "name": "Chicago",
+      "value": 2.75,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "2,746,388 (2020 census)"
     },
     {
-      "name": "Cat",
-      "value": 30,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "3.1.3.1 upper, 3.1.2.1 lower"
+      "name": "Houston",
+      "value": 2.3,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "2,304,580 (2020 census)"
     },
     {
-      "name": "Rabbit",
-      "value": 28,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "2.0.3.3 upper, 1.0.2.3 lower"
+      "name": "Phoenix",
+      "value": 1.61,
+      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
+      "note": "1,608,139 (2020 census)"
     }
   ]
 }

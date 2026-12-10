@@ -1,42 +1,42 @@
 {
   "number": 39,
   "date": "2027-01-07",
-  "title": "How many Test runs?",
-  "footnote": "All five players have retired, so these totals are final.",
-  "type": "bars",
-  "subtitle": "Career Test runs*. Sachin Tendulkar is given.",
-  "unit": "runs",
-  "decimals": 0,
-  "anchor": {
-    "name": "Sachin Tendulkar",
-    "value": 15921,
-    "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-    "note": "1989 to 2013"
-  },
+  "title": "Then and now: babies per woman",
+  "about": "The total fertility rate: the number of children a woman would have over her lifetime if, at each age, she had children at that year's rates. It's an estimate built from one year's births, not a count of any real woman's children. From the UN's World Population Prospects, via Our World in Data.",
+  "type": "slopes",
+  "subtitle": "Average children per woman. 1960 is given; guess 2023.",
+  "unit": "children per woman",
+  "from": "1960",
+  "to": "2023",
+  "decimals": 1,
   "items": [
     {
-      "name": "Ricky Ponting",
-      "value": 13378,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "1995 to 2012"
+      "name": "United Kingdom",
+      "then": 2.7,
+      "value": 1.6,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "2.70 in 1960; 1.56 in 2023"
     },
     {
-      "name": "Alastair Cook",
-      "value": 12472,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "2006 to 2018"
+      "name": "India",
+      "then": 5.9,
+      "value": 2,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "5.92 in 1960; 1.98 in 2023"
     },
     {
-      "name": "Brian Lara",
-      "value": 11953,
-      "source": "https://en.wikipedia.org/wiki/List_of_players_who_have_scored_10,000_or_more_runs_in_Test_cricket",
-      "note": "1990 to 2006"
+      "name": "Nigeria",
+      "then": 6.4,
+      "value": 4.5,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "6.36 in 1960; 4.48 in 2023"
     },
     {
-      "name": "Don Bradman",
-      "value": 6996,
-      "source": "https://en.wikipedia.org/wiki/List_of_Test_cricket_records",
-      "note": "1928 to 1948, in just 52 Tests"
+      "name": "South Korea",
+      "then": 6,
+      "value": 0.7,
+      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
+      "note": "5.99 in 1960; 0.72 in 2023"
     }
   ]
 }

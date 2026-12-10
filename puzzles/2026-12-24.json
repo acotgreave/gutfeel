@@ -1,41 +1,42 @@
 {
   "number": 25,
   "date": "2026-12-24",
-  "title": "How long are these Christmas films?",
-  "type": "bars",
-  "subtitle": "Running time in minutes. Love Actually is given.",
-  "unit": "minutes",
+  "title": "Then and now: meat on the menu",
+  "about": "Meat supply per person: the meat available for people to eat in each country, worked out by the UN's Food and Agriculture Organization from what is produced, imported and exported. It is measured before anything is wasted, so people actually eat less than this. Via Our World in Data.",
+  "type": "slopes",
+  "subtitle": "Meat available per person a year, in kg. 1961 is given; guess 2023.",
+  "unit": "kg per person",
+  "from": "1961",
+  "to": "2023",
   "decimals": 0,
-  "anchor": {
-    "name": "Love Actually",
-    "value": 135,
-    "source": "https://en.wikipedia.org/wiki/Love_Actually",
-    "note": "2003 film"
-  },
   "items": [
     {
-      "name": "Die Hard",
-      "value": 132,
-      "source": "https://en.wikipedia.org/wiki/Die_Hard",
-      "note": "1988 film"
+      "name": "United Kingdom",
+      "then": 69,
+      "value": 84,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "69.5 in 1961; 83.8 in 2023 (FAO via Our World in Data; supply, not counting waste)"
     },
     {
-      "name": "It's a Wonderful Life",
-      "value": 131,
-      "source": "https://en.wikipedia.org/wiki/It%27s_a_Wonderful_Life",
-      "note": "1946 film"
+      "name": "China",
+      "then": 3,
+      "value": 71,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "3.3 in 1961; 71.1 in 2023 (FAO via Our World in Data)"
     },
     {
-      "name": "Home Alone",
-      "value": 103,
-      "source": "https://en.wikipedia.org/wiki/Home_Alone",
-      "note": "1990 film"
+      "name": "United States",
+      "then": 91,
+      "value": 122,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "91.4 in 1961; 122.0 in 2023 (FAO via Our World in Data)"
     },
     {
-      "name": "The Snowman",
-      "value": 26,
-      "source": "https://en.wikipedia.org/wiki/The_Snowman_(film)",
-      "note": "1982 short film"
+      "name": "Japan",
+      "then": 7,
+      "value": 59,
+      "source": "https://ourworldindata.org/grapher/meat-supply-per-person",
+      "note": "7.3 in 1961; 59.0 in 2023 (FAO via Our World in Data)"
     }
   ]
 }

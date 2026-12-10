@@ -4,27 +4,27 @@
   "title": "How long are these rivers?",
   "about": "Length from the furthest source to the sea. Rivers are hard to measure (where does a river start, and which channel counts?), so sources differ; these are widely used figures.",
   "type": "bars",
-  "subtitle": "Kilometres, source to sea. The Nile is given.",
+  "subtitle": "Kilometres, source to sea. The Danube is given.",
   "unit": "km",
   "decimals": 0,
   "anchor": {
-    "name": "Nile",
-    "value": 6650,
-    "source": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
-    "note": "Length is disputed (up to 7,088 km); 6,650 is the usual figure"
+    "name": "Danube",
+    "value": 2850,
+    "source": "https://en.wikipedia.org/wiki/Danube",
+    "note": "List page averages sources at 2,888"
   },
   "items": [
+    {
+      "name": "Nile",
+      "value": 6650,
+      "source": "https://en.wikipedia.org/wiki/List_of_river_systems_by_length",
+      "note": "Length is disputed (up to 7,088 km); 6,650 is the usual figure"
+    },
     {
       "name": "Mississippi",
       "value": 3766,
       "source": "https://en.wikipedia.org/wiki/Mississippi_River",
       "note": "Main stem only, from Lake Itasca"
-    },
-    {
-      "name": "Danube",
-      "value": 2850,
-      "source": "https://en.wikipedia.org/wiki/Danube",
-      "note": "List page averages sources at 2,888"
     },
     {
       "name": "Rhine",

@@ -1,41 +1,42 @@
 {
   "number": 24,
   "date": "2026-12-23",
-  "title": "How many are there?",
+  "title": "How long are these Christmas films?",
   "type": "bars",
-  "subtitle": "Count them up. The squares on a Scrabble board are given.",
-  "unit": "count",
+  "subtitle": "Running time in minutes.",
+  "unit": "minutes",
   "decimals": 0,
-  "anchor": {
-    "name": "Scrabble squares",
-    "value": 225,
-    "source": "https://en.wikipedia.org/wiki/Scrabble",
-    "note": "15 x 15 board"
-  },
+  "anchor": null,
   "items": [
     {
-      "name": "Bones in an adult",
-      "value": 206,
-      "source": "https://en.wikipedia.org/wiki/Human_skeleton",
-      "note": "Typical adult count"
+      "name": "Love Actually",
+      "value": 135,
+      "source": "https://en.wikipedia.org/wiki/Love_Actually",
+      "note": "2003 film"
     },
     {
-      "name": "UN member states",
-      "value": 193,
-      "source": "https://en.wikipedia.org/wiki/Member_states_of_the_United_Nations",
-      "note": "Since South Sudan joined in 2011"
+      "name": "Die Hard",
+      "value": 132,
+      "source": "https://en.wikipedia.org/wiki/Die_Hard",
+      "note": "1988 film"
     },
     {
-      "name": "Chemical elements",
-      "value": 118,
-      "source": "https://en.wikipedia.org/wiki/Chemical_element",
-      "note": "Recognised by IUPAC"
+      "name": "It's a Wonderful Life",
+      "value": 131,
+      "source": "https://en.wikipedia.org/wiki/It%27s_a_Wonderful_Life",
+      "note": "1946 film"
     },
     {
-      "name": "Tarot cards",
-      "value": 78,
-      "source": "https://en.wikipedia.org/wiki/Tarot",
-      "note": "22 trumps and 56 suit cards"
+      "name": "Home Alone",
+      "value": 103,
+      "source": "https://en.wikipedia.org/wiki/Home_Alone",
+      "note": "1990 film"
+    },
+    {
+      "name": "The Snowman",
+      "value": 26,
+      "source": "https://en.wikipedia.org/wiki/The_Snowman_(film)",
+      "note": "1982 short film"
     }
   ]
 }

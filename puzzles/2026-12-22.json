@@ -3,21 +3,21 @@
   "date": "2026-12-22",
   "title": "How tall are America's icons?",
   "type": "bars",
-  "subtitle": "Metres, to the very top. One World Trade Center is given.",
+  "subtitle": "Metres, to the very top. The Chrysler Building is given.",
   "unit": "metres",
   "decimals": 1,
   "anchor": {
-    "name": "One World Trade Center",
-    "value": 541.3,
-    "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
-    "note": "1,776 ft, to the tip of the spire"
+    "name": "Chrysler Building",
+    "value": 318.9,
+    "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
+    "note": "1,046 ft, to the tip of the spire"
   },
   "items": [
     {
-      "name": "Chrysler Building",
-      "value": 318.9,
-      "source": "https://en.wikipedia.org/wiki/Chrysler_Building",
-      "note": "1,046 ft, to the tip of the spire"
+      "name": "One World Trade Center",
+      "value": 541.3,
+      "source": "https://en.wikipedia.org/wiki/One_World_Trade_Center",
+      "note": "1,776 ft, to the tip of the spire"
     },
     {
       "name": "Golden Gate Bridge",

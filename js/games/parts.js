@@ -17,7 +17,7 @@ function wedge(a, b) {
   return `M${C.x} ${C.y}L${f2(x0)} ${f2(y0)}A${R} ${R} 0 ${b - a > 50 ? 1 : 0} 1 ${f2(x1)} ${f2(y1)}Z`;
 }
 
-export function createParts(root, puzzle, { easy = false } = {}) {
+export function createParts(root, puzzle, { easy = false, tester = false } = {}) {
   const total = puzzle.items.reduce((s, it) => s + it.value, 0);
   const otherValue = Math.round((100 - total) * 10) / 10;
   const hasOther = otherValue > 0.05;
@@ -33,7 +33,8 @@ export function createParts(root, puzzle, { easy = false } = {}) {
   // Reset (under the pie) stays in the final design. Temporary test switch: 'nearest' grabs the nearest dot anywhere; 'slices' drags dots to resize, slices to turn
   const MODE_KEY = 'gutfeel.partsMode';
   let mode = 'nearest';
-  try { mode = localStorage.getItem(MODE_KEY) || 'nearest'; } catch { /* private mode */ }
+  // players get 'nearest'; only tester mode shows the switch
+  if (tester) try { mode = localStorage.getItem(MODE_KEY) || 'nearest'; } catch { /* private mode */ }
   let gsz = null, active = null, sel = null, done = false;   // guessed sizes by slice; the slice in focus
   let guess = null;          // the sizes locked in, by item index
   let locked = false;
@@ -84,6 +85,7 @@ export function createParts(root, puzzle, { easy = false } = {}) {
   });
   const resetBtn = el('button', { type: 'button', class: 'pt-reset' }, 'Reset');
   resetBtn.addEventListener('click', () => { if (locked) return; b = start.slice(); off = 0; draw(); });
+  if (!tester) seg.hidden = true;
   tools.append(seg, resetBtn);
   card.append(svg, tools);
   root.append(card);

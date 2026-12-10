@@ -8,6 +8,11 @@ export const TOPICS = ['everyday', 'screen', 'music', 'sport', 'people', 'histor
   'nature', 'body', 'food', 'science', 'space', 'society'];
 const COLUMNS = ['date', 'chart', 'question', 'item', 'role', 'answer', 'unit', 'then', 'subtitle', 'source', 'notes', 'topic'];
 const CHART_FOR_WEEKDAY = ['Slope', 'Bars', 'Bars', 'Bars', 'Bars', 'Bars', 'Pie']; // Sunday first
+// From Mon 14 Dec 2026 the week ramps up: Mon bars (biggest given), Tue bars (a smaller one given),
+// Wed bars (none given), Thu slopes, Fri circles, Sat colour ramp (Heat; the old Pie stands in), Sun the new pie (Parts)
+export const NEW_WEEK_FROM = '2026-12-14';
+const NEW_WEEK = [['Parts'], ['Bars'], ['Bars'], ['Bars'], ['Slope'], ['Circles'], ['Heat', 'Pie']];
+const BAR_KIND = { 1: 'top', 2: 'small', 3: 'none' };   // by weekday, in the new week
 const SHORT_BAR = 0.15; // below this share of the given bar: warn
 const RUNWAY_DAYS = 14; // warn when fewer days than this are left
 
@@ -71,21 +76,26 @@ export function checkBank(text, { today = new Date().toISOString().slice(0, 10) 
       else if (!/^https?:\/\/\S+$/.test(r.source) && !/^Worked out/i.test(r.source)) err(date, `"${r.item}" source is neither a link nor "Worked out"`);
       if (/^Worked out/i.test(r.source) && !r.notes) err(date, `"${r.item}" is worked out but the notes don't say how`);
       if (!r.item) err(date, 'a row has no item name');
-      else if (r.item.length > 22 && chart === 'Bars') err(date, `"${r.item}" is too long for a bar label (22 max)`);
+      else if (r.item.length > 22 && ['Bars', 'Circles', 'Heat'].includes(chart)) err(date, `"${r.item}" is too long for a bar label (22 max)`);
       checkWorkedSum(r, date, err);
       const key = `${r.question}|${r.item}`.toLowerCase();
       if (chart !== 'Pie' && seen.has(key) && seen.get(key) !== date) err(date, `"${r.item}" already used on ${seen.get(key)} for the same question`);
       if (chart === 'Pie' && seen.has(`pie|${r.item}`.toLowerCase())) err(date, `pie "${r.item}" already used on ${seen.get(`pie|${r.item}`.toLowerCase())}`);
       seen.set(chart === 'Pie' ? `pie|${r.item}`.toLowerCase() : key, date);
     }
-    if (CHART_FOR_WEEKDAY[weekday] !== chart) err(date, `${chart} on a ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday]}; the week runs Bars Mon-Fri, Pie Sat, Slope Sun`);
+    const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday];
+    const newWeek = date >= NEW_WEEK_FROM;
+    if (!newWeek && CHART_FOR_WEEKDAY[weekday] !== chart) err(date, `${chart} on a ${dayName}; the week runs Bars Mon-Fri, Pie Sat, Slope Sun`);
+    if (newWeek && !NEW_WEEK[weekday].includes(chart)) err(date, `${chart} on a ${dayName}; the week runs Bars Mon-Wed (biggest given, smaller given, none given), Slope Thu, Circles Fri, Heat Sat, Parts Sun`);
 
-    if (chart === 'Bars') checkBars(rs, date, err, warn);
+    if (chart === 'Bars') checkBars(rs, date, err, warn, newWeek ? BAR_KIND[weekday] || 'top' : 'top');
+    else if (chart === 'Circles' || chart === 'Heat') checkBars(rs, date, err, warn, 'top');
     else if (chart === 'Pie') checkPie(rs, date, err, warn);
+    else if (chart === 'Parts') checkParts(rs, date, err);
     else if (chart === 'Slope') checkSlope(rs, date, err);
     else err(date, `unknown chart "${chart}"`);
 
-    const topic = chart === 'Pie' ? null : rs[0].topic;
+    const topic = chart === 'Pie' ? null : rs[0].topic;   // old pies mix topics; the new pie has one
     if (topic && rs.some((r) => r.topic !== topic)) err(date, 'rows disagree on the topic');
     days.push({ date, chart, title: rs[0].question, topic });
   }
@@ -119,23 +129,29 @@ function same(rs, field, date, err) {
   if (v.size > 1) err(date, `rows disagree on ${field}: ${[...v].map((x) => `"${x}"`).join(' / ')}`);
 }
 
-function checkBars(rs, date, err, warn) {
+// kind: 'top' (the biggest is given), 'small' (Tuesdays: a smaller one is given), 'none' (Wednesdays: five answers)
+function checkBars(rs, date, err, warn, kind = 'top') {
   const given = rs.filter((r) => r.role === 'Given'), answers = rs.filter((r) => r.role === 'Answer');
-  if (given.length !== 1 || answers.length !== 4 || rs.length !== 5) return err(date, `bars need 1 Given and 4 Answer rows (has ${given.length} and ${answers.length})`);
+  const want = kind === 'none' ? [0, 5] : [1, 4];
+  if (given.length !== want[0] || answers.length !== want[1] || rs.length !== 5) return err(date, `this day needs ${want[0]} Given and ${want[1]} Answer rows (has ${given.length} and ${answers.length})`);
   for (const f of ['question', 'unit', 'subtitle']) same(rs, f, date, err);
   if (!rs[0].unit) err(date, 'no unit');
-  const g = given[0], gv = toNum(g.answer);
-  if (!(gv > 0)) err(date, 'the given value must be above zero');
-  if (!/\b(is|are) given\b/.test(g.subtitle)) warn(date, 'subtitle should say which bar is given ("X is given.")');
+  const g = given[0];
+  const big = Math.max(...rs.map((r) => toNum(r.answer)));
+  if (g && !(toNum(g.answer) > 0)) err(date, 'the given value must be above zero');
+  if (g && !/\b(is|are) given\b/.test(g.subtitle)) warn(date, 'subtitle should say which bar is given ("X is given.")');
+  if (!g && /\b(is|are) given\b/.test(rs[0].subtitle)) err(date, 'no bar is given today, but the subtitle says one is');
+  if (kind === 'small' && !answers.some((r) => toNum(r.answer) > toNum(g.answer))) err(date, 'on Tuesdays the given bar must not be the biggest');
   const names = new Set();
-  for (const r of answers) {
+  for (const r of rs) {
     const v = toNum(r.answer);
     if (names.has(r.item)) err(date, `"${r.item}" appears twice`);
     names.add(r.item);
-    if (v >= gv) err(date, `"${r.item}" (${r.answer}) must be below the given bar (${g.answer})`);
-    else if (v < 0.08 * gv) err(date, `"${r.item}" is ${Math.round((100 * v) / gv)}% of the given bar; 8% is the minimum`);
-    else if (v < SHORT_BAR * gv) warn(date, `"${r.item}" is a short bar (${Math.round((100 * v) / gv)}% of the given)`);
     if (r.then) err(date, `"${r.item}" has a "then" value, which only slopes use`);
+    if (r === g && kind === 'top') continue;
+    if (kind === 'top' && v >= toNum(g.answer)) err(date, `"${r.item}" (${r.answer}) must be below the given bar (${g.answer})`);
+    else if (v < 0.08 * big) err(date, `"${r.item}" is ${Math.round((100 * v) / big)}% of the biggest bar; 8% is the minimum`);
+    else if (v < SHORT_BAR * big) warn(date, `"${r.item}" is a short bar (${Math.round((100 * v) / big)}% of the biggest)`);
   }
   const vals = answers.map((r) => toNum(r.answer));
   if (new Set(vals).size < vals.length) warn(date, 'two answers are exactly equal');
@@ -153,6 +169,23 @@ function checkPie(rs, date, err) {
     const stated = [...r.notes.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
     if (stated.length === 1 && Math.abs(stated[0] - v) > 1) err(date, `pie "${r.item}" answer ${v}% but the notes say ${stated[0]}%`);
   }
+}
+
+// The new pie: four slices (the biggest four), in %, plus a grey Other for the rest. Every slice, Other too,
+// must be at least 3% (two handles on the rim can't get closer than that).
+function checkParts(rs, date, err) {
+  if (rs.length !== 4) return err(date, `the new pie needs 4 rows (has ${rs.length})`);
+  for (const f of ['question', 'subtitle', 'topic']) same(rs, f, date, err);
+  const vals = rs.map((r) => toNum(r.answer));
+  for (const r of rs) {
+    if (r.role !== 'Answer') err(date, `"${r.item}" role must be Answer`);
+    if (r.unit !== '%') err(date, `"${r.item}" unit must be %`);
+    if (toNum(r.answer) < 3) err(date, `"${r.item}" is ${r.answer}%; slices must be at least 3%`);
+  }
+  const other = Math.round((100 - vals.reduce((a, b) => a + b, 0)) * 10) / 10;
+  if (other < 0) err(date, `slices add up to more than 100% (${100 - other}%)`);
+  else if (other > 0 && other < 3) err(date, `Other would be ${other}%; make it 0 or at least 3%`);
+  if (other > Math.min(...vals) && !rs[0].footnote) err(date, `Other (${other}%) is bigger than a slice: the four should be the biggest, or say why in a footnote`);
 }
 
 function checkSlope(rs, date, err) {

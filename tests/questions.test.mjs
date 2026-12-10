@@ -54,10 +54,28 @@ test('worked-out sums must add up', () => {
 });
 
 test('topics bunched together are warned about', () => {
-  const text = ['2026-12-14', '2026-12-15', '2026-12-16'].map((d) => bars(d, [100, 80, 60, 40, 20], 'geography',
+  const text = ['2026-11-30', '2026-12-01', '2026-12-02'].map((d) => bars(d, [100, 80, 60, 40, 20], 'geography',
     { names: [d, 'b' + d, 'c' + d, 'd' + d, 'e' + d] })).join('\n');
   const { errors, warnings } = checkBank(H + text, { today: '2026-11-01' });
   assert.deepEqual(errors, []);
   assert.ok(has(warnings, /two days running/));
   assert.ok(has(warnings, /3 days of geography/));
+});
+
+test('the new week: Tuesday gives a smaller bar, Wednesday none, Sunday the new pie', () => {
+  const tueBad = bars('2026-12-15', [100, 80, 60, 40, 20]);   // the biggest given on a Tuesday
+  const wedBad = bars('2026-12-16', [100, 80, 60, 40, 20]);   // a given bar on a Wednesday
+  const thuBad = bars('2026-12-17', [100, 80, 60, 40, 20]);   // bars on a Thursday
+  let { errors } = checkBank(H + [tueBad, wedBad, thuBad].join('\n'), { today: '2026-11-01' });
+  assert.ok(has(errors, /2026-12-15: on Tuesdays the given bar must not be the biggest/));
+  assert.ok(has(errors, /2026-12-16: this day needs 0 Given and 5 Answer/));
+  assert.ok(has(errors, /2026-12-17: Bars on a Thu/));
+  const tue = [60, 100, 80, 40, 20].map((v, i) => ['2026-12-15', 'Bars', 'How big?', `T${i}`, i ? 'Answer' : 'Given', v, 'm', '', 'Metres. T0 is given.', S, '', 'sport'].join(','));
+  const wed = [100, 80, 60, 40, 20].map((v, i) => ['2026-12-16', 'Bars', 'How big?', `W${i}`, 'Answer', v, 'm', '', 'Metres.', S, '', 'food'].join(','));
+  ({ errors } = checkBank(H + [...tue, ...wed].join('\n'), { today: '2026-11-01' }));
+  assert.deepEqual(errors, []);
+  const pie = (vals) => vals.map((v, i) => ['2026-12-20', 'Parts', 'How shared?', `P${i}`, 'Answer', v, '%', '', 'Share.', S, '', 'body'].join(',')).join('\n');
+  assert.deepEqual(checkBank(H + pie([40, 30, 20, 10]), { today: '2026-11-01' }).errors, []);
+  assert.ok(has(checkBank(H + pie([40, 30, 20, 9]), { today: '2026-11-01' }).errors, /Other would be 1%/));
+  assert.ok(has(checkBank(H + pie([40, 30, 20, 2]), { today: '2026-11-01' }).errors, /at least 3%/));
 });

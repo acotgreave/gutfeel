@@ -30,7 +30,7 @@ export const CONFIG = {
 
   // Pre-release numbering: v0.N, where N goes up by one with every push to main (0.9, 0.10, 0.11...).
   // Shown as a badge by the logo on every page and on the Support page.
-  version: '0.22',
+  version: '0.23',
   released: '10 Dec 2026',
   // While true: the "Pre-release" badge by the logo, and "(pre-release)" in shared results. Set false at launch.
   prerelease: true,

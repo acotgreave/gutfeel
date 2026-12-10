@@ -1,41 +1,42 @@
 {
   "number": 32,
   "date": "2026-12-31",
-  "title": "How big are these islands?",
-  "type": "bars",
-  "subtitle": "Area in thousands of km². Greenland is given.",
-  "unit": "thousand km²",
+  "title": "Then and now: city dwellers",
+  "about": "The share of people living in places their country counts as urban. Countries draw that line differently, so this is a rough comparison. From the World Bank, based on UN estimates.",
+  "type": "slopes",
+  "subtitle": "Share of people living in towns and cities. 1960 is given; guess 2024.",
+  "unit": "%",
+  "from": "1960",
+  "to": "2024",
   "decimals": 0,
-  "anchor": {
-    "name": "Greenland",
-    "value": 2131,
-    "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-    "note": "2,130,800 km²"
-  },
   "items": [
     {
-      "name": "Borneo",
-      "value": 748,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "748,168 km²"
+      "name": "United Kingdom",
+      "then": 79,
+      "value": 83,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "78.6 in 1960; 83.2 in 2024 (World Bank)"
     },
     {
-      "name": "Madagascar",
-      "value": 587,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "587,041 km², main island"
+      "name": "China",
+      "then": 20,
+      "value": 66,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "19.7 in 1960; 65.9 in 2024 (World Bank)"
     },
     {
-      "name": "Sumatra",
-      "value": 443,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "443,065 km²"
+      "name": "India",
+      "then": 18,
+      "value": 35,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "17.9 in 1960; 35.4 in 2024 (World Bank)"
     },
     {
-      "name": "Great Britain",
-      "value": 219,
-      "source": "https://en.wikipedia.org/wiki/List_of_islands_by_area",
-      "note": "218,634 km², the island only"
+      "name": "Brazil",
+      "then": 45,
+      "value": 88,
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "note": "44.7 in 1960; 87.9 in 2024 (World Bank)"
     }
   ]
 }

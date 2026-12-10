@@ -104,14 +104,14 @@
   {
     "number": 18,
     "date": "2026-12-17",
-    "type": "bars",
-    "title": "How many live there?"
+    "type": "slopes",
+    "title": "Then and now: Olympic golds"
   },
   {
     "number": 19,
     "date": "2026-12-18",
-    "type": "bars",
-    "title": "How many teeth?"
+    "type": "circles",
+    "title": "How many live there?"
   },
   {
     "number": 20,
@@ -122,8 +122,8 @@
   {
     "number": 21,
     "date": "2026-12-20",
-    "type": "slopes",
-    "title": "Then and now: Olympic golds"
+    "type": "parts",
+    "title": "How big is each ocean?"
   },
   {
     "number": 22,
@@ -141,18 +141,18 @@
     "number": 24,
     "date": "2026-12-23",
     "type": "bars",
-    "title": "How many are there?"
+    "title": "How long are these Christmas films?"
   },
   {
     "number": 25,
     "date": "2026-12-24",
-    "type": "bars",
-    "title": "How long are these Christmas films?"
+    "type": "slopes",
+    "title": "Then and now: meat on the menu"
   },
   {
     "number": 26,
     "date": "2026-12-25",
-    "type": "bars",
+    "type": "circles",
     "title": "How many by the end?"
   },
   {
@@ -164,8 +164,8 @@
   {
     "number": 28,
     "date": "2026-12-27",
-    "type": "slopes",
-    "title": "Then and now: meat on the menu"
+    "type": "parts",
+    "title": "Where does our electricity come from?"
   },
   {
     "number": 29,
@@ -177,25 +177,25 @@
     "number": 30,
     "date": "2026-12-29",
     "type": "bars",
-    "title": "How big are these states?"
+    "title": "How old at No. 10?"
   },
   {
     "number": 31,
     "date": "2026-12-30",
     "type": "bars",
-    "title": "How old at No. 10?"
+    "title": "How long are they?"
   },
   {
     "number": 32,
     "date": "2026-12-31",
-    "type": "bars",
-    "title": "How big are these islands?"
+    "type": "slopes",
+    "title": "Then and now: city dwellers"
   },
   {
     "number": 33,
     "date": "2027-01-01",
-    "type": "bars",
-    "title": "How long are they?"
+    "type": "circles",
+    "title": "How big are these islands?"
   },
   {
     "number": 34,
@@ -206,38 +206,38 @@
   {
     "number": 35,
     "date": "2027-01-03",
-    "type": "slopes",
-    "title": "Then and now: city dwellers"
+    "type": "parts",
+    "title": "How is the UK shared out?"
   },
   {
     "number": 36,
     "date": "2027-01-04",
     "type": "bars",
-    "title": "How far from London?"
+    "title": "How many Test runs?"
   },
   {
     "number": 37,
     "date": "2027-01-05",
     "type": "bars",
-    "title": "How heavy are these coins?"
+    "title": "How far from London?"
   },
   {
     "number": 38,
     "date": "2027-01-06",
     "type": "bars",
-    "title": "How deep are these lakes?"
+    "title": "How long did they reign?"
   },
   {
     "number": 39,
     "date": "2027-01-07",
-    "type": "bars",
-    "title": "How many Test runs?"
+    "type": "slopes",
+    "title": "Then and now: babies per woman"
   },
   {
     "number": 40,
     "date": "2027-01-08",
-    "type": "bars",
-    "title": "How long did they reign?"
+    "type": "circles",
+    "title": "How heavy are these coins?"
   },
   {
     "number": 41,
@@ -248,7 +248,7 @@
   {
     "number": 42,
     "date": "2027-01-10",
-    "type": "slopes",
-    "title": "Then and now: babies per woman"
+    "type": "parts",
+    "title": "What is the ground made of?"
   }
 ]

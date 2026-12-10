@@ -43,17 +43,24 @@ def build():
             base["footnote"] = rows[0]["footnote"].strip()   # shown under the button; the subtitle ends in *
         if (rows[0].get("about") or "").strip():
             base["about"] = rows[0]["about"].strip()   # "About the data": what exactly is measured
-        if chart == "bars":
+        if chart in ("bars", "circles"):
+            # bars: one Given (the biggest on Mondays, a smaller one on Tuesdays) or none (Wednesdays: five to size)
             given = [r for r in rows if r["role"] == "Given"]
             answers = [r for r in rows if r["role"] == "Answer"]
-            if len(given) != 1 or len(answers) != 4:
-                sys.exit(f"{date}: bars need 1 given and 4 answers")
-            g = given[0]
+            if len(rows) != 5 or len(given) > 1 or (chart == "circles" and len(given) != 1):
+                sys.exit(f"{date}: {chart} need 1 given and 4 answers" + (" (or 5 answers on no-given days)" if chart == "bars" else ""))
+            first = rows[0]
             values = [num(r["answer"]) for r in rows]
-            puzzle = {**base, "type": "bars", "subtitle": g["subtitle"], "unit": g["unit"],
+            item = lambda r: {"name": r["item"], "value": num(r["answer"]), "source": r["source"], "note": r["notes"]}
+            puzzle = {**base, "type": chart, "subtitle": first["subtitle"], "unit": first["unit"],
                       "decimals": decimals(values),
-                      "anchor": {"name": g["item"], "value": num(g["answer"]), "source": g["source"], "note": g["notes"]},
-                      "items": [{"name": r["item"], "value": num(r["answer"]), "source": r["source"], "note": r["notes"]} for r in answers]}
+                      "anchor": item(given[0]) if given else None,
+                      "items": [item(r) for r in answers]}
+        elif chart == "parts":
+            if len(rows) != 4:
+                sys.exit(f"{date}: the new pie needs 4 slices")
+            puzzle = {**base, "type": "parts", "subtitle": rows[0]["subtitle"], "unit": "%",
+                      "items": [{"name": r["item"], "value": num(r["answer"]), "source": r["source"], "note": r["notes"]} for r in rows]}
         elif chart == "pie":
             if len(rows) != 4:
                 sys.exit(f"{date}: pies need 4 questions")

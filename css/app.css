@@ -266,7 +266,7 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .parts .pt-ghost { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; stroke-linecap: round; pointer-events: none; }
 /* under the new pie: Reset (here to stay) and the temporary drag-method switch */
 .pt-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 10px 8px; }
-.pt-reset { height: 34px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pt-reset { margin-left: auto; height: 34px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
 .pt-handle:focus-visible { stroke: var(--accText); stroke-width: 4; }
 
 /* ----- circles ----- */

@@ -1,42 +1,34 @@
 {
   "number": 35,
   "date": "2027-01-03",
-  "title": "Then and now: city dwellers",
-  "about": "The share of people living in places their country counts as urban. Countries draw that line differently, so this is a rough comparison. From the World Bank, based on UN estimates.",
-  "type": "slopes",
-  "subtitle": "Share of people living in towns and cities. 1960 is given; guess 2024.",
+  "title": "How is the UK shared out?",
+  "type": "parts",
+  "subtitle": "Share of the UK's area.",
   "unit": "%",
-  "from": "1960",
-  "to": "2024",
-  "decimals": 0,
   "items": [
     {
-      "name": "United Kingdom",
-      "then": 79,
-      "value": 83,
-      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
-      "note": "78.6 in 1960; 83.2 in 2024 (World Bank)"
+      "name": "England",
+      "value": 53.6,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "About 130,000 km²"
     },
     {
-      "name": "China",
-      "then": 20,
-      "value": 66,
-      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
-      "note": "19.7 in 1960; 65.9 in 2024 (World Bank)"
+      "name": "Scotland",
+      "value": 32.1,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "About 78,000 km²"
     },
     {
-      "name": "India",
-      "then": 18,
-      "value": 35,
-      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
-      "note": "17.9 in 1960; 35.4 in 2024 (World Bank)"
+      "name": "Wales",
+      "value": 8.5,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "About 20,700 km²"
     },
     {
-      "name": "Brazil",
-      "then": 45,
-      "value": 88,
-      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
-      "note": "44.7 in 1960; 87.9 in 2024 (World Bank)"
+      "name": "Northern Ireland",
+      "value": 5.8,
+      "source": "https://en.wikipedia.org/wiki/Countries_of_the_United_Kingdom",
+      "note": "About 14,100 km²"
     }
   ]
 }

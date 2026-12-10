@@ -1,42 +1,36 @@
 {
   "number": 42,
   "date": "2027-01-10",
-  "title": "Then and now: babies per woman",
-  "about": "The total fertility rate: the number of children a woman would have over her lifetime if, at each age, she had children at that year's rates. It's an estimate built from one year's births, not a count of any real woman's children. From the UN's World Population Prospects, via Our World in Data.",
-  "type": "slopes",
-  "subtitle": "Average children per woman. 1960 is given; guess 2023.",
-  "unit": "children per woman",
-  "from": "1960",
-  "to": "2023",
-  "decimals": 1,
+  "title": "What is the ground made of?",
+  "footnote": "Other includes calcium, sodium, magnesium and potassium.",
+  "about": "The make-up of the Earth's outer rocky layer by element, as a share of its weight.",
+  "type": "parts",
+  "subtitle": "The Earth's crust by weight*.",
+  "unit": "%",
   "items": [
     {
-      "name": "United Kingdom",
-      "then": 2.7,
-      "value": 1.6,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "2.70 in 1960; 1.56 in 2023"
+      "name": "Oxygen",
+      "value": 46.1,
+      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
+      "note": "461,000 parts per million"
     },
     {
-      "name": "India",
-      "then": 5.9,
-      "value": 2,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "5.92 in 1960; 1.98 in 2023"
+      "name": "Silicon",
+      "value": 28.2,
+      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
+      "note": "282,000 parts per million"
     },
     {
-      "name": "Nigeria",
-      "then": 6.4,
-      "value": 4.5,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "6.36 in 1960; 4.48 in 2023"
+      "name": "Aluminium",
+      "value": 8.2,
+      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
+      "note": "82,300 parts per million"
     },
     {
-      "name": "South Korea",
-      "then": 6,
-      "value": 0.7,
-      "source": "https://ourworldindata.org/grapher/children-born-per-woman",
-      "note": "5.99 in 1960; 0.72 in 2023"
+      "name": "Iron",
+      "value": 5.6,
+      "source": "https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust",
+      "note": "56,300 parts per million"
     }
   ]
 }

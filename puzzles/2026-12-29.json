@@ -1,41 +1,41 @@
 {
   "number": 30,
   "date": "2026-12-29",
-  "title": "How big are these states?",
+  "title": "How old at No. 10?",
   "type": "bars",
-  "subtitle": "Total area in thousands of km². Alaska is given.",
-  "unit": "thousand km²",
+  "subtitle": "Age on first becoming Prime Minister. Margaret Thatcher is given.",
+  "unit": "years",
   "decimals": 0,
   "anchor": {
-    "name": "Alaska",
-    "value": 1723,
-    "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-    "note": "1,723,337 km² (665,384 sq mi)"
+    "name": "Margaret Thatcher",
+    "value": 53,
+    "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
+    "note": "Born 13 Oct 1925; PM 4 May 1979"
   },
   "items": [
     {
-      "name": "Texas",
-      "value": 696,
-      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-      "note": "695,662 km² (268,596 sq mi)"
+      "name": "Lord Palmerston",
+      "value": 70,
+      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
+      "note": "Born 20 Oct 1784; PM 6 Feb 1855"
     },
     {
-      "name": "California",
-      "value": 424,
-      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-      "note": "423,967 km² (163,695 sq mi)"
+      "name": "Winston Churchill",
+      "value": 65,
+      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
+      "note": "Born 30 Nov 1874; PM 10 May 1940"
     },
     {
-      "name": "Montana",
-      "value": 381,
-      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-      "note": "380,831 km² (147,040 sq mi)"
+      "name": "Tony Blair",
+      "value": 43,
+      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
+      "note": "Born 6 May 1953; PM 2 May 1997, four days short of 44"
     },
     {
-      "name": "Arizona",
-      "value": 295,
-      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-      "note": "295,234 km² (113,990 sq mi)"
+      "name": "Pitt the Younger",
+      "value": 24,
+      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
+      "note": "Born 28 May 1759; PM 19 Dec 1783"
     }
   ]
 }

@@ -1,42 +1,41 @@
 {
   "number": 40,
   "date": "2027-01-08",
-  "title": "How long did they reign?",
-  "about": "Years from first becoming monarch to death or abdication.",
-  "type": "bars",
-  "subtitle": "Length of reign in years. Louis XIV of France is given.",
-  "unit": "years",
+  "title": "How heavy are these coins?",
+  "type": "circles",
+  "subtitle": "Weight in grams. The £2 coin is given.",
+  "unit": "grams",
   "decimals": 1,
   "anchor": {
-    "name": "Louis XIV",
-    "value": 72.3,
-    "source": "https://en.wikipedia.org/wiki/List_of_longest-reigning_monarchs",
-    "note": "14 May 1643 to 1 Sep 1715: 26,407 days"
+    "name": "£2 coin",
+    "value": 12,
+    "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+    "note": "12 g (Royal Mint specification)"
   },
   "items": [
     {
-      "name": "Elizabeth II",
-      "value": 70.6,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "6 Feb 1952 to 8 Sep 2022: 25,782 days"
+      "name": "£1 coin",
+      "value": 8.8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8.75 g, 12-sided coin from 2017"
     },
     {
-      "name": "Victoria",
-      "value": 63.6,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "20 Jun 1837 to 22 Jan 1901: 23,226 days"
+      "name": "50p",
+      "value": 8,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "8 g"
     },
     {
-      "name": "George III",
-      "value": 59.3,
-      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
-      "note": "25 Oct 1760 to 29 Jan 1820: 21,644 days"
+      "name": "2p",
+      "value": 7.1,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "7.12 g. Heavier than it looks: the day's surprise"
     },
     {
-      "name": "Henry VIII",
-      "value": 37.8,
-      "source": "https://en.wikipedia.org/wiki/Henry_VIII",
-      "note": "22 Apr 1509 to 28 Jan 1547: 13,795 days"
+      "name": "1p",
+      "value": 3.6,
+      "source": "https://en.wikipedia.org/wiki/Coins_of_the_pound_sterling",
+      "note": "3.56 g"
     }
   ]
 }

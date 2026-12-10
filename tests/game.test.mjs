@@ -49,13 +49,27 @@ test('every puzzle file is well formed and follows the picking rules', () => {
   assert.equal(files.length, index.length);
   for (const { date } of index) {
     const p = JSON.parse(readFileSync(new URL(`${date}.json`, dir)));
-    assert.equal(p.items.length, 4, `${date} has four answers`);
-    if (p.type === 'bars') {
-      for (const it of p.items) {
-        assert.ok(it.value < p.anchor.value, `${date}: ${it.name} is below the given bar`);
-        assert.ok(it.value >= 0.08 * p.anchor.value, `${date}: ${it.name} is at least 8% of the given bar`);
+    const noGiven = p.type === 'bars' && !p.anchor;   // Wednesdays: five bars, none given
+    assert.equal(p.items.length, noGiven ? 5 : 4, `${date} has ${noGiven ? 'five' : 'four'} answers`);
+    if (p.type === 'bars' || p.type === 'circles') {
+      const all = p.anchor ? [p.anchor, ...p.items] : p.items;
+      const big = Math.max(...all.map((it) => it.value));
+      const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+      if (date >= '2026-12-14' && p.type === 'bars') {
+        // Monday: the biggest is given; Tuesday: a smaller one; Wednesday: none
+        if (day === 1) assert.equal(p.anchor?.value, big, `${date}: Monday gives the biggest bar`);
+        if (day === 2) assert.ok(p.anchor && p.anchor.value < big, `${date}: Tuesday gives a smaller bar`);
+        if (day === 3) assert.ok(!p.anchor, `${date}: Wednesday gives no bar`);
+      } else assert.equal(p.anchor.value, big, `${date}: the given ${p.type === 'bars' ? 'bar' : 'circle'} is the biggest`);
+      for (const it of all) {
+        assert.ok(it.value >= 0.08 * big, `${date}: ${it.name} is at least 8% of the biggest`);
         assert.ok(it.name.length <= 22, `${date}: ${it.name} label is short`);
       }
+    }
+    if (p.type === 'parts') {
+      const total = p.items.reduce((s, it) => s + it.value, 0);
+      assert.ok(total <= 100.05, `${date}: slices add up to no more than 100%`);
+      for (const it of p.items) assert.ok(it.value >= 3, `${date}: ${it.name} is at least 3%`);
     }
     if (p.type === 'pies') for (const it of p.items) assert.ok(it.value >= 10 && it.value <= 90, `${date}: ${it.name} is 10-90%`);
     if (p.type === 'slopes') assert.ok(p.from && p.to, `${date} names both years`);
@@ -70,8 +84,8 @@ test('the one bar-axis mark is the round number nearest the given answer', () =>
   const dir = new URL('../puzzles/', import.meta.url);
   for (const f of readdirSync(dir).filter((n) => /^\d{4}-\d\d-\d\d\.json$/.test(n))) {
     const p = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
-    if (p.type !== 'bars') continue;
-    const { max } = niceMax(p.anchor.value);
+    if (p.type !== 'bars' || !p.anchor) continue;
+    const { max } = niceMax(Math.max(p.anchor.value, ...p.items.map((it) => it.value)));
     const m = roundMark(p.anchor.value, max);
     assert.ok(m > 0 && m <= max, `${f}: mark ${m} outside 0–${max}`);
   }

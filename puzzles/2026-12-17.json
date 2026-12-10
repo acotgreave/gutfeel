@@ -1,42 +1,42 @@
 {
   "number": 18,
   "date": "2026-12-17",
-  "title": "How many live there?",
-  "footnote": "2020 census. The city proper, not the wider metro area.",
-  "type": "bars",
-  "subtitle": "People living in the city itself, in millions*. New York City is given.",
-  "unit": "million people",
-  "decimals": 2,
-  "anchor": {
-    "name": "New York City",
-    "value": 8.8,
-    "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
-    "note": "8,804,190 (2020 census)"
-  },
+  "title": "Then and now: Olympic golds",
+  "about": "Gold medals won at the Summer Olympics in Atlanta (1996) and Paris (2024). A team event counts as one medal.",
+  "type": "slopes",
+  "subtitle": "Gold medals at the Summer Olympics. 1996 is given; guess 2024.",
+  "unit": "gold medals",
+  "from": "1996",
+  "to": "2024",
+  "decimals": 0,
   "items": [
     {
-      "name": "Los Angeles",
-      "value": 3.9,
-      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
-      "note": "3,898,747 (2020 census)"
+      "name": "United States",
+      "then": 44,
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "44 in 1996; 40 in 2024"
     },
     {
-      "name": "Chicago",
-      "value": 2.75,
-      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
-      "note": "2,746,388 (2020 census)"
+      "name": "China",
+      "then": 16,
+      "value": 40,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "16 in 1996; 40 in 2024"
     },
     {
-      "name": "Houston",
-      "value": 2.3,
-      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
-      "note": "2,304,580 (2020 census)"
+      "name": "Great Britain",
+      "then": 1,
+      "value": 14,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "1 in 1996; 14 in 2024"
     },
     {
-      "name": "Phoenix",
-      "value": 1.61,
-      "source": "https://en.wikipedia.org/wiki/List_of_United_States_cities_by_population",
-      "note": "1,608,139 (2020 census)"
+      "name": "Australia",
+      "then": 9,
+      "value": 18,
+      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
+      "note": "9 in 1996; 18 in 2024"
     }
   ]
 }

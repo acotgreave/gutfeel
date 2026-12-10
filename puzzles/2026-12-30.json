@@ -1,41 +1,42 @@
 {
   "number": 31,
   "date": "2026-12-30",
-  "title": "How old at No. 10?",
+  "title": "How long are they?",
   "type": "bars",
-  "subtitle": "Age on first becoming Prime Minister. Lord Palmerston is given.",
-  "unit": "years",
-  "decimals": 0,
-  "anchor": {
-    "name": "Lord Palmerston",
-    "value": 70,
-    "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
-    "note": "Born 20 Oct 1784; PM 6 Feb 1855"
-  },
+  "subtitle": "Length in metres.",
+  "unit": "metres",
+  "decimals": 1,
+  "anchor": null,
   "items": [
     {
-      "name": "Winston Churchill",
-      "value": 65,
-      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
-      "note": "Born 30 Nov 1874; PM 10 May 1940"
+      "name": "Football pitch",
+      "value": 105,
+      "source": "https://en.wikipedia.org/wiki/Football_pitch",
+      "note": "FIFA's recommended 105 x 68 m; the Laws allow 90 to 120 m"
     },
     {
-      "name": "Margaret Thatcher",
-      "value": 53,
-      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
-      "note": "Born 13 Oct 1925; PM 4 May 1979"
+      "name": "Olympic pool",
+      "value": 50,
+      "source": "https://en.wikipedia.org/wiki/Olympic-size_swimming_pool",
+      "note": "Long course"
     },
     {
-      "name": "Tony Blair",
-      "value": 43,
-      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
-      "note": "Born 6 May 1953; PM 2 May 1997, four days short of 44"
+      "name": "Basketball court",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/Basketball_court",
+      "note": "FIBA"
     },
     {
-      "name": "Pitt the Younger",
-      "value": 24,
-      "source": "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom_by_age",
-      "note": "Born 28 May 1759; PM 19 Dec 1783"
+      "name": "Tennis court",
+      "value": 23.8,
+      "source": "https://en.wikipedia.org/wiki/Tennis_court",
+      "note": "78 ft = 23.77 m"
+    },
+    {
+      "name": "Cricket pitch",
+      "value": 20.1,
+      "source": "https://en.wikipedia.org/wiki/Cricket_pitch",
+      "note": "22 yards = 20.12 m, stumps to stumps"
     }
   ]
 }

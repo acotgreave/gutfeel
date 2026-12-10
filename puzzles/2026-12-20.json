@@ -1,42 +1,36 @@
 {
   "number": 21,
   "date": "2026-12-20",
-  "title": "Then and now: Olympic golds",
-  "about": "Gold medals won at the Summer Olympics in Atlanta (1996) and Paris (2024). A team event counts as one medal.",
-  "type": "slopes",
-  "subtitle": "Gold medals at the Summer Olympics. 1996 is given; guess 2024.",
-  "unit": "gold medals",
-  "from": "1996",
-  "to": "2024",
-  "decimals": 0,
+  "title": "How big is each ocean?",
+  "footnote": "Other is the Arctic Ocean.",
+  "about": "Surface area, with the Southern Ocean starting at 60°S. Each sea counts as part of the ocean it opens onto.",
+  "type": "parts",
+  "subtitle": "Share of the world's ocean area*.",
+  "unit": "%",
   "items": [
     {
-      "name": "United States",
-      "then": 44,
-      "value": 40,
-      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
-      "note": "44 in 1996; 40 in 2024"
+      "name": "Pacific",
+      "value": 46.6,
+      "source": "https://en.wikipedia.org/wiki/Ocean",
+      "note": "168.7 million km²"
     },
     {
-      "name": "China",
-      "then": 16,
-      "value": 40,
-      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
-      "note": "16 in 1996; 40 in 2024"
+      "name": "Atlantic",
+      "value": 23.5,
+      "source": "https://en.wikipedia.org/wiki/Ocean",
+      "note": "85.1 million km²"
     },
     {
-      "name": "Great Britain",
-      "then": 1,
-      "value": 14,
-      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
-      "note": "1 in 1996; 14 in 2024"
+      "name": "Indian",
+      "value": 19.5,
+      "source": "https://en.wikipedia.org/wiki/Ocean",
+      "note": "70.6 million km²"
     },
     {
-      "name": "Australia",
-      "then": 9,
-      "value": 18,
-      "source": "https://en.wikipedia.org/wiki/2024_Summer_Olympics_medal_table",
-      "note": "9 in 1996; 18 in 2024"
+      "name": "Southern",
+      "value": 6.1,
+      "source": "https://en.wikipedia.org/wiki/Ocean",
+      "note": "22.0 million km² (Arctic: 15.6 million km², 4.3%)"
     }
   ]
 }

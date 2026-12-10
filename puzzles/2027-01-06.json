@@ -1,42 +1,43 @@
 {
   "number": 38,
   "date": "2027-01-06",
-  "title": "How deep are these lakes?",
-  "about": "Maximum depth: the deepest known point of each lake.",
+  "title": "How long did they reign?",
+  "about": "Years from first becoming monarch to death or abdication.",
   "type": "bars",
-  "subtitle": "Deepest point, in metres. Lake Baikal is given.",
-  "unit": "metres",
-  "decimals": 0,
-  "anchor": {
-    "name": "Lake Baikal",
-    "value": 1642,
-    "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
-    "note": "1,642 m"
-  },
+  "subtitle": "Length of reign in years.",
+  "unit": "years",
+  "decimals": 1,
+  "anchor": null,
   "items": [
     {
-      "name": "Lake Tanganyika",
-      "value": 1470,
-      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
-      "note": "1,470 m"
+      "name": "Louis XIV",
+      "value": 72.3,
+      "source": "https://en.wikipedia.org/wiki/List_of_longest-reigning_monarchs",
+      "note": "14 May 1643 to 1 Sep 1715: 26,407 days"
     },
     {
-      "name": "Caspian Sea",
-      "value": 1025,
-      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
-      "note": "1,025 m"
+      "name": "Elizabeth II",
+      "value": 70.6,
+      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
+      "note": "6 Feb 1952 to 8 Sep 2022: 25,782 days"
     },
     {
-      "name": "Lake Malawi",
-      "value": 706,
-      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
-      "note": "706 m"
+      "name": "Victoria",
+      "value": 63.6,
+      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
+      "note": "20 Jun 1837 to 22 Jan 1901: 23,226 days"
     },
     {
-      "name": "Lake Superior",
-      "value": 406,
-      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
-      "note": "406 m"
+      "name": "George III",
+      "value": 59.3,
+      "source": "https://en.wikipedia.org/wiki/List_of_monarchs_in_Britain_by_length_of_reign",
+      "note": "25 Oct 1760 to 29 Jan 1820: 21,644 days"
+    },
+    {
+      "name": "Henry VIII",
+      "value": 37.8,
+      "source": "https://en.wikipedia.org/wiki/Henry_VIII",
+      "note": "22 Apr 1509 to 28 Jan 1547: 13,795 days"
     }
   ]
 }
