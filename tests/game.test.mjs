@@ -93,3 +93,22 @@ test('US units convert the numbers and the words, and leave other units alone', 
   const same = { type: 'bars', unit: 'minutes', decimals: 0, subtitle: 'x', anchor: { value: 1 }, items: [] };
   assert.equal(toUS(same), same);
 });
+
+test('slope marks are round numbers near the then values, never 0', async () => {
+  const { slopeMarks } = await import('../js/util.js');
+  assert.deepEqual(slopeMarks([69, 59, 41, 36], 10, 30, 90).marks, [70, 35]);
+  assert.deepEqual(slopeMarks([69.5, 3.3, 91.4, 7.3], 25, 0, 125).marks, [90, 10]);
+  const dir = new URL('../puzzles/', import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => /^\d{4}-\d\d-\d\d\.json$/.test(n))) {
+    const p = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    if (p.type !== 'slopes') continue;
+    const all = p.items.flatMap((it) => [it.then, it.value]);
+    const { lo, hi, step } = niceRange(Math.min(...all), Math.max(...all));
+    const { marks } = slopeMarks(p.items.map((it) => it.then), step, lo, hi);
+    for (const m of marks) {
+      const lead = m / Math.pow(10, Math.floor(Math.log10(m)));
+      assert.ok(m > 0 && m >= lo && m <= hi, `${f}: mark ${m} inside the axis and above 0`);
+      assert.ok([1, 2, 3, 4, 5, 6, 7, 8, 9].some((d) => Math.abs(lead - d) < 1e-9) || Number.isInteger(m), `${f}: mark ${m} is a round number`);
+    }
+  }
+});

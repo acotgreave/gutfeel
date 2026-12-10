@@ -106,3 +106,19 @@ export function spread(items, gap, min, max) {
 }
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The two marked values on a slope chart's "now" axis: round numbers near the highest and lowest "then"
+// values (life expectancy 69 and 36 -> 70 and 35). Rounded to 1, 2 or 5 x 10^n, at most half a grid step,
+// so they read as round numbers (never 87.5), and never 0, which says nothing.
+export function slopeMarks(thens, step, lo, hi) {
+  const half = step / 2;
+  const mag = Math.pow(10, Math.floor(Math.log10(half)));
+  const unit = [5, 2, 1].map((f) => f * mag).find((u) => u <= half + 1e-9) || mag;
+  const near = (v) => {
+    let m = Math.round(v / unit) * unit;
+    if (m <= 0) m = unit;
+    return Math.min(hi, Math.max(lo, m));
+  };
+  const marks = [...new Set([Math.max(...thens), Math.min(...thens)].map(near).map((m) => +m.toFixed(6)))];
+  return { marks, decimals: unit < 1 ? Math.ceil(-Math.log10(unit) - 1e-9) : 0 };
+}

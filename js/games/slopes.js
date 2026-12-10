@@ -1,7 +1,7 @@
 // Then and now: a slope chart. The earlier year is given; drag each later point.
 // Reveal per line: hollow dot at the guess, the line swings leaving a ghost, a wedge and a miss bar,
 // then the solid dot at the truth and the number with the signed miss. Tap a line to focus it.
-import { el, svgEl, fmt, clamp, niceRange, spread } from '../util.js';
+import { el, svgEl, fmt, clamp, niceRange, slopeMarks, spread } from '../util.js';
 import { scoreSlope } from '../score.js';
 
 const VW = 340, VH = 400, XL = 108, XR = 236, Y0 = 52, Y1 = 372;
@@ -36,12 +36,10 @@ export function createSlopes(root, puzzle, { easy = false } = {}) {
   // no number scale: two marked values on the "now" axis, at round numbers near the highest and lowest given values
   const marksG = svgEl('g', { class: 'sl-marks' }, svg);
   if (!easy) {
-    const unit = step / 2;
-    const thens = puzzle.items.map((it) => it.then);
-    const marks = [...new Set([Math.max(...thens), Math.min(...thens)].map((v) => clamp(Math.round(v / unit) * unit, lo, hi)))];
+    const { marks, decimals } = slopeMarks(puzzle.items.map((it) => it.then), step, lo, hi);
     for (const m of marks) {
       svgEl('line', { x1: XR - 5, x2: XR + 5, y1: Y(m), y2: Y(m), class: 'sl-mark' }, marksG);
-      svgEl('text', { x: XR + 9, y: Y(m) + 3.5, class: 'sl-markval' }, marksG).textContent = fmt(m, unit % 1 ? 1 : 0);
+      svgEl('text', { x: XR + 9, y: Y(m) + 3.5, class: 'sl-markval' }, marksG).textContent = fmt(m, decimals);
     }
   }
   svgEl('text', { x: XL, y: 28, class: 'sl-year' }, svg).textContent = puzzle.from;
