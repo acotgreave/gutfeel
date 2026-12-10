@@ -2,7 +2,7 @@
 // Drag left or right on each other cell to make it lighter or darker. Same question shape as bars (one given,
 // four answers) and scored the same way, on the ratio, so half and double are equally wrong.
 // The colour runs from near-white (zero) through the bright brand colour to the darkest shade (a round number at or
-// above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with an arrow between.
+// above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with a two-headed arrow between.
 // Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
 // Reveal per cell: a small "you" swatch keeps your colour, the cell shifts to the true colour, then the numbers;
 // once all have landed the cells sort, darkest first.
@@ -108,7 +108,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     col.append(c);
     return { c, you, val };
   });
-  // the key: just the two ends, white (0) and the darkest (the round number), with an arrow between.
+  // the key: just the two ends, white (0) and the darkest (the round number), with a two-headed arrow between.
   // No shades in between: a full gradient would let you match colours instead of judging them.
   const legend = el('div', { class: 'hlegend', role: 'img', 'aria-label': `Colour key: white is 0, darkest is ${fmt(top, 0)}` });
   const end = (t, label) => {
@@ -119,7 +119,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     return k;
   };
   const arrow = el('span', { class: 'harrow', 'aria-hidden': 'true' });
-  arrow.innerHTML = '<svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6H98"/></svg><svg class="hhead" viewBox="0 0 10 12"><path d="M1 1l7 5-7 5"/></svg>';
+  arrow.innerHTML = '<svg class="hhead" viewBox="0 0 10 12"><path d="M9 1 2 6l7 5"/></svg><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6H100"/></svg><svg class="hhead" viewBox="0 0 10 12"><path d="M1 1l7 5-7 5"/></svg>';
   legend.append(end(0, '0'), arrow, end(1, fmt(top, 0)));
   card.append(col, legend);
   root.append(card);
