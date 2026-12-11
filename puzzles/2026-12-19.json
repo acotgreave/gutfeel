@@ -1,37 +1,42 @@
 {
   "number": 20,
   "date": "2026-12-19",
-  "title": "What share is it?",
-  "type": "pies",
-  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "title": "How many teeth?",
+  "footnote": "Wisdom teeth included.",
+  "type": "heat",
+  "subtitle": "Adult teeth*. A pig is given.",
+  "unit": "teeth",
+  "decimals": 0,
+  "anchor": {
+    "name": "Pig",
+    "value": 44,
+    "source": "https://en.wikipedia.org/wiki/Dentition",
+    "note": "Dental formula 3.1.4.3 upper and lower"
+  },
   "items": [
     {
-      "name": "Americans in California",
-      "subtitle": "California's share of the US population (2020 census).",
-      "value": 12,
-      "source": "https://en.wikipedia.org/wiki/2020_United_States_census",
-      "note": "Worked out: 39,538,223 of 331,449,281 = 11.9%"
+      "name": "Dog",
+      "value": 42,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "3.1.4.2 upper, 3.1.4.3 lower"
     },
     {
-      "name": "US land that is Alaska",
-      "subtitle": "Alaska's share of the total area of the United States.",
-      "value": 18,
-      "source": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_area",
-      "note": "Worked out: 1,723,337 of 9,833,520 km² = 17.5%"
+      "name": "Adult human",
+      "value": 32,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "2.1.2.3 upper and lower, with all four wisdom teeth"
     },
     {
-      "name": "Flag stripes that are red",
-      "subtitle": "Share of the 13 stripes on the US flag that are red.",
-      "value": 54,
-      "source": "https://en.wikipedia.org/wiki/Flag_of_the_United_States",
-      "note": "Worked out: 7 of 13 = 53.8%"
+      "name": "Cat",
+      "value": 30,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "3.1.3.1 upper, 3.1.2.1 lower"
     },
     {
-      "name": "States starting with M",
-      "subtitle": "Share of the 50 US states whose names begin with M.",
-      "value": 16,
-      "source": "https://en.wikipedia.org/wiki/U.S._state",
-      "note": "Worked out: 8 of 50 = 16%: Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Montana"
+      "name": "Rabbit",
+      "value": 28,
+      "source": "https://en.wikipedia.org/wiki/Dentition",
+      "note": "2.0.3.3 upper, 1.0.2.3 lower"
     }
   ]
 }

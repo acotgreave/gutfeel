@@ -2,7 +2,7 @@
 
 Four answers a day. Drag to guess, then watch the truth land.
 
-A daily guessing game that gets harder through the week: bars Monday to Wednesday (biggest given, a smaller one given, none given), then and now on Thursday, circles on Friday, a colour ramp on Saturday (old pies until it is scheduled) and one pie on Sunday.
+A daily guessing game that gets harder through the week: bars Monday to Wednesday (biggest given, a smaller one given, none given), then and now on Thursday, circles on Friday, a colour ramp on Saturday and one pie on Sunday.
 
 ## Run it locally
 

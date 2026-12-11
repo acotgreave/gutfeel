@@ -1,37 +1,42 @@
 {
   "number": 41,
   "date": "2027-01-09",
-  "title": "What share is it?",
-  "type": "pies",
-  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "title": "How deep are these lakes?",
+  "about": "Maximum depth: the deepest known point of each lake.",
+  "type": "heat",
+  "subtitle": "Deepest point, in metres. Lake Baikal is given.",
+  "unit": "metres",
+  "decimals": 0,
+  "anchor": {
+    "name": "Lake Baikal",
+    "value": 1642,
+    "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+    "note": "1,642 m"
+  },
   "items": [
     {
-      "name": "Fresh water that is ice",
-      "subtitle": "Share of the world's fresh water locked up in ice caps and glaciers.",
-      "value": 69,
-      "source": "https://en.wikipedia.org/wiki/Water_distribution_on_Earth",
-      "note": "68.7% (Gleick, via USGS)"
+      "name": "Lake Tanganyika",
+      "value": 1470,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "1,470 m"
     },
     {
-      "name": "Letters that are vowels",
-      "subtitle": "Share of the 26 letters that are A, E, I, O or U.",
-      "value": 19,
-      "source": "https://en.wikipedia.org/wiki/English_alphabet",
-      "note": "Worked out: 5 of 26 = 19.2%"
+      "name": "Caspian Sea",
+      "value": 1025,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "1,025 m"
     },
     {
-      "name": "UN members in Africa",
-      "subtitle": "Share of the 193 UN member states that are in Africa.",
-      "value": 28,
-      "source": "https://en.wikipedia.org/wiki/List_of_sovereign_states_and_dependent_territories_in_Africa",
-      "note": "Worked out: 54 of 193 = 28.0%"
+      "name": "Lake Malawi",
+      "value": 706,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "706 m"
     },
     {
-      "name": "Banana that is water",
-      "subtitle": "Share of a raw banana (no peel) that is water, by weight.",
-      "value": 75,
-      "source": "https://en.wikipedia.org/wiki/Banana",
-      "note": "74.91 g per 100 g (USDA)"
+      "name": "Lake Superior",
+      "value": 406,
+      "source": "https://en.wikipedia.org/wiki/List_of_lakes_by_depth",
+      "note": "406 m"
     }
   ]
 }

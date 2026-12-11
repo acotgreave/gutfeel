@@ -122,7 +122,7 @@ function regive(puzzle, date) {
 
 // How hard each kind of day is, 1 to 7, shown as a seven-step bar beside the puzzle number.
 // Bars: 1 with the biggest given (Monday), 2 with a smaller bar given (Tuesday), 3 with none given (Wednesday).
-// The week ramps up: Mon 1, Tue 2, Wed 3, Thu slopes 4, Fri circles 5, Sat colour ramp 6 (old pies stand in), Sun pie 7.
+// The week ramps up: Mon 1, Tue 2, Wed 3, Thu slopes 4, Fri circles 5, Sat colour ramp 6 (from 19 Dec), Sun pie 7.
 const DIFFICULTY = { slopes: 4, circles: 5, heat: 6, pies: 6, parts: 7 };
 function difficulty(p) {
   if (p.type === 'bars') {
@@ -789,7 +789,7 @@ function showHow() {
     <p><b>Wednesday: bars.</b> No bar is given: judge them against the number at the end of the axis.</p>
     <p><b>Thursday: then and now.</b> The earlier year is given. Drag each later point up or down.</p>
     <p><b>Friday: circles.</b> The biggest circle is given. Drag each of the others to size it, by area.</p>
-    <p><b>Saturday: pies.</b> Four questions. Drag the edge of each slice to the share you think is right.</p>
+    <p><b>Saturday: colour ramp.</b> The darkest cell is given. Slide along each of the others to set its colour: the further right, the darker and the bigger.</p>
     <p><b>Sunday: one pie.</b> Drag the dots round the edge to share it out between the slices.</p>
     <p>Then press <b>Am I right?</b> and watch each answer land, one at a time.</p>
     <h3>Scoring</h3>

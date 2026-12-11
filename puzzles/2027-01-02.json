@@ -1,37 +1,41 @@
 {
   "number": 34,
   "date": "2027-01-02",
-  "title": "What share is it?",
-  "type": "pies",
-  "subtitle": "Four pies, one slice each. Drag the edge of each slice.",
+  "title": "How many are there?",
+  "type": "heat",
+  "subtitle": "Count them up. The squares on a Scrabble board are given.",
+  "unit": "count",
+  "decimals": 0,
+  "anchor": {
+    "name": "Scrabble squares",
+    "value": 225,
+    "source": "https://en.wikipedia.org/wiki/Scrabble",
+    "note": "15 x 15 board"
+  },
   "items": [
     {
-      "name": "Days in 2027 at a weekend",
-      "subtitle": "Share of the days in 2027 that are a Saturday or Sunday.",
-      "value": 28,
-      "source": "Worked out",
-      "note": "Worked out: 104 of 365 = 28.5%"
+      "name": "Bones in an adult",
+      "value": 206,
+      "source": "https://en.wikipedia.org/wiki/Human_skeleton",
+      "note": "Typical adult count"
     },
     {
-      "name": "Rugby union forwards",
-      "subtitle": "Share of a rugby union side who are forwards.",
-      "value": 53,
-      "source": "https://en.wikipedia.org/wiki/Rugby_union_positions",
-      "note": "Worked out: 8 of 15 = 53.3%"
+      "name": "UN member states",
+      "value": 193,
+      "source": "https://en.wikipedia.org/wiki/Member_states_of_the_United_Nations",
+      "note": "Since South Sudan joined in 2011"
     },
     {
-      "name": "UK people in London",
-      "subtitle": "London's share of the UK's population.",
-      "value": 13,
-      "source": "https://en.wikipedia.org/wiki/Greater_London",
-      "note": "Worked out: 8,799,725 of 67,026,300 (2021) = 13.1%"
+      "name": "Chemical elements",
+      "value": 118,
+      "source": "https://en.wikipedia.org/wiki/Chemical_element",
+      "note": "Recognised by IUPAC"
     },
     {
-      "name": "Land covered by forest",
-      "subtitle": "Share of the world's land that is forest.",
-      "value": 32,
-      "source": "https://openknowledge.fao.org/handle/20.500.14283/cd6709en",
-      "note": "32% (FAO Global Forest Resources Assessment 2025: 4.14 billion ha)"
+      "name": "Tarot cards",
+      "value": 78,
+      "source": "https://en.wikipedia.org/wiki/Tarot",
+      "note": "22 trumps and 56 suit cards"
     }
   ]
 }
