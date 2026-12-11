@@ -1,6 +1,6 @@
 // Bars: one given bar and four to drag, or (no-given days) five to drag. Reveal: guess mark, bar moves, then the truth line and number; then sort.
 import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
-import { scoreBar } from '../score.js';
+import { barScorer } from '../score.js';
 
 const ROW = 46, LABEL_W = 78;
 
@@ -177,7 +177,7 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
     guesses: () => items.map((it) => it.guess),
     values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = g[k]; }); draw(); },
-    scores: () => items.map((it) => scoreBar(it.guess, it.value)),
+    scores: () => items.map((it) => barScorer(puzzle.date)(it.guess, it.value)),
     // the order the share rows follow: largest first
     order: () => ranked.map((r) => r.i),
     async reveal(run) {

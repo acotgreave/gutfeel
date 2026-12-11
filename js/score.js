@@ -7,6 +7,16 @@ export function scoreBar(guess, answer) {
   return Math.round(Math.max(0, 1 - miss / 2) * 100);
 }
 
+// Bars from 14 Dec 2026: judged on the gap you can see. Too long: 0% when the gap is twice the answer.
+// Too short: 0% at an empty bar, so half and double still score 50%, and dragging a bar to nothing scores nothing.
+export const BAR_GAP_FROM = '2026-12-14';
+export function scoreBarGap(guess, answer) {
+  const s = guess > answer ? 1 - (guess - answer) / (2 * answer) : guess / answer;
+  return Math.round(Math.max(0, s) * 100);
+}
+// Which bar rule a puzzle uses: older days keep the ratio rule, so their saved scores still match.
+export const barScorer = (date) => (date >= BAR_GAP_FROM ? scoreBarGap : scoreBar);
+
 // Pies: judged on percentage points. 100% if exact, 90% at 2.5 points, 0% at 25 or more.
 export function scorePie(guess, answer) {
   return Math.round(Math.max(0, 100 - 4 * Math.abs(guess - answer)));

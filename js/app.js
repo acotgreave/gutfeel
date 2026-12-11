@@ -794,7 +794,44 @@ function showHow() {
     <p><b>Sunday: one pie.</b> Drag the dots round the edge to share it out between the slices.</p>
     <p>Then press <b>Am I right?</b> and watch each answer land, one at a time.</p>
     <h3>Scoring</h3>
-    <p>Each answer scores up to 100% and fills up to five squares. Bars and circles are judged on how many times too big or too small you were, so half and double are equally wrong. Pies are judged on percentage points, and then-and-now on how far up or down you were. Your day's score is the average.</p>
+    <p>Every answer scores out of 100%. Your day's score is the average of them all.</p>
+    <h4 class="sc-h">Bars: how big is the gap?</h4>
+    <p>Too long: you have up to twice the answer's length to lose points in. Too short: down to nothing, so an empty bar scores 0%. Half and double both score 50%.</p>
+    <svg class="sc-fig" viewBox="0 0 310 92" role="img" aria-label="The answer is 40. A guess of 80, double, scores 50%. A guess of 20, half, also scores 50%.">
+      <text class="sc-lab" x="54" y="20" text-anchor="end">Answer</text><rect class="sc-true" x="60" y="6" width="100" height="20" rx="4"/><text class="sc-num" x="166" y="21">40</text>
+      <text class="sc-lab" x="54" y="51" text-anchor="end">Double</text><rect class="sc-guess" x="60" y="37" width="200" height="20" rx="4"/><text class="sc-pct" x="266" y="52">50%</text>
+      <text class="sc-lab" x="54" y="82" text-anchor="end">Half</text><rect class="sc-guess" x="60" y="68" width="50" height="20" rx="4"/><text class="sc-pct" x="116" y="83">50%</text>
+      <line class="sc-mark" x1="160" y1="2" x2="160" y2="90"/>
+    </svg>
+    <div class="sc-scale" aria-label="Bars: spot on 100%, a quarter too long 88%, a quarter too short 75%, three times the answer 0%, an empty bar 0%"><span><b>Spot on</b>100%</span><span><b>¼ long</b>88%</span><span><b>¼ short</b>75%</span><span><b>×3</b>0%</span><span><b>Empty</b>0%</span></div>
+    <h4 class="sc-h">Circles and colour ramp: how many times out?</h4>
+    <p>Half and double are equally wrong. Circles count by area, the colour ramp by the number it stands for.</p>
+    <div class="sc-scale" aria-label="Times out and the score: spot on 100%, 1.5 times 71%, 2 times 50%, 3 times 21%, 4 times 0%"><span><b>Spot on</b>100%</span><span><b>×1.5</b>71%</span><span><b>×2</b>50%</span><span><b>×3</b>21%</span><span><b>×4</b>0%</span></div>
+    <h4 class="sc-h">Pies: percentage points</h4>
+    <p>You lose 4% for every point you're out, so 25 points or more out scores nothing.</p>
+    <svg class="sc-fig" viewBox="0 0 310 100" role="img" aria-label="The slice is 30%. A guess of 35% is 5 points out and scores 80%.">
+      <circle class="sc-bg" cx="50" cy="50" r="45"/>
+      <path class="sc-guess" d="M50 50L50 5A45 45 0 0 1 86.4 76.5Z"/>
+      <line class="sc-edge" x1="50" y1="50" x2="92.8" y2="63.9"/>
+      <text class="sc-lab" x="114" y="34">Answer <tspan class="sc-num">30%</tspan></text>
+      <text class="sc-lab" x="114" y="56">Your guess <tspan class="sc-num">35%</tspan></text>
+      <text class="sc-lab" x="114" y="78">5 points out <tspan class="sc-pct">80%</tspan></text>
+    </svg>
+    <h4 class="sc-h">Then and now: how far up or down?</h4>
+    <p>Measured against the height of the chart: a third of the way up it scores nothing.</p>
+    <svg class="sc-fig" viewBox="0 0 310 104" role="img" aria-label="On a chart from 0 to 90 the answer is 60. A guess of 70 is 10 out and scores 67%.">
+      <line class="sc-axis" x1="24" y1="7" x2="24" y2="97"/><text class="sc-tick" x="18" y="11" text-anchor="end">90</text><text class="sc-tick" x="18" y="100" text-anchor="end">0</text>
+      <line class="sc-grid" x1="24" y1="97" x2="134" y2="97"/>
+      <line class="sc-gline" x1="34" y1="57" x2="124" y2="27"/>
+      <circle class="sc-dot" cx="34" cy="57" r="5"/>
+      <circle class="sc-ring" cx="124" cy="37" r="6"/>
+      <circle class="sc-knob" cx="124" cy="27" r="6"/>
+      <text class="sc-lab" x="152" y="36">Answer <tspan class="sc-num">60</tspan></text>
+      <text class="sc-lab" x="152" y="58">Your guess <tspan class="sc-num">70</tspan></text>
+      <text class="sc-lab" x="152" y="80">10 out of 90 <tspan class="sc-pct">67%</tspan></text>
+    </svg>
+    <h4 class="sc-h">The faces</h4>
+    <div class="sc-faces"><span>🤩<b>90+</b></span><span>😎<b>75+</b></span><span>🙂<b>60+</b></span><span>😐<b>45+</b></span><span>😬<b>30+</b></span><span>😡<b>&lt;30</b></span></div>
     <p>Play every day to build a streak. Old puzzles in the archive are there for fun, but don't count towards it.</p>`;
   v.append(c);
   const play = el('a', { class: 'btn primary playnow', href: '#/' }, 'Play now');

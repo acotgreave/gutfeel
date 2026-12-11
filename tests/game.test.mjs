@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { scoreBar, scorePie, scoreSlope, squares, dayScore } from '../js/score.js';
+import { scoreBar, scoreBarGap, barScorer, scorePie, scoreSlope, squares, dayScore } from '../js/score.js';
 import { niceMax, niceRange, halfStart, roundMark, seededShuffle } from '../js/util.js';
 
 test('bar scoring treats half and double alike', () => {
@@ -11,6 +11,19 @@ test('bar scoring treats half and double alike', () => {
   assert.equal(scoreBar(50, 100), 50);
   assert.equal(scoreBar(400, 100), 0);
   assert.equal(scoreBar(0, 100), 0);
+});
+
+test('bar gap scoring: long side to 0 at twice the answer over, short side to 0 at an empty bar', () => {
+  assert.equal(scoreBarGap(40, 40), 100);
+  assert.equal(scoreBarGap(50, 40), 88);
+  assert.equal(scoreBarGap(80, 40), 50);
+  assert.equal(scoreBarGap(120, 40), 0);
+  assert.equal(scoreBarGap(200, 40), 0);
+  assert.equal(scoreBarGap(30, 40), 75);
+  assert.equal(scoreBarGap(20, 40), 50);
+  assert.equal(scoreBarGap(0, 40), 0);
+  assert.equal(barScorer('2026-12-11'), scoreBar);
+  assert.equal(barScorer('2026-12-14'), scoreBarGap);
 });
 
 test('pie and slope scoring', () => {
