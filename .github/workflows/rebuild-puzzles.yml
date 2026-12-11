@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main   # the latest main, in case two edits arrive close together
+          fetch-depth: 0   # full history, so the push to no-numbers can be seen to follow on
       - uses: actions/setup-node@v5
         with:
           node-version: 22
