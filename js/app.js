@@ -258,6 +258,7 @@ async function showGame(date) {
 // A hand on the first handle, nudging left and right (up and down on slopes), until you touch the chart.
 function showDragHint(stage, type) {
   requestAnimationFrame(() => {
+    if (type === 'heat') return sweepHint(stage);
     const handles = [...stage.querySelectorAll('.handle, .pie-handle, .sl-pt .ring, .pt-handle, .cc-handle, .hcell.live .hgrip')]
       .map((h) => ({ h, box: h.getBoundingClientRect() })).filter((o) => o.box.width);
     if (!handles.length) return;
@@ -311,6 +312,28 @@ function showDragHint(stage, type) {
     stage.addEventListener('pointerdown', off);
     stage.addEventListener('keydown', off);
   });
+}
+
+// The colour ramp: the hand slides along the first cell from far left (0) to far right (the darkest),
+// over an arrow, because there the finger's position sets the colour rather than a nudge.
+function sweepHint(stage) {
+  const cell = stage.querySelector('.hcell.live');
+  const box = cell?.getBoundingClientRect(), sb = stage.getBoundingClientRect();
+  if (!box?.width) return;
+  const pad = 14, w = box.width - 2 * pad;
+  const hint = el('div', { class: 'draghint sweep', 'aria-hidden': 'true' });
+  hint.style.left = box.left - sb.left + pad + 'px';
+  hint.style.top = box.top - sb.top + box.height - 11 + 'px';   // low in the cell, clear of the name and the grip
+  hint.style.width = w + 'px';
+  hint.style.setProperty('--w', w + 'px');
+  hint.innerHTML = `<svg class="sweeparrow" viewBox="0 0 ${w} 12" width="${w}" height="12"><path d="M0 6H${w - 2}M${w - 9} 0l7 6-7 6"/></svg>
+    <svg class="sweephand" viewBox="0 0 56 64" width="56" height="64">
+      <path class="hand" d="M25 10a3.5 3.5 0 0 1 7 0v17l1-1a3.5 3.5 0 0 1 6 2v1a3.5 3.5 0 0 1 6 2v2a3.5 3.5 0 0 1 5 3v9c0 8-6 14-14 14h-3c-5 0-9-3-11-7l-7-12a3.5 3.5 0 0 1 6-4l4 5z"/>
+    </svg>`;
+  stage.append(hint);
+  const off = () => { hint.remove(); stage.removeEventListener('pointerdown', off); stage.removeEventListener('keydown', off); };
+  stage.addEventListener('pointerdown', off);
+  stage.addEventListener('keydown', off);
 }
 
 // one line per answer, as in the share text: 1️⃣ 82% 😁
