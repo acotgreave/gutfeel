@@ -210,6 +210,7 @@ async function showGame(date) {
   go.addEventListener('click', async () => {
     const seconds = Math.round((Date.now() - openedAt) / 1000);
     go.remove();
+    stage.querySelectorAll('.draghint').forEach((h) => h.remove());   // the first-play hand goes once you submit
     setFlag(`tip_${tipKind(puzzle)}`);
     track('guesses_locked', { date, type: puzzle.type });
     const run = makeRun();

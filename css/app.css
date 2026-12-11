@@ -289,11 +289,29 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .hname { font: 700 15px Inter, system-ui, sans-serif; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hval { font: 800 15px var(--display); white-space: nowrap; }
 .hcell.given .hval { font-size: 17px; }
-.hyou { width: 40px; height: 34px; border-radius: 7px; display: grid; place-items: center; font: 700 11px Inter, system-ui, sans-serif;
-  color: var(--ink); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px currentColor; opacity: 0; transition: opacity .3s; }
-.hyou[data-ink="light"] { color: #fff; }
-.hcell[data-ink="light"] .hyou { box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
-.hcell[data-ink="dark"] .hyou { box-shadow: 0 0 0 2px rgba(27,27,31,.55); }
+/* the reveal: the true colour on the left half, yours on the right, split by a white dotted line at about 70 degrees.
+   21.2px = the cell's 58px height x tan(20deg), so the split leans 10.6px each side of the middle. */
+.hcell.live, .hcell.split { overflow: hidden; }
+.htrue { position: absolute; inset: 0; pointer-events: none;
+  clip-path: polygon(0 0, calc((50% + 10.6px) * var(--w, 0)) 0, calc((50% + 10.6px) * var(--w, 0) - 21.2px) 100%, 0 100%); }
+.hsplit { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; pointer-events: none;
+  background: repeating-linear-gradient(#fff 0 4px, transparent 4px 8px); transform: rotate(20deg);
+  filter: drop-shadow(0 0 1px rgba(27, 27, 31, .5)); opacity: 0; transition: opacity .3s; }
+.hcell.split .hsplit { opacity: 1; }
+.hname, .hval, .hgrip { position: relative; }
+.hname { display: flex; }
+.hn { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hans { flex: none; }
+/* revealed: the name over the true number on the left, "You" over your number on the right */
+.hcell.split .hname { flex: 0 1 auto; max-width: calc(50% - 26px); flex-direction: column; line-height: 1.15; }
+.hcell.split .hn { font-size: 13px; }
+.hans:not(:empty), .hyv { font: 800 17px var(--display); }
+.hyl { position: absolute; left: calc(50% + 14px); right: 8px; top: 0; bottom: 0; display: none; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1.15; white-space: nowrap; pointer-events: none; }
+.hcell.split .hyl { display: flex; }
+.hyk { font: 700 13px Inter, system-ui, sans-serif; }
+.hname[data-ink="light"], .hyl[data-ink="light"] { color: #fff; }
+.hname[data-ink="dark"], .hyl[data-ink="dark"] { color: var(--ink); }
 .hgrip { display: grid; place-items: center; width: 24px; }
 .hgrip svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
 .hcell:not(.live) .hgrip { display: none; }

@@ -4,8 +4,9 @@
 // The colour runs from near-white (zero) through the bright brand colour to the darkest shade (a round number at or
 // above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with a two-headed arrow between.
 // Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
-// Reveal per cell: a small "you" swatch keeps your colour, the cell shifts to the true colour, then the numbers;
-// once all have landed the cells sort, darkest first.
+// Reveal per cell: a white dotted line, slanted at about 70 degrees, splits the cell in half; the right half keeps
+// your colour ("You 45"), then the true colour wipes in from the left up to the line, with the true number by the name.
+// Half and half, so both colours are big enough to compare. Once all have landed the cells sort, darkest first.
 import { el, clamp, fmt, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
 
@@ -56,7 +57,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   let shuffled = seededShuffle(ranked, puzzle.date);
   if (shuffled.every((it, k) => it === ranked[k])) shuffled = [ranked[1], ranked[3], ranked[0], ranked[2]];
   const items = puzzle.items.map((it, i) => ({
-    ...it, i, t: START, shown: START, stage: 0,
+    ...it, i, t: START, shown: START, stage: 0, wipe: 0,
     rank: ranked.findIndex((r) => r.i === i), shuf: shuffled.findIndex((r) => r.i === i),
   }));
   let locked = false, sorted = false;
@@ -75,11 +76,19 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
 
   const views = items.map((it) => {
     const c = el('div', { class: 'hcell live', tabindex: 0, role: 'slider', 'aria-label': `${it.name}: how dark, against the key` });
-    const you = el('span', { class: 'hyou', 'aria-hidden': 'true' }, 'you');
-    const val = el('span', { class: 'hval' });
+    const val = el('span', { class: 'hval' });   // Easy only: your number while you guess
     const grip = el('span', { class: 'hgrip', 'aria-hidden': 'true' });
     grip.innerHTML = '<svg viewBox="0 0 24 12" width="24" height="12"><path d="M7 1 2 6l5 5M17 1l5 5-5 5"/></svg>';
-    c.append(el('span', { class: 'hname' }, it.name), val, you, grip);
+    // the reveal: the true colour (wiped in from the left), the slanted split, and your half's label
+    const truth = el('span', { class: 'htrue', 'aria-hidden': 'true' });
+    const split = el('span', { class: 'hsplit', 'aria-hidden': 'true' });
+    const name = el('span', { class: 'hname' });
+    const answer = el('span', { class: 'hans' });
+    name.append(el('span', { class: 'hn' }, it.name), answer);
+    const you = el('span', { class: 'hyl', 'aria-hidden': 'true' });
+    const youNum = el('span', { class: 'hyv' });
+    you.append(el('span', { class: 'hyk' }, 'You'), youNum);
+    c.append(truth, split, name, val, grip, you);
     // the finger's place across the cell is the colour: far left is white, far right the darkest
     const setFrom = (e) => {
       const r = c.getBoundingClientRect();
@@ -106,7 +115,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       draw();
     });
     col.append(c);
-    return { c, you, val };
+    return { c, you, youNum, val, truth, name, answer };
   });
   // the key: just the two ends, white (0) and the darkest (the round number), with a two-headed arrow between.
   // No shades in between: a full gradient would let you match colours instead of judging them.
@@ -131,11 +140,15 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       v.c.style.background = colour(it.shown);
       v.c.dataset.ink = inkOn(it.shown);
       v.c.classList.toggle('live', !locked);
-      v.you.style.background = colour(it.t);
+      v.c.classList.toggle('split', it.stage >= 1);
+      const guess = it.t * top, truthT = tOf(it.value);
+      v.truth.style.background = colour(truthT);
+      v.truth.style.setProperty('--w', it.wipe);
+      v.name.dataset.ink = it.wipe > 0.6 ? inkOn(truthT) : inkOn(it.shown);   // the name sits on the true colour once it has wiped past
+      v.answer.textContent = it.stage >= 4 ? fmt(it.value, dec) : '';
+      v.youNum.textContent = fmt(guess, dec);
       v.you.dataset.ink = inkOn(it.t);
-      v.you.style.opacity = it.stage >= 1 ? 1 : 0;
-      const guess = it.t * top;
-      v.val.textContent = it.stage >= 4 ? `${fmt(it.value, dec)} · you ${fmt(guess, dec)}` : easy ? fmt(guess, dec) : '';
+      v.val.textContent = easy && it.stage < 1 ? fmt(guess, dec) : '';
       v.c.setAttribute('aria-valuenow', Math.round(it.t * 100));
       v.c.setAttribute('aria-valuetext', `${Math.round(it.t * 100)}% of the way to the darkest`);
     });
@@ -143,10 +156,10 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   }
   function tween(it, ms) {
     return new Promise((resolve) => {
-      const from = it.shown, to = tOf(it.value), t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 3);
+      const t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 3);
       const step = (now) => {
         const t = ms <= 0 ? 1 : Math.min(1, (now - t0) / ms);
-        it.shown = from + (to - from) * ease(t);
+        it.wipe = ease(t);   // the true colour wipes in from the left; your colour stays on the right
         draw();
         if (t < 1) { const id = requestAnimationFrame(step); rafs.add(id); } else resolve();
       };
@@ -172,11 +185,13 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     scores: () => items.map((it) => scoreBar(it.t * top, it.value)),
     order: () => ranked.map((r) => r.i),
     async reveal(run) {
-      locked = true; draw();
+      locked = true;
+      items.forEach((it) => { it.shown = it.t; });   // drop any first-play demo colour: the right half is your guess
+      draw();
       for (const it of items.slice().sort((a, b) => a.shuf - b.shuf)) {
         await run.wait('mark'); it.stage = 1; draw();
         await run.wait('move'); it.stage = 3; await Promise.race([tween(it, run.dur('land')), run.skipped()]);
-        it.stage = 4; it.shown = tOf(it.value); draw();
+        it.stage = 4; it.wipe = 1; draw();
         await run.wait('gap');
       }
       sorted = true; draw();
@@ -184,7 +199,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     },
     finish() {
       locked = true; sorted = true; rafs.forEach(cancelAnimationFrame);
-      items.forEach((it) => { it.stage = 4; it.shown = tOf(it.value); }); draw();
+      items.forEach((it) => { it.stage = 4; it.shown = it.t; it.wipe = 1; }); draw();
     },
     destroy() { rafs.forEach(cancelAnimationFrame); },
   };
