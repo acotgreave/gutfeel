@@ -1,0 +1,69 @@
+# When data/questions.csv is edited (on GitHub or anywhere) and the puzzle files weren't rebuilt with it,
+# this checks the questions, rebuilds puzzles/*.json, runs the tests, bumps the version and pushes the result,
+# so the edit goes live. If the questions check finds an error, nothing is pushed and the run fails
+# (GitHub emails you); the run's log says what to fix.
+name: Rebuild puzzles
+
+on:
+  push:
+    branches: [main]
+    paths: [data/questions.csv]
+
+concurrency:
+  group: rebuild-puzzles
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main   # the latest main, in case two edits arrive close together
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check the questions
+        run: node scripts/check_questions.mjs
+
+      - name: Build the puzzles
+        run: python3 scripts/build_puzzles.py
+
+      - name: Anything to publish?
+        id: diff
+        run: |
+          if git diff --quiet -- puzzles/; then
+            echo "The puzzle files already match the questions: nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --stat -- puzzles/
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump the version
+        if: steps.diff.outputs.changed == 'true'
+        run: node scripts/bump_version.mjs
+
+      - name: Run the tests
+        if: steps.diff.outputs.changed == 'true'
+        run: node --test
+
+      - name: Commit and push
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -e "import('./js/config.js').then(m => console.log(m.CONFIG.version))")
+          git config user.name "gutfeel-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add puzzles js/config.js
+          git commit -m "Rebuild puzzles from questions.csv; v$v"
+          git push origin HEAD:main
+          git push origin HEAD:no-numbers
+          # a push made by this workflow may not start a Pages build on its own, so ask for one
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || echo "Pages build request failed; the next push will publish it."

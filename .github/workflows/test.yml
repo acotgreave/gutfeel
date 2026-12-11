@@ -14,5 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: node --test
+      # On main, a questions.csv edit without rebuilt puzzles is fine: Rebuild puzzles does it and publishes.
       - name: Puzzle files match the question bank
+        if: github.event_name == 'pull_request'
         run: python3 scripts/build_puzzles.py && git diff --exit-code puzzles/
