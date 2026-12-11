@@ -823,7 +823,7 @@ function showSupport() {
     contact.append(p);
   } else contact.append(el('p', { class: 'note' }, 'A contact address is coming soon.'));
   const priv = el('div', { class: 'card prose' });
-  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores, a random anonymous id and which colour you see (we're trying two) are sent, to work out how you compare with other players. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
+  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and guesses, whether Easy was on, the game version, how long you took, a random anonymous id and which colour you see (we're trying two) are sent, to work out how you compare with other players and which charts are hardest. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
   v.append(tip, contact, priv);
   v.append(el('p', { class: 'note version' }, `Gutfeel v${CONFIG.version}${CONFIG.prerelease ? ' (pre-release)' : ''}, ${CONFIG.released}`));
 }
@@ -859,5 +859,22 @@ async function start() {
   setFlag('lastSeen', todayISO());
   window.addEventListener('hashchange', route);
   route();
+  // Phones keep tabs alive for days. A tab left open on yesterday's finished puzzle would come back
+  // still showing it, looking as if today had already been played: when the page comes back on a
+  // new day, reload the list of puzzles and show today's. A reveal in progress is left alone.
+  let day = todayISO();
+  const newDay = async () => {
+    if (document.visibilityState !== 'visible' || todayISO() === day || activeRun) return;
+    const was = day;
+    day = todayISO();
+    setFlag('lastSeen', day);
+    track('returned');
+    await loadIndex();
+    const h = location.hash.replace(/^#\/?/, '');
+    if (h === `play/${was}`) location.hash = '#/'; else route();   // yesterday's own link goes to today
+  };
+  document.addEventListener('visibilitychange', newDay);
+  window.addEventListener('pageshow', newDay);
+  window.addEventListener('focus', newDay);
 }
 start();
