@@ -158,6 +158,16 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   return {
     guesses: () => items.map((it) => it.t * top),
     values: () => items.map((it) => it.value),
+    // the first-play hint: colour the top cell as if a finger were at t (0-1), without making a guess;
+    // demo(null) puts it back. Returns the cell, so the hand can be placed on it.
+    demo(t) {
+      if (locked) return null;
+      const k = items.findIndex((it) => it.shuf === 0), it = items[k];
+      it.shown = t == null ? it.t : clamp(t, MIN_T, 1);
+      draw();
+      return views[k].c;
+    },
+    pad: PAD,
     setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / top, MIN_T, 1); }); draw(); },
     scores: () => items.map((it) => scoreBar(it.t * top, it.value)),
     order: () => ranked.map((r) => r.i),

@@ -207,14 +207,13 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .draghint .arrows path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes nudge-x { 0%, 100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
 @keyframes nudge-y { 0%, 100% { transform: translateY(-10px); } 50% { transform: translateY(10px); } }
-/* the colour ramp: an arrow along the first cell, the hand sliding from far left to far right and back to the start */
+/* the colour ramp: a two-headed arrow low in the top cell; the hand (moved from app.js) swings along it */
 .draghint.sweep { transform: none; height: 0; }
 .draghint.sweep svg { animation: none; }
 .draghint.sweep .sweeparrow { position: absolute; left: 0; top: -6px; overflow: visible; }
 .draghint.sweep .sweeparrow path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
-.draghint.sweep .sweephand { position: absolute; left: -28px; top: -6px; animation: sweep 2.4s ease-in-out infinite; }
-@keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 12% { opacity: 1; } 70% { transform: translateX(var(--w)); opacity: 1; } 88%, 100% { transform: translateX(var(--w)); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .draghint svg, .draghint.sweep .sweephand { animation: none; } }
+.draghint.sweep .sweephand { position: absolute; left: -28px; top: -6px; }
+@media (prefers-reduced-motion: reduce) { .draghint svg { animation: none; } }
 .prose p { margin: 0 0 10px; font-size: 15px; }
 .prose .btn { margin-top: 6px; }
 

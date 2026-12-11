@@ -314,24 +314,40 @@ function showDragHint(stage, type) {
   });
 }
 
-// The colour ramp: the hand slides along the first cell from far left (0) to far right (the darkest),
-// over an arrow, because there the finger's position sets the colour rather than a nudge.
+// The colour ramp: the hand swings between a third and two thirds of the way along the top cell,
+// and the cell's colour follows it, because there the finger's position sets the colour.
 function sweepHint(stage) {
-  const cell = stage.querySelector('.hcell.live');
+  const cell = board?.demo?.(null);
   const box = cell?.getBoundingClientRect(), sb = stage.getBoundingClientRect();
   if (!box?.width) return;
-  const pad = 14, w = box.width - 2 * pad;
+  const pad = board.pad ?? 12, w = box.width - 2 * pad;
+  const at = (t) => pad + t * w;   // where a finger sets colour t, across the cell
   const hint = el('div', { class: 'draghint sweep', 'aria-hidden': 'true' });
-  hint.style.left = box.left - sb.left + pad + 'px';
+  hint.style.left = box.left - sb.left + 'px';
   hint.style.top = box.top - sb.top + box.height - 11 + 'px';   // low in the cell, clear of the name and the grip
-  hint.style.width = w + 'px';
-  hint.style.setProperty('--w', w + 'px');
-  hint.innerHTML = `<svg class="sweeparrow" viewBox="0 0 ${w} 12" width="${w}" height="12"><path d="M0 6H${w - 2}M${w - 9} 0l7 6-7 6"/></svg>
+  const x0 = at(0.25), x1 = at(0.75);   // the arrow runs a little beyond where the hand goes
+  hint.innerHTML = `<svg class="sweeparrow" viewBox="0 0 ${box.width} 12" width="${box.width}" height="12">
+      <path d="M${x0} 6H${x1}M${x0 + 7} 0l-7 6 7 6M${x1 - 7} 0l7 6-7 6"/></svg>
     <svg class="sweephand" viewBox="0 0 56 64" width="56" height="64">
       <path class="hand" d="M25 10a3.5 3.5 0 0 1 7 0v17l1-1a3.5 3.5 0 0 1 6 2v1a3.5 3.5 0 0 1 6 2v2a3.5 3.5 0 0 1 5 3v9c0 8-6 14-14 14h-3c-5 0-9-3-11-7l-7-12a3.5 3.5 0 0 1 6-4l4 5z"/>
     </svg>`;
   stage.append(hint);
-  const off = () => { hint.remove(); stage.removeEventListener('pointerdown', off); stage.removeEventListener('keydown', off); };
+  const hand = hint.querySelector('.sweephand');
+  const still = state().settings.reduce || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  const step = (now) => {
+    if (!hint.isConnected) return;
+    // a third to two thirds and back, easing at each end
+    const t = 1 / 3 + (1 / 3) * (0.5 - 0.5 * Math.cos(((now - t0) / 2600) * 2 * Math.PI));
+    hand.style.transform = `translateX(${at(t)}px)`;
+    board?.demo?.(t);
+    if (!still) requestAnimationFrame(step);
+  };
+  if (still) hand.style.transform = `translateX(${at(1 / 3)}px)`; else requestAnimationFrame(step);
+  const off = () => {
+    hint.remove(); board?.demo?.(null);
+    stage.removeEventListener('pointerdown', off); stage.removeEventListener('keydown', off);
+  };
   stage.addEventListener('pointerdown', off);
   stage.addEventListener('keydown', off);
 }
