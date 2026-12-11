@@ -7,5 +7,7 @@ CREATE TABLE IF NOT EXISTS signups (
   source     TEXT,                  -- ?src= / utm_source, the in-app browser, the referring site, or direct (first sign-up)
   created_at TEXT NOT NULL,         -- ISO time of the first sign-up
   updated_at TEXT NOT NULL,         -- ISO time of the latest sign-up (choices are replaced)
-  consent    TEXT                   -- version of the page wording they agreed to
+  consent    TEXT,                  -- version of the page wording they agreed to
+  token      TEXT                   -- random code for their unsubscribe link (/unsubscribe?t=...)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS signups_token ON signups (token);

@@ -15,6 +15,7 @@ function d1() {
       bind: (...a) => ({
         run: async () => ({ meta: { changes: db.prepare(sql).run(...a).changes } }),
         all: async () => ({ results: db.prepare(sql).all(...a) }),
+        first: async () => db.prepare(sql).get(...a),
       }),
     }),
   };
@@ -114,9 +115,11 @@ test('admin lists, filters, exports and deletes', async () => {
   const csv = await admin(env, '/admin/api/signups.csv?launch=1', me);
   assert.match(csv.headers.get('content-disposition'), /attachment; filename="gutfeel-signups-\d{4}-\d{2}-\d{2}\.csv"/);
   const lines = (await csv.text()).trim().split('\r\n');
-  assert.equal(lines[0], 'email,launch,tester,source,created_at,updated_at,consent');
+  assert.equal(lines[0], 'email,launch,tester,source,created_at,updated_at,consent,unsubscribe_url');
   assert.equal(lines.length, 3);
   assert.ok(lines.some((l) => l.startsWith(`"'=cmd@example.com","yes","yes","direct"`)));  // formula guard
+  assert.ok(lines.every((l, i) => i === 0 || /,"https:\/\/playgutfeel\.com\/unsubscribe\?t=[0-9a-f]{32}"$/.test(l)));
+  assert.equal((await (await admin(env, '/admin/api/signups', me)).json()).signups[0].token, undefined);  // codes only in the export
   // delete needs the page's header
   assert.equal((await admin(env, '/admin/api/signups?email=launch@example.com', me, { method: 'DELETE' })).status, 400);
   const del = await admin(env, '/admin/api/signups?email=launch@example.com', me, { method: 'DELETE', headers: { 'x-gutfeel-admin': '1' } });
@@ -128,4 +131,69 @@ test('www goes to the bare domain', async () => {
   const r = await worker.fetch(new Request('https://www.playgutfeel.com/privacy?x=1'), fresh());
   assert.equal(r.status, 301);
   assert.equal(r.headers.get('location'), 'https://playgutfeel.com/privacy?x=1');
+});
+
+// ----- unsubscribe links -----
+const unsub = (env, t, init) => worker.fetch(new Request(`https://playgutfeel.com/unsubscribe${t === null ? '' : `?t=${t}`}`, init), env);
+
+test('every sign-up gets its own code, kept when they sign up again', async () => {
+  const env = fresh();
+  await signup(env, { email: 'a@example.com', launch: true, ...ok });
+  await signup(env, { email: 'b@example.com', launch: true, ...ok });
+  const [a1, b] = rows(env).map((r) => r.token);
+  assert.match(a1, /^[0-9a-f]{32}$/);
+  assert.notEqual(a1, b);
+  await signup(env, { email: 'a@example.com', tester: true, ...ok });
+  assert.equal(rows(env).find((r) => r.email === 'a@example.com').token, a1);
+});
+
+test('the link asks first, shows only a masked address, and a visit alone removes nobody', async () => {
+  const env = fresh();
+  await signup(env, { email: 'someone@example.com', launch: true, ...ok });
+  const t = rows(env)[0].token;
+  const r = await unsub(env, t);
+  assert.equal(r.status, 200);
+  const html = await r.text();
+  assert.match(html, /s•••@example\.com/);
+  assert.doesNotMatch(html, /someone@/);
+  assert.match(html, new RegExp(`<form method="post" action="/unsubscribe\\?t=${t}">`));
+  assert.equal(rows(env).length, 1);
+});
+
+test('the button removes them; a used, wrong or missing code says the link is not working', async () => {
+  const env = fresh();
+  await signup(env, { email: 'someone@example.com', launch: true, ...ok });
+  await signup(env, { email: 'other@example.com', launch: true, ...ok });
+  const t = rows(env).find((r) => r.email === 'someone@example.com').token;
+  const r = await unsub(env, t, { method: 'POST' });
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /You're off the list/);
+  assert.deepEqual(rows(env).map((x) => x.email), ['other@example.com']);
+  assert.equal((await unsub(env, t)).status, 404);
+  assert.equal((await unsub(env, 'f'.repeat(32))).status, 404);
+  assert.equal((await unsub(env, '<script>')).status, 404);
+  assert.equal((await unsub(env, null)).status, 404);
+  // posting a code that isn't there changes nothing and gives the same answer
+  assert.equal((await unsub(env, 'a'.repeat(32), { method: 'POST' })).status, 200);
+  assert.equal(rows(env).length, 1);
+});
+
+test("a mail app's one-click unsubscribe (List-Unsubscribe-Post) works", async () => {
+  const env = fresh();
+  await signup(env, { email: 'someone@example.com', launch: true, ...ok });
+  const t = rows(env)[0].token;
+  const r = await unsub(env, t, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' });
+  assert.equal(r.status, 200);
+  assert.equal(rows(env).length, 0);
+});
+
+test('the migration gives older rows a code', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec(`CREATE TABLE signups (email TEXT PRIMARY KEY, launch INTEGER NOT NULL, tester INTEGER NOT NULL, source TEXT,
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, consent TEXT)`);
+  db.exec("INSERT INTO signups VALUES ('old@example.com', 1, 0, 'direct', 'x', 'x', 'v1'), ('old2@example.com', 0, 1, 'direct', 'x', 'x', 'v2')");
+  db.exec(readFileSync(new URL('../teaser/migrations-2026-12-11.sql', import.meta.url), 'utf8'));
+  const tokens = db.prepare('SELECT token FROM signups').all().map((r) => r.token);
+  assert.ok(tokens.every((t) => /^[0-9a-f]{32}$/.test(t)));
+  assert.notEqual(tokens[0], tokens[1]);
 });

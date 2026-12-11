@@ -6,6 +6,11 @@
 // GET  /admin/api/signups          ?launch=1|0&tester=1|0   -> { signups: [...] }
 // GET  /admin/api/signups.csv      same filters, as a CSV download
 // DELETE /admin/api/signups?email= removes one person (unsubscribes and deletion requests)
+// GET  /unsubscribe?t=CODE         asks "Unsubscribe a•••@example.com?" with one button
+// POST /unsubscribe?t=CODE         removes them (the button, or a mail app's one-click List-Unsubscribe-Post)
+//
+// Each person's code is random (not made from their email), so a link names nobody and can't be guessed.
+// A plain visit never unsubscribes: mail scanners open links to check them, and would unsubscribe people.
 
 const CONSENT = 'v2';  // the wording on the page when they signed up; bump it if the wording changes
 // v1 (11 Dec 2026): "Tell me when Gutfeel launches" / "I'd like to test puzzles before launch"
@@ -60,12 +65,74 @@ async function signup(req, env) {
   // One row per email: signing up again keeps the first date and source and updates the choices.
   // The answer is the same whether or not the email was already on the list.
   await env.DB.prepare(
-    `INSERT INTO signups (email, launch, tester, source, created_at, updated_at, consent)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)
+    `INSERT INTO signups (email, launch, tester, source, created_at, updated_at, consent, token)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6, ?7)
      ON CONFLICT(email) DO UPDATE SET launch = excluded.launch, tester = excluded.tester,
-       updated_at = excluded.updated_at, consent = excluded.consent`
-  ).bind(email, launch, tester, source, now, CONSENT).run();
+       updated_at = excluded.updated_at, consent = excluded.consent, token = COALESCE(signups.token, excluded.token)`
+  ).bind(email, launch, tester, source, now, CONSENT, newToken()).run();
   return done(true);
+}
+
+// ----- unsubscribe -----
+
+// 16 random bytes as 32 hex characters, the same shape the migration gives older rows
+const newToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const validToken = (t) => /^[0-9a-f]{32}$/.test(t || '');
+// a•••@example.com: enough for people to know it's them, without spelling out the address
+const masked = (e) => { const [u, d] = e.split('@'); return `${u.slice(0, 1)}•••@${d}`; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function page(title, body, status = 200) {
+  const html = `<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>${esc(title)} · Gutfeel</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<img class="bg" src="/bg.svg" alt="">
+<div class="wash"></div>
+<main class="page">
+  <header class="head"><a class="logo logolink" href="/">gutfeel</a></header>
+  <section class="card unsub">${body}</section>
+</main>
+</body>
+</html>`;
+  return new Response(html, { status, headers: {
+    'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
+    'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex',
+    'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+  } });
+}
+
+const CONTACT = '<a href="mailto:andy@howtospeakdata.com">andy@howtospeakdata.com</a>';
+const notFound = () => page('Unsubscribe', `<h1>This link isn't working</h1>
+  <p>You may already be off the list, or the link may be incomplete. To be sure, email ${CONTACT} and we'll take you off.</p>`, 404);
+
+async function unsubscribe(req, env, url) {
+  const t = url.searchParams.get('t') || '';
+  if (req.method === 'GET') {
+    if (!validToken(t)) return notFound();
+    const row = await env.DB.prepare('SELECT email FROM signups WHERE token = ?1').bind(t).first();
+    if (!row) return notFound();
+    return page('Unsubscribe', `<h1>Unsubscribe from Gutfeel emails?</h1>
+  <p>This takes <strong>${esc(masked(row.email))}</strong> off the list: no launch news and no tester invitations.</p>
+  <form method="post" action="/unsubscribe?t=${t}"><button class="btn" type="submit">Unsubscribe</button></form>
+  <p class="small">Changed your mind? Just close this page.</p>`);
+  }
+  if (req.method === 'POST') {
+    // the button, or a mail app's one-click unsubscribe (RFC 8058): either way the row goes, and the answer is
+    // the same whether or not the code was on the list
+    if (validToken(t)) await env.DB.prepare('DELETE FROM signups WHERE token = ?1').bind(t).run();
+    return page('Unsubscribed', `<h1>You're off the list</h1>
+  <p>We've deleted your email address, so we won't email you about Gutfeel again.</p>
+  <p class="small">Unsubscribed by mistake? <a href="/">Sign up again</a>.</p>`);
+  }
+  return new Response('Use GET or POST.', { status: 405 });
 }
 
 // ----- admin -----
@@ -102,7 +169,7 @@ async function list(env, url) {
     const v = url.searchParams.get(k);
     if (v === '1' || v === '0') { args.push(Number(v)); where.push(`${k} = ?${args.length}`); }
   }
-  const sql = `SELECT email, launch, tester, source, created_at, updated_at, consent FROM signups
+  const sql = `SELECT email, launch, tester, source, created_at, updated_at, consent, token FROM signups
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY created_at DESC`;
   return (await env.DB.prepare(sql).bind(...args).all()).results;
 }
@@ -117,11 +184,15 @@ const cell = (v) => {
 async function admin(req, env, url) {
   if (!(await adminEmail(req, env))) return new Response('Not allowed.', { status: 403, headers: { 'cache-control': 'no-store' } });
   const path = url.pathname;
-  if (path === '/admin/api/signups' && req.method === 'GET') return json({ signups: await list(env, url) });
+  if (path === '/admin/api/signups' && req.method === 'GET') {
+    return json({ signups: (await list(env, url)).map(({ token, ...s }) => s) });
+  }
   if (path === '/admin/api/signups.csv' && req.method === 'GET') {
     const rows = await list(env, url);
-    const cols = ['email', 'launch', 'tester', 'source', 'created_at', 'updated_at', 'consent'];
-    const yn = (r, c) => (c === 'launch' || c === 'tester' ? (r[c] ? 'yes' : 'no') : r[c]);
+    // unsubscribe_url: put it in every email (as the link, and as List-Unsubscribe if the mail tool allows)
+    const cols = ['email', 'launch', 'tester', 'source', 'created_at', 'updated_at', 'consent', 'unsubscribe_url'];
+    const yn = (r, c) => (c === 'launch' || c === 'tester' ? (r[c] ? 'yes' : 'no')
+      : c === 'unsubscribe_url' ? (r.token ? `${url.origin}/unsubscribe?t=${r.token}` : '') : r[c]);
     const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => cell(yn(r, c))).join(','))].join('\r\n') + '\r\n';
     return new Response(csv, { headers: {
       'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store',
@@ -152,6 +223,7 @@ export default {
       if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
       return signup(req, env);
     }
+    if (url.pathname === '/unsubscribe') return unsubscribe(req, env, url);
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(req, env, url);
     return env.ASSETS.fetch(req);
   },

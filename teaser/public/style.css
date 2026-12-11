@@ -68,6 +68,13 @@ legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
   .logo { font-size: 52px; } .tag { font-size: 21px; } .lede { font-size: 15.5px; margin-top: 8px; }
 }
 
+/* the unsubscribe page */
+.logolink { text-decoration: none; color: var(--ink); display: inline-block; }
+.unsub h1 { font: 800 26px/1.15 var(--display); margin: 0 0 10px; }
+.unsub p { margin: 0 0 14px; }
+.unsub form { margin: 4px 0 14px; }
+.unsub .small { margin: 0; text-align: left; }
+
 /* the privacy notice */
 .doc { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 18px 48px; }
 .doc .logo { font-size: 36px; text-decoration: none; color: var(--ink); display: inline-block; }
