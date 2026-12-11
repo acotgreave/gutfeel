@@ -276,7 +276,7 @@ export function createParts(root, puzzle, { easy = false, tester = false } = {})
       draw();
     },
     scores: () => { lockGuess(); return puzzle.items.map((it, i) => scorePie(guess[i], it.value)); },
-    order: () => puzzle.items.map((it, i) => ({ v: it.value, i })).sort((a, c) => c.v - a.v).map((o) => o.i),
+    order: () => four.map((s) => s.i),   // clockwise from 12 o'clock, as drawn
     async reveal(run) {
       locked = true; lockGuess(); draw();
       for (let k = 0; k < four.length; k++) {

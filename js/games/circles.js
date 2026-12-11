@@ -99,7 +99,7 @@ export function createCircles(root, puzzle, { easy = false } = {}) {
     values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = it.shown = g[k]; }); draw(); },
     scores: () => items.map((it) => scoreBar(it.guess, it.value)),
-    order: () => items.slice().sort((a, b) => b.value - a.value).map((it) => it.i),
+    order: () => items.map((it) => it.i),   // reading order on screen: left to right, then down
     async reveal(run) {
       locked = true; draw();
       for (const it of items) {

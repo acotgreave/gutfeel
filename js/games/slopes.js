@@ -206,7 +206,7 @@ export function createSlopes(root, puzzle, { easy = false } = {}) {
     values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = it.shown = g[k]; }); draw(); },
     scores: () => items.map((it) => scoreSlope(it.guess, it.value, hi - lo)),
-    order: () => items.map((it) => it.i),
+    order: () => left.map((o) => o.it.i),   // top to bottom down the left-hand axis
     async reveal(run) {
       locked = true; draw();
       const order = items.slice().sort((a, b) => b.then - a.then);

@@ -1,4 +1,4 @@
-// Bars: one given bar and four to drag, or (no-given days) five to drag. Reveal: guess mark, bar moves, then the truth line and number; then sort.
+// Bars: one given bar and four to drag, or (no-given days) five to drag. Reveal: guess mark, bar moves, then the truth line and number. Rows stay where you played them.
 import { el, fmt, clamp, niceMax, halfStart, seededShuffle } from '../util.js';
 import { barScorer } from '../score.js';
 
@@ -18,18 +18,17 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   const mark = anchor ? anchor.value : max;
   const top = anchor ? 1 : 0;   // rows below the given bar
 
-  // final order: largest first; guessing order: shuffled by date, never already sorted
+  // rows are shuffled by date, never already largest first, and stay put through the reveal (no sort since v0.51),
+  // so the share's 1-4 run top to bottom in the order you played
   const ranked = puzzle.items.map((it, i) => ({ ...it, i })).sort((a, b) => b.value - a.value);
   let shuffled = seededShuffle(ranked, puzzle.date);
   if (shuffled.every((it, k) => it === ranked[k])) shuffled = [ranked[1], ranked[3], ranked[0], ranked[2]];
   const items = puzzle.items.map((it, i) => ({
     ...it, i, guess: start,
-    rank: ranked.findIndex((r) => r.i === i),
     shuf: shuffled.findIndex((r) => r.i === i),
     stage: 0,   // 0 none, 1 guess marked, 3 moving, 4 landed (truth line and number)
   }));
-  const givenRank = anchor ? puzzle.items.filter((it) => it.value > anchor.value).length : Infinity;   // its place once sorted
-  let locked = false, sorted = false;
+  let locked = false;
 
   root.innerHTML = '';
   const card = el('section', { class: 'card chartcard', 'aria-label': 'Bar chart' });
@@ -138,21 +137,20 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
   }
 
   function draw() {
-    // the given bar sits on top while you play; once sorted it takes its place by size
-    given.style.top = (sorted ? givenRank : 0) * ROW + 'px';
+    // the given bar sits on top throughout
+    given.style.top = '0px';
     // its number goes inside the bar in white when it fits, otherwise just past the end in black
     if (anchor) givenLab.classList.toggle('outside', givenLab.offsetWidth + 16 > givenBar.offsetWidth);
     // a small given value puts its axis label near zero: drop the unit there (it is also above the chart)
     if (unitTick && givenTick) unitTick.style.visibility = givenTick.offsetLeft - givenTick.offsetWidth / 2 < unitTick.offsetWidth + 8 ? 'hidden' : '';
     items.forEach((it, k) => {
       const e = rows[k];
-      const rank = it.rank + (it.rank >= givenRank ? 1 : 0);
-      e.r.style.top = (sorted ? rank : top + it.shuf) * ROW + 'px';
+      e.r.style.top = (top + it.shuf) * ROW + 'px';
       e.bar.style.width = pct(it.stage >= 3 ? it.value : it.guess) + '%';
       e.bar.classList.toggle('animate', locked);
       e.handle.style.left = pct(it.guess) + '%';
       e.handle.hidden = locked;
-      const first = it.shuf === 0 && !sorted;   // the first reveal says which number is which, until the rows sort
+      const first = it.shuf === 0;   // the top row's numbers say which is your answer and which is actual
       e.gval.textContent = fmt(it.guess, dec) + (first ? ' (your answer)' : '');
       e.gval.style.visibility = easy || it.stage >= 1 ? '' : 'hidden';   // your number appears as this bar's reveal starts
       e.gdash.style.left = pct(it.guess) + '%';
@@ -178,8 +176,8 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
     values: () => items.map((it) => it.value),
     setGuesses(g) { items.forEach((it, k) => { it.guess = g[k]; }); draw(); },
     scores: () => items.map((it) => barScorer(puzzle.date)(it.guess, it.value)),
-    // the order the share rows follow: largest first
-    order: () => ranked.map((r) => r.i),
+    // the order the share rows follow: top to bottom, as you played them
+    order: () => shuffled.map((r) => r.i),
     async reveal(run) {
       locked = true; draw();
       const order = items.slice().sort((a, b) => a.shuf - b.shuf);
@@ -189,10 +187,8 @@ export function createBars(root, puzzle, { lefty = false, easy = false } = {}) {
         await run.wait('land'); it.stage = 4; draw();
         await run.wait('gap');
       }
-      sorted = true; draw();
-      await run.wait('sort');
     },
-    finish() { locked = true; sorted = true; items.forEach((it) => { it.stage = 4; }); draw(); },
+    finish() { locked = true; items.forEach((it) => { it.stage = 4; }); draw(); },
     destroy() { ro.disconnect(); },
   };
 }

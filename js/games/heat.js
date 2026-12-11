@@ -7,7 +7,7 @@
 // Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
 // Reveal per cell: "You 45" appears on the right, then the true colour wipes in from the left, its slanted edge
 // (about 70 degrees) drawn as a white dotted line, and stops half way, with the true number by the name.
-// Half and half, so both colours are big enough to compare. Once all have landed the cells sort, darkest first.
+// Half and half, so both colours are big enough to compare. The cells stay where you played them.
 import { el, clamp, fmt, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
 
@@ -59,9 +59,9 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   if (shuffled.every((it, k) => it === ranked[k])) shuffled = [ranked[1], ranked[3], ranked[0], ranked[2]];
   const items = puzzle.items.map((it, i) => ({
     ...it, i, t: START, shown: START, stage: 0, wipe: 0,
-    rank: ranked.findIndex((r) => r.i === i), shuf: shuffled.findIndex((r) => r.i === i),
+    shuf: shuffled.findIndex((r) => r.i === i),
   }));
-  let locked = false, sorted = false;
+  let locked = false;
   const rafs = new Set();
 
   root.innerHTML = '';
@@ -145,7 +145,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   function draw() {
     items.forEach((it, k) => {
       const v = views[k];
-      v.c.style.top = (1 + (sorted ? it.rank : it.shuf)) * ROW + 'px';
+      v.c.style.top = (1 + it.shuf) * ROW + 'px';
       v.c.style.background = colour(it.shown);
       v.c.dataset.ink = inkOn(it.shown);
       v.c.classList.toggle('live', !locked);
@@ -162,7 +162,6 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       v.c.setAttribute('aria-valuenow', Math.round(it.t * 100));
       v.c.setAttribute('aria-valuetext', `${Math.round(it.t * 100)}% of the way to the darkest`);
     });
-    col.classList.toggle('sorted', sorted);
   }
   function tween(it, ms) {
     return new Promise((resolve) => {
@@ -193,7 +192,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     pad: PAD,
     setGuesses(gs) { items.forEach((it, k) => { it.t = it.shown = clamp(gs[k] / top, MIN_T, 1); }); draw(); },
     scores: () => items.map((it) => scoreBar(it.t * top, it.value)),
-    order: () => ranked.map((r) => r.i),
+    order: () => shuffled.map((r) => r.i),   // top to bottom, as you played them (the rows no longer sort)
     async reveal(run) {
       locked = true;
       fullKey();
@@ -205,11 +204,9 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
         it.stage = 4; it.wipe = 1; draw();
         await run.wait('gap');
       }
-      sorted = true; draw();
-      await run.wait('sort');
     },
     finish() {
-      locked = true; sorted = true; rafs.forEach(cancelAnimationFrame); fullKey();
+      locked = true; rafs.forEach(cancelAnimationFrame); fullKey();
       items.forEach((it) => { it.stage = 4; it.shown = it.t; it.wipe = 1; }); draw();
     },
     destroy() { rafs.forEach(cancelAnimationFrame); },
