@@ -101,6 +101,15 @@ const easyOn = () => EASY_URL || !!state().settings.easy;
     const rest = q.toString();
     history.replaceState(null, '', `${location.pathname}${rest ? '?' + rest : ''}#/archive`);
   }
+  // ?clear=YYYY-MM-DD (tester mode only): forget this browser's result for that day, so it can be played again.
+  // The playgutfeel.com admin's puzzle links use it; the address is cleaned so a refresh doesn't clear again.
+  const day = q.get('clear');
+  if (day != null) {
+    if (/^\d{4}-\d\d-\d\d$/.test(day) && state().flags.tester) clearResult(day);
+    q.delete('clear');
+    const rest = q.toString();
+    history.replaceState(null, '', `${location.pathname}${rest ? '?' + rest : ''}${location.hash}`);
+  }
 }
 const isTester = () => !!state().flags.tester;
 

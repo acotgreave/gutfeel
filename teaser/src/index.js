@@ -2,15 +2,20 @@
 // D1 database (gutfeel-signups, EU jurisdiction), kept apart from the game and its results service.
 //
 // POST /api/signup                 { email, launch, tester, src?, ref?, website?, t? }  (JSON or a plain form post)
-// GET  /admin                      the sign-up list (Cloudflare Access, then this worker checks the Access token)
+// GET  /admin                      the admin hub: sign-ups, results, puzzles, questions
+//                                  (Cloudflare Access, then this worker checks the Access token)
 // GET  /admin/api/signups          ?launch=1|0&tester=1|0   -> { signups: [...] }
 // GET  /admin/api/signups.csv      same filters, as a CSV download
 // DELETE /admin/api/signups?email= removes one person (unsubscribes and deletion requests)
+// GET  /admin/api/results          a summary of the game's results (D1 gutfeel, binding GAME, read only; Easy left out)
+// GET  /admin/api/questions        the question bank on GitHub (main): upcoming days, days left, the checker's report
 // GET  /unsubscribe?t=CODE         asks "Unsubscribe a•••@example.com?" with one button
 // POST /unsubscribe?t=CODE         removes them (the button, or a mail app's one-click List-Unsubscribe-Post)
 //
 // Each person's code is random (not made from their email), so a link names nobody and can't be guessed.
 // A plain visit never unsubscribes: mail scanners open links to check them, and would unsubscribe people.
+
+import { checkBank, parseCsv } from '../../scripts/check_questions.mjs';
 
 const CONSENT = 'v2';  // the wording on the page when they signed up; bump it if the wording changes
 // v1 (11 Dec 2026): "Tell me when Gutfeel launches" / "I'd like to test puzzles before launch"
@@ -181,6 +186,78 @@ const cell = (v) => {
   return `"${s.replace(/"/g, '""')}"`;
 };
 
+// ----- admin: the game's results (read only) -----
+
+// GAME is the game's own D1 database (gutfeel). The admin only ever reads it: every query goes through here.
+const readGame = (env, sql) => {
+  if (!/^\s*SELECT\b/i.test(sql) || /;\s*\S/.test(sql)) throw new Error('read only');
+  return env.GAME.prepare(sql);
+};
+const NORMAL = 'easy IS NOT 1';  // Easy plays (numbers shown) are left out, as they are from percentiles
+const POS = [1, 2, 3, 4, 5];
+// over / under: a guess above or below the true value; ratio: guess / true. Only rows from v0.32 have g and t.
+const sumOf = (cond) => POS.map((i) => `COALESCE(${cond(i)}, 0)`).join(' + ');
+const has = (i) => `g${i} IS NOT NULL AND t${i} > 0`;
+
+async function results(env) {
+  if (!env.GAME) return json({ error: 'The GAME database binding is missing from wrangler.toml.' }, 503);
+  const days = (await readGame(env, `SELECT date, COUNT(*) AS plays, AVG(score) AS score,
+      ${POS.map((i) => `AVG(s${i}) AS s${i}`).join(', ')},
+      AVG(seconds) AS seconds,
+      SUM(${sumOf((i) => `(${has(i)} AND g${i} > t${i})`)}) AS over,
+      SUM(${sumOf((i) => `(${has(i)} AND g${i} < t${i})`)}) AS under,
+      SUM(${sumOf((i) => `CASE WHEN ${has(i)} THEN g${i} / t${i} END`)}) AS ratio_sum,
+      SUM(${sumOf((i) => `(${has(i)})`)}) AS guesses
+    FROM results WHERE ${NORMAL} GROUP BY date ORDER BY date`).all()).results;
+  const easy = (await readGame(env, 'SELECT date, COUNT(*) AS plays FROM results WHERE easy = 1 GROUP BY date').all()).results;
+  const players = await readGame(env, `SELECT COUNT(DISTINCT player_id) AS players, COUNT(*) AS plays FROM results WHERE ${NORMAL}`).first();
+  const names = (await readGame(env, 'SELECT name, COUNT(*) AS votes FROM feedback WHERE name IS NOT NULL GROUP BY name ORDER BY votes DESC').all()).results;
+  const ratings = (await readGame(env, 'SELECT rating, COUNT(*) AS n FROM feedback GROUP BY rating ORDER BY n DESC').all()).results;
+  // the feedback itself, without the player id
+  const feedback = (await readGame(env, `SELECT rating, comment, name, days, version, created_at FROM feedback
+    ORDER BY created_at DESC LIMIT 500`).all()).results;
+  const easyBy = Object.fromEntries(easy.map((e) => [e.date, e.plays]));
+  return json({ days: days.map((d) => ({ ...d, easy: easyBy[d.date] || 0 })), players: players?.players || 0,
+    plays: players?.plays || 0, names, ratings, feedback });
+}
+
+// ----- admin: the question bank, read from GitHub (editing stays on GitHub, where the checks run) -----
+
+const REPO = 'acotgreave/gutfeel';
+const CSV_URL = `https://raw.githubusercontent.com/${REPO}/main/data/questions.csv`;
+const RUNS_URL = `https://api.github.com/repos/${REPO}/actions/workflows/rebuild-puzzles.yml/runs?per_page=1&branch=main`;
+const londonToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+
+async function questions(env, url) {
+  const today = /^\d{4}-\d\d-\d\d$/.test(url.searchParams.get('today') || '') ? url.searchParams.get('today') : londonToday();
+  const res = await fetch(CSV_URL, { cf: { cacheTtl: 60 } });
+  if (!res.ok) return json({ error: `GitHub answered ${res.status} for questions.csv` }, 502);
+  const csv = await res.text();
+  const { errors, warnings, days } = checkBank(csv, { today });
+  // the rows of each day from today on, for reading through
+  const { rows } = parseCsv(csv);
+  const ahead = days.filter((d) => d.date >= today).map((d) => ({
+    ...d,
+    rows: rows.filter((r) => r.date === d.date).map((r) => ({ item: r.item, role: r.role, answer: r.answer, unit: r.unit,
+      then: r.then, subtitle: r.subtitle, source: r.source, notes: r.notes, footnote: r.footnote || '', about: r.about || '' })),
+  }));
+  const last = days.at(-1)?.date || null;
+  const daysLeft = last ? Math.round((Date.parse(last) - Date.parse(today)) / 864e5) : 0;
+  let run = null;
+  try {
+    const r = await fetch(RUNS_URL, { headers: { 'user-agent': 'gutfeel-admin', accept: 'application/vnd.github+json' }, cf: { cacheTtl: 60 } });
+    const w = r.ok ? (await r.json()).workflow_runs?.[0] : null;
+    if (w) run = { status: w.status, conclusion: w.conclusion, url: w.html_url, created_at: w.created_at, title: w.display_title };
+  } catch { /* the run is a nice-to-have */ }
+  return json({ today, last, daysLeft, total: days.length, errors, warnings, days: ahead, run,
+    editUrl: `https://github.com/${REPO}/edit/main/data/questions.csv`,
+    runsUrl: `https://github.com/${REPO}/actions/workflows/rebuild-puzzles.yml` });
+}
+
+// The hub page reads the live game's puzzle files straight from the game's site; nothing else is allowed in.
+const GAME_ORIGIN = 'https://gutfeel.howtospeakdata.com';
+const ADMIN_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' ${GAME_ORIGIN}; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'`;
+
 async function admin(req, env, url) {
   if (!(await adminEmail(req, env))) return new Response('Not allowed.', { status: 403, headers: { 'cache-control': 'no-store' } });
   const path = url.pathname;
@@ -199,6 +276,8 @@ async function admin(req, env, url) {
       'content-disposition': `attachment; filename="gutfeel-signups-${new Date().toISOString().slice(0, 10)}.csv"`,
     } });
   }
+  if (path === '/admin/api/results' && req.method === 'GET') return results(env);
+  if (path === '/admin/api/questions' && req.method === 'GET') return questions(env, url);
   if (path === '/admin/api/signups' && req.method === 'DELETE') {
     // the page adds this header; another site can't send it without a CORS preflight this worker never allows
     if (req.headers.get('x-gutfeel-admin') !== '1') return json({ error: 'bad request' }, 400);
@@ -210,6 +289,7 @@ async function admin(req, env, url) {
     const res = await env.ASSETS.fetch(req);
     const out = new Response(res.body, res);
     out.headers.set('cache-control', 'no-store');
+    out.headers.set('content-security-policy', ADMIN_CSP);
     return out;
   }
   return new Response('Not found.', { status: 404, headers: { 'cache-control': 'no-store' } });

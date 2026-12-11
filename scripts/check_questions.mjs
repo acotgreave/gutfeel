@@ -1,8 +1,8 @@
 // Checks data/questions.csv before it becomes puzzles.
 // Errors break `npm test`; warnings are things to look at.
 // Run on its own for a report:  node scripts/check_questions.mjs
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// No Node imports at the top: the playgutfeel.com admin (teaser/src/index.js) bundles checkBank into its worker,
+// so the Node-only report at the bottom loads what it needs when run from the command line.
 
 export const TOPICS = ['everyday', 'screen', 'music', 'sport', 'people', 'history', 'buildings', 'geography',
   'nature', 'body', 'food', 'science', 'space', 'society'];
@@ -214,7 +214,12 @@ function checkWorkedSum(r, date, err) {
   if (Math.abs(pct - Number(m[3])) > 0.15) err(date, `"${r.item}" notes say ${m[1]} of ${m[2]} = ${m[3]}%, but it is ${pct.toFixed(1)}%`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// (the module names are in variables so a bundler leaves them alone)
+const NODE_FS = 'node:fs', NODE_URL = 'node:url';
+const fromCli = typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.startsWith('file:')
+  && (await import(NODE_URL)).fileURLToPath(import.meta.url) === process.argv[1];
+if (fromCli) {
+  const { readFileSync } = await import(NODE_FS);
   const text = readFileSync(new URL('../data/questions.csv', import.meta.url), 'utf8');
   const { errors, warnings, days } = checkBank(text);
   console.log(`${days.length} days, ${days[0]?.date} to ${days.at(-1)?.date}\n`);

@@ -23,6 +23,13 @@ binding = "DB"
 database_name = "gutfeel-signups"
 database_id = "PASTE-YOUR-DATABASE-ID"
 
+# The game's results database (the same one worker/ writes to), for the admin's Results tab.
+# D1 has no read-only binding: the worker only ever runs SELECTs on it (readGame in src/index.js).
+[[d1_databases]]
+binding = "GAME"
+database_name = "gutfeel"
+database_id = "bbd3412c-4faf-44f5-be2d-31d46c489efe"
+
 # Spam guard: at most 5 sign-ups a minute from one address
 [[ratelimits]]
 name = "SIGNUP_LIMIT"

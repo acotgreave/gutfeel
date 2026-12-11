@@ -6,19 +6,15 @@ import { DatabaseSync } from 'node:sqlite';
 import worker from '../teaser/src/index.js';
 
 const SCHEMA = readFileSync(new URL('../teaser/schema.sql', import.meta.url), 'utf8');
-function d1() {
+function d1(schema = SCHEMA) {
   const db = new DatabaseSync(':memory:');
-  db.exec(SCHEMA);
-  return {
-    raw: db,
-    prepare: (sql) => ({
-      bind: (...a) => ({
-        run: async () => ({ meta: { changes: db.prepare(sql).run(...a).changes } }),
-        all: async () => ({ results: db.prepare(sql).all(...a) }),
-        first: async () => db.prepare(sql).get(...a),
-      }),
-    }),
-  };
+  db.exec(schema);
+  const stmt = (sql, a = []) => ({
+    run: async () => ({ meta: { changes: db.prepare(sql).run(...a).changes } }),
+    all: async () => ({ results: db.prepare(sql).all(...a) }),
+    first: async () => db.prepare(sql).get(...a) ?? null,
+  });
+  return { raw: db, prepare: (sql) => ({ ...stmt(sql), bind: (...a) => stmt(sql, a) }) };
 }
 const ASSETS = { fetch: async (req) => new Response(`asset ${new URL(req.url).pathname}`) };
 const fresh = (extra = {}) => ({ DB: d1(), ASSETS, ...extra });
@@ -196,4 +192,80 @@ test('the migration gives older rows a code', () => {
   const tokens = db.prepare('SELECT token FROM signups').all().map((r) => r.token);
   assert.ok(tokens.every((t) => /^[0-9a-f]{32}$/.test(t)));
   assert.notEqual(tokens[0], tokens[1]);
+});
+
+// ----- the admin hub: results (the game's database, read only) and the question bank -----
+const GAME_SCHEMA = readFileSync(new URL('../worker/schema.sql', import.meta.url), 'utf8');
+function gameDb() {
+  const g = d1(GAME_SCHEMA);
+  const add = (date, player, score, s, g5 = [], t5 = [], easy = 0) => g.raw.prepare(`INSERT INTO results
+    (date, player_id, score, s1, s2, s3, s4, s5, created_at, g1, g2, g3, g4, g5, t1, t2, t3, t4, t5, easy, seconds)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 40)`)
+    .run(date, player, score, ...[0, 1, 2, 3, 4].map((i) => s[i] ?? null), ...[0, 1, 2, 3, 4].map((i) => g5[i] ?? null),
+      ...[0, 1, 2, 3, 4].map((i) => t5[i] ?? null), easy);
+  add('2026-12-10', 'a', 80, [90, 70, 80, 80], [12, 8, 5, 3], [10, 10, 5, 2]);   // 2 over, 1 under, 1 exact
+  add('2026-12-10', 'b', 60, [60, 60, 60, 60]);                                   // before v0.32: no guesses
+  add('2026-12-10', 'c', 99, [99, 99, 99, 99], [], [], 1);                        // Easy: left out
+  add('2026-12-11', 'a', 50, [50, 50, 50, 50, 50], [1, 1, 1, 1, 1], [2, 2, 2, 2, 2]);
+  g.raw.prepare("INSERT INTO feedback (player_id, rating, comment, created_at, name, days, version) VALUES ('a', 'love', 'Great fun', 5, 'Ish', 4, '0.40'), ('b', 'good', NULL, 6, 'Gutfeel', 3, '0.41')").run();
+  return g;
+}
+
+test('results: a summary of the game, Easy plays left out, feedback without player ids', async () => {
+  const env = { ...adminEnv(), GAME: gameDb() };
+  const me = { email: ADMIN };
+  assert.equal((await admin(env, '/admin/api/results', null)).status, 403);
+  assert.equal((await admin(env, '/admin/api/results', { email: 'someone@else.com' })).status, 403);
+  const r = await (await admin(env, '/admin/api/results', me)).json();
+  assert.equal(r.players, 2);
+  assert.equal(r.plays, 3);
+  const [d10, d11] = r.days;
+  assert.deepEqual([d10.date, d10.plays, d10.easy, d10.score, d10.s1], ['2026-12-10', 2, 1, 70, 75]);
+  assert.equal(d10.s5, null);
+  assert.deepEqual([d10.over, d10.under, d10.guesses], [2, 1, 4]);
+  assert.equal(d10.ratio_sum, 1.2 + 0.8 + 1 + 1.5);
+  assert.deepEqual([d11.over, d11.under, d11.s5], [0, 5, 50]);
+  assert.deepEqual(r.names.map((n) => n.name).sort(), ['Gutfeel', 'Ish']);
+  assert.equal(r.feedback.length, 2);
+  assert.equal(r.feedback[0].comment, null);   // newest first
+  assert.ok(r.feedback.every((f) => !('player_id' in f)));
+});
+
+test('results without the GAME binding says so', async () => {
+  const r = await admin(adminEnv(), '/admin/api/results', { email: ADMIN });
+  assert.equal(r.status, 503);
+  assert.match((await r.json()).error, /GAME/);
+});
+
+test('questions: the bank from GitHub, days left, the check and the latest run', async () => {
+  const csv = readFileSync(new URL('../data/questions.csv', import.meta.url), 'utf8');
+  const seen = [];
+  const before = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    seen.push([String(url), init?.headers?.['user-agent']]);
+    if (String(url).endsWith('/main/data/questions.csv')) return new Response(csv);
+    if (String(url).startsWith('https://api.github.com/')) return new Response(JSON.stringify({ workflow_runs: [{ status: 'completed', conclusion: 'success', html_url: 'https://github.com/x', created_at: '2026-12-11T10:00:00Z' }] }));
+    return before(url, init);
+  };
+  try {
+    const env = adminEnv();
+    assert.equal((await admin(env, '/admin/api/questions', null)).status, 403);
+    const q = await (await admin(env, '/admin/api/questions?today=2026-12-14', { email: ADMIN })).json();
+    assert.equal(q.today, '2026-12-14');
+    assert.equal(q.days[0].date, '2026-12-14');
+    assert.ok(q.days.every((d) => d.date >= '2026-12-14' && d.rows.length >= 4));
+    assert.equal(q.daysLeft, Math.round((Date.parse(q.last) - Date.parse('2026-12-14')) / 864e5));
+    assert.deepEqual(q.errors, []);
+    assert.ok(Array.isArray(q.warnings));
+    assert.equal(q.run.conclusion, 'success');
+    assert.match(q.editUrl, /^https:\/\/github\.com\/acotgreave\/gutfeel\/edit\/main\/data\/questions\.csv$/);
+    assert.ok(seen.some(([u, ua]) => u.startsWith('https://api.github.com/') && ua));   // GitHub's API wants a user agent
+  } finally { globalThis.fetch = before; }
+});
+
+test('the admin page may read the game site, and nothing else from outside', async () => {
+  const r = await admin(adminEnv(), '/admin/', { email: ADMIN });
+  const csp = r.headers.get('content-security-policy');
+  assert.match(csp, /connect-src 'self' https:\/\/gutfeel\.howtospeakdata\.com;/);
+  assert.match(csp, /script-src 'self';/);
 });

@@ -18,3 +18,37 @@
 .admin .del { border: 2px solid var(--line); background: none; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .admin .del:hover { border-color: var(--err); color: var(--err); }
 .admin .note { font-size: 13px; color: var(--muted); }
+
+/* the hub: tabs, sections, tiles and puzzle cards */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; border-bottom: 2px solid var(--line); }
+.tabs a { padding: 8px 14px; font-weight: 700; font-size: 15px; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--acc); }
+.admin h2 { font: 800 22px/1.2 var(--display); margin: 28px 0 10px; }
+.admin h3 { font: 800 18px/1.25 var(--display); margin: 4px 0; }
+.admin .count.warn, .admin .note.warn { color: var(--err); }
+.admin .count a { margin-left: 4px; }
+.admin label.tick { font-weight: 500; }
+.admin .opts { margin-bottom: 8px; }
+.admin .opts .note { margin: 0 0 10px; }
+.admin .opts .note:last-child { margin: 10px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 8px; }
+.tile { background: var(--card); border-radius: 16px; padding: 14px 16px; box-shadow: 0 1px 0 var(--line); display: flex; flex-direction: column; gap: 2px; }
+.tile small { font-size: 13px; color: var(--muted); }
+.tile b { font: 800 30px/1.1 var(--display); color: var(--accText); }
+.admin td.score { position: relative; min-width: 90px; font-weight: 600; }
+.admin td.score::before { content: ''; position: absolute; left: 12px; bottom: 5px; height: 3px; width: calc((100% - 24px) * var(--w, 0)); background: var(--acc); border-radius: 2px; }
+.admin td.wrap { white-space: normal; min-width: 220px; }
+.admin .pz { margin: 0 0 12px; }
+.admin .pz.today { outline: 3px solid var(--acc); }
+.admin .pzhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.admin .pzhead small { color: var(--muted); font-size: 13px; }
+.admin .pz .note { margin: 2px 0 8px; }
+.admin .pz .tablewrap { box-shadow: none; border: 1px solid var(--line); }
+.admin .btn.small { height: 34px; font-size: 15px; padding: 0 16px; }
+.admin .answers { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 18px; font-size: 14px; }
+.admin .answers li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted var(--line); padding: 3px 0; }
+.admin .answers small { color: var(--muted); }
+.admin .checks { margin: 14px 0; }
+.admin .checks ul { margin: 8px 0; padding-left: 20px; font-size: 14px; }
+.admin .checks li.err { color: var(--err); font-weight: 600; }
+.admin a.src { font-size: 13px; }
