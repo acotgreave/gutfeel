@@ -1,0 +1,20 @@
+.admin { max-width: 1000px; margin: 0 auto; padding: 20px 16px 48px; }
+.admin header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+.admin .logo { font-size: 32px; text-decoration: none; color: var(--ink); }
+.admin .what { font-size: 15px; color: var(--muted); }
+.admin .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin label { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.admin select, .admin input[type="search"] { height: 40px; border-radius: 10px; border: 2px solid var(--line); background: var(--card); font: inherit; font-size: 15px; padding: 0 10px; color: var(--ink); }
+.admin input[type="search"] { flex: 1 1 180px; }
+.admin .btn { width: auto; height: 40px; font-size: 16px; border-radius: 10px; text-decoration: none; }
+.admin .count { font-weight: 600; margin: 16px 0 8px; }
+.tablewrap { overflow-x: auto; background: var(--card); border-radius: 16px; box-shadow: 0 1px 0 var(--line); }
+.admin table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin th, .admin td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.admin th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.admin td.em { font-weight: 600; }
+.admin td.y { color: var(--accText); font-weight: 600; }
+.admin td.n { color: var(--muted); }
+.admin .del { border: 2px solid var(--line); background: none; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.admin .del:hover { border-color: var(--err); color: var(--err); }
+.admin .note { font-size: 13px; color: var(--muted); }

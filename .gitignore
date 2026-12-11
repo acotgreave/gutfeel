@@ -9,3 +9,5 @@ worker/wrangler.toml
 # Prototypes stay on this computer (the repo is public); only the readme is shared
 prototypes/*
 !prototypes/README.md
+teaser/wrangler.toml
+teaser/.dev.vars

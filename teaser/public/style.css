@@ -1,0 +1,77 @@
+/* playgutfeel.com: the game's look (cream, ink, How To Speak Data blue, Bricolage + Inter), fonts served from here */
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 800; font-display: swap; src: url(fonts/bricolage-800-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --bg: #F6F1E7; --ink: #1B1B1F; --acc: #46B8E6; --accText: #14336B; --muted: #5E5A52;
+  --card: #FFFFFF; --line: #E6DFD0; --err: #A3290F;
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+a { color: var(--accText); }
+:focus-visible { outline: 3px solid var(--accText); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* the collage: an image, not a fixed background, so in-app browsers (no background-attachment: fixed) draw it too */
+.bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .2; pointer-events: none; z-index: 0; }
+.wash { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(246, 241, 231, .9), rgba(246, 241, 231, 0) 75%); }
+
+/* one screen: 100vh first for older webviews, then the small-viewport unit that ignores the toolbars */
+.page { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; max-width: 440px; margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.head { padding: 0 4px; text-align: center; }
+.logo { font: 800 64px/1 var(--display); letter-spacing: -1.5px; margin: 0; }
+.tag { font: 800 24px/1.15 var(--display); margin: 8px 0 0; color: var(--accText); }
+.lede { font-size: 17px; line-height: 1.45; margin: 12px auto 0; max-width: 340px; text-wrap: balance; }
+
+.card { background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 1px 0 var(--line), 0 10px 30px rgba(27, 27, 31, .06); }
+form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.label { font-size: 14px; font-weight: 600; }
+/* 16px stops iOS zooming in on focus */
+input[type="email"] { width: 100%; height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); }
+input[type="email"]:focus { border-color: var(--accText); outline: none; }
+input[type="email"][aria-invalid="true"] { border-color: var(--err); }
+
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); cursor: pointer; font-size: 15px; line-height: 1.3; }
+.tick input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border-radius: 7px; border: 2px solid var(--ink); background: var(--card); display: grid; place-content: center; cursor: pointer; }
+.tick input::after { content: ''; width: 12px; height: 7px; border: solid var(--card); border-width: 0 0 3px 3px; transform: translateY(-2px) rotate(-45deg); }
+.tick input:checked { background: var(--accText); border-color: var(--accText); }
+.tick:has(input:checked) { border-color: var(--acc); background: var(--card); }
+.tick input:focus-visible { outline: 3px solid var(--accText); outline-offset: 2px; }
+
+.btn { display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 20px; border-radius: 16px; border: 0; cursor: pointer; width: 100%;
+  background: var(--acc); color: var(--ink); font: 800 20px var(--display); -webkit-tap-highlight-color: transparent; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .6; cursor: default; }
+.err { margin: 0; font-size: 14px; font-weight: 600; color: var(--err); min-height: 0; }
+.err:empty { display: none; }
+.small { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+.small a { color: var(--muted); }
+
+.thanks { text-align: center; padding: 26px 18px; }
+.thanks p { margin: 0; font: 800 26px/1.15 var(--display); }
+.thanks .small { margin-top: 10px; font: 400 13px/1.45 Inter, system-ui, sans-serif; }
+
+/* the honeypot: kept off screen rather than display:none, which some bots skip */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.science { display: block; text-align: center; font-weight: 600; font-size: 15px; padding: 10px; }
+
+@media (max-height: 640px) {
+  .page { justify-content: flex-start; gap: 14px; }
+  .logo { font-size: 52px; } .tag { font-size: 21px; } .lede { font-size: 15.5px; margin-top: 8px; }
+}
+
+/* the privacy notice */
+.doc { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 18px 48px; }
+.doc .logo { font-size: 36px; text-decoration: none; color: var(--ink); display: inline-block; }
+.doc h1 { font: 800 30px/1.1 var(--display); margin: 22px 0 6px; }
+.doc h2 { font: 800 20px/1.2 var(--display); margin: 26px 0 6px; }
+.doc p, .doc li { font-size: 16px; }
+.doc ul { padding-left: 20px; }

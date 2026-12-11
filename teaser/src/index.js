@@ -1,0 +1,156 @@
+// playgutfeel.com: the pre-launch teaser. A Cloudflare Worker with static assets (public/) and its own
+// D1 database (gutfeel-signups, EU jurisdiction), kept apart from the game and its results service.
+//
+// POST /api/signup                 { email, launch, tester, src?, ref?, website?, t? }  (JSON or a plain form post)
+// GET  /admin                      the sign-up list (Cloudflare Access, then this worker checks the Access token)
+// GET  /admin/api/signups          ?launch=1|0&tester=1|0   -> { signups: [...] }
+// GET  /admin/api/signups.csv      same filters, as a CSV download
+// DELETE /admin/api/signups?email= removes one person (unsubscribes and deletion requests)
+
+const CONSENT = 'v1';  // the wording on the page when they signed up; bump it if the wording changes
+const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+});
+
+// Where a sign-up came from: ?src= / ?utm_source= on the page, else the in-app browser, else the referring site.
+function sourceOf(given, ref, ua) {
+  const clean = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40);
+  if (clean(given)) return clean(given);
+  if (/LinkedInApp/i.test(ua)) return 'linkedin-app';
+  if (/Instagram/i.test(ua)) return 'instagram-app';
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook-app';
+  try { const h = new URL(ref).hostname.replace(/^www\./, ''); if (h && h !== 'playgutfeel.com') return clean(h); } catch { /* no referrer */ }
+  return 'direct';
+}
+
+async function signup(req, env) {
+  const form = !(req.headers.get('content-type') || '').includes('application/json');
+  let b;
+  try {
+    b = form ? Object.fromEntries(await req.formData()) : await req.json();
+  } catch { return json({ error: 'bad request' }, 400); }
+  // a plain form post (no JavaScript) goes back to the page, which shows the thanks or the problem
+  const done = (ok, error) => form
+    ? Response.redirect(new URL(ok ? '/?thanks=1' : `/?error=${error}`, req.url).toString(), 303)
+    : json(ok ? { ok: true } : { error }, ok ? 200 : 400);
+
+  // Spam guard 1: the honeypot field people never see, and a form sent too fast to have been typed.
+  // Bots get the same thanks as people, and nothing is stored.
+  if (b.website || (b.t !== undefined && Number(b.t) < 1500)) return done(true);
+
+  // Spam guard 2: a few sign-ups a minute from one address at most (Workers rate limiting; the address is not kept).
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+  if (env.SIGNUP_LIMIT) {
+    const { success } = await env.SIGNUP_LIMIT.limit({ key: ip });
+    if (!success) return form ? done(false, 'busy') : json({ error: 'busy' }, 429);
+  }
+
+  const email = String(b.email || '').trim().toLowerCase();
+  const yes = (v) => v === true || v === 'on' || v === '1' || v === 1 || v === 'yes';
+  const launch = yes(b.launch) ? 1 : 0, tester = yes(b.tester) ? 1 : 0;
+  if (email.length > 254 || !EMAIL.test(email)) return done(false, 'email');
+  if (!launch && !tester) return done(false, 'choice');
+
+  const now = new Date().toISOString();
+  const source = sourceOf(b.src, b.ref || req.headers.get('referer'), req.headers.get('user-agent') || '');
+  // One row per email: signing up again keeps the first date and source and updates the choices.
+  // The answer is the same whether or not the email was already on the list.
+  await env.DB.prepare(
+    `INSERT INTO signups (email, launch, tester, source, created_at, updated_at, consent)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?5, ?6)
+     ON CONFLICT(email) DO UPDATE SET launch = excluded.launch, tester = excluded.tester,
+       updated_at = excluded.updated_at, consent = excluded.consent`
+  ).bind(email, launch, tester, source, now, CONSENT).run();
+  return done(true);
+}
+
+// ----- admin -----
+
+const b64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const text = (s) => new TextDecoder().decode(b64url(s));
+
+// Cloudflare Access sits in front of /admin. This checks its signed token as well, so the list stays
+// locked to ADMIN_EMAIL even if the Access policy were ever loosened or removed.
+async function adminEmail(req, env) {
+  // wrangler dev only: DEV_ADMIN lives in .dev.vars, which is never deployed. Never set it on the live worker.
+  if (env.DEV_ADMIN === '1') return 'dev@localhost';
+  const token = req.headers.get('cf-access-jwt-assertion');
+  if (!token || !env.ACCESS_TEAM || !env.ACCESS_AUD || !env.ADMIN_EMAIL) return null;
+  try {
+    const [h, p, s] = token.split('.');
+    const header = JSON.parse(text(h)), payload = JSON.parse(text(p));
+    const issuer = `https://${env.ACCESS_TEAM}.cloudflareaccess.com`;
+    const certs = await fetch(`${issuer}/cdn-cgi/access/certs`, { cf: { cacheTtl: 3600 } }).then((r) => r.json());
+    const jwk = certs.keys.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(s), new TextEncoder().encode(`${h}.${p}`));
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!ok || payload.iss !== issuer || !aud.includes(env.ACCESS_AUD) || payload.exp * 1000 < Date.now()) return null;
+    const email = String(payload.email || '').toLowerCase();
+    return email === env.ADMIN_EMAIL.toLowerCase() ? email : null;
+  } catch { return null; }
+}
+
+async function list(env, url) {
+  const where = [], args = [];
+  for (const k of ['launch', 'tester']) {
+    const v = url.searchParams.get(k);
+    if (v === '1' || v === '0') { args.push(Number(v)); where.push(`${k} = ?${args.length}`); }
+  }
+  const sql = `SELECT email, launch, tester, source, created_at, updated_at, consent FROM signups
+    ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY created_at DESC`;
+  return (await env.DB.prepare(sql).bind(...args).all()).results;
+}
+
+// CSV cells: quoted, and a leading = + - @ made harmless so a spreadsheet never runs one as a formula
+const cell = (v) => {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+async function admin(req, env, url) {
+  if (!(await adminEmail(req, env))) return new Response('Not allowed.', { status: 403, headers: { 'cache-control': 'no-store' } });
+  const path = url.pathname;
+  if (path === '/admin/api/signups' && req.method === 'GET') return json({ signups: await list(env, url) });
+  if (path === '/admin/api/signups.csv' && req.method === 'GET') {
+    const rows = await list(env, url);
+    const cols = ['email', 'launch', 'tester', 'source', 'created_at', 'updated_at', 'consent'];
+    const yn = (r, c) => (c === 'launch' || c === 'tester' ? (r[c] ? 'yes' : 'no') : r[c]);
+    const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => cell(yn(r, c))).join(','))].join('\r\n') + '\r\n';
+    return new Response(csv, { headers: {
+      'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store',
+      'content-disposition': `attachment; filename="gutfeel-signups-${new Date().toISOString().slice(0, 10)}.csv"`,
+    } });
+  }
+  if (path === '/admin/api/signups' && req.method === 'DELETE') {
+    // the page adds this header; another site can't send it without a CORS preflight this worker never allows
+    if (req.headers.get('x-gutfeel-admin') !== '1') return json({ error: 'bad request' }, 400);
+    const email = String(url.searchParams.get('email') || '').trim().toLowerCase();
+    const r = await env.DB.prepare('DELETE FROM signups WHERE email = ?1').bind(email).run();
+    return json({ deleted: r.meta.changes || 0 });
+  }
+  if (!path.startsWith('/admin/api/')) {  // the page and its script and styles
+    const res = await env.ASSETS.fetch(req);
+    const out = new Response(res.body, res);
+    out.headers.set('cache-control', 'no-store');
+    return out;
+  }
+  return new Response('Not found.', { status: 404, headers: { 'cache-control': 'no-store' } });
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.hostname.startsWith('www.')) { url.hostname = url.hostname.slice(4); return Response.redirect(url.toString(), 301); }
+    if (url.pathname === '/api/signup') {
+      if (req.method !== 'POST') return json({ error: 'use POST' }, 405);
+      return signup(req, env);
+    }
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(req, env, url);
+    return env.ASSETS.fetch(req);
+  },
+};

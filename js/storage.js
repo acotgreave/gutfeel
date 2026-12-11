@@ -18,11 +18,10 @@ export function state() {
   s.settings.units ??= 'metric';   // 'metric' or 'us' (feet, miles, square miles, °F, lb)
   s.flags ??= {};        // scienceShown, onboarded, tip_bars / tip_pies / tip_slopes, tester
   s.playerId ??= (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
-  // Colour test: each player gets blue or orange at random, half and half, and keeps it.
-  // ?arm=blue or ?arm=orange in the address switches it, for testing.
+  // The colour test ended on 11 Dec 2026: everyone plays in blue now, including players who had orange.
+  // ?arm=orange still shows the old orange, for testers only.
   const forced = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('arm') : null;
-  if (ARMS.includes(forced)) s.arm = forced;
-  if (!ARMS.includes(s.arm)) s.arm = Math.random() < 0.5 ? 'blue' : 'orange';
+  s.arm = ARMS.includes(forced) ? forced : 'blue';
   save(s);
   return s;
 }

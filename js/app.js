@@ -19,7 +19,7 @@ const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: '
 const DUR = { mark: 450, line: 400, move: 400, land: 850, gap: 300, sort: 1100 };
 
 const view = $('#view');
-// the colour test: blue or orange, picked once per player (see storage.js)
+// blue for everyone since the colour test ended (orange only with ?arm=orange, see storage.js)
 document.documentElement.dataset.arm = state().arm;
 // the pre-release badge beside the logo, on every page
 if (CONFIG.prerelease) {

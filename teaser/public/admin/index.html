@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign-ups · Gutfeel</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main class="admin">
+  <header><a class="logo" href="/">gutfeel</a> <span class="what">sign-ups</span></header>
+  <div class="bar">
+    <label>Launch news <select id="launch"><option value="">Any</option><option value="1">Yes</option><option value="0">No</option></select></label>
+    <label>Tester <select id="tester"><option value="">Any</option><option value="1">Yes</option><option value="0">No</option></select></label>
+    <input id="find" type="search" placeholder="Find an email" aria-label="Find an email">
+    <a class="btn" id="csv" href="/admin/api/signups.csv">Export CSV</a>
+  </div>
+  <p class="count" id="count">Loading…</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Email</th><th>Launch</th><th>Tester</th><th>Source</th><th>Signed up</th><th>Updated</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">Delete someone when they unsubscribe or ask to be removed: it can't be undone. The export uses the filters above (not the search box).</p>
+</main>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>

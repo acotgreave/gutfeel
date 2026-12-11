@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gutfeel: trivia, visualised</title>
+<meta name="description" content="A daily game where you guess the numbers behind the charts. Coming soon.">
+<meta name="theme-color" content="#F6F1E7">
+<meta property="og:title" content="Gutfeel: trivia, visualised">
+<meta property="og:description" content="A daily game where you guess the numbers behind the charts. Coming soon.">
+<meta property="og:url" content="https://playgutfeel.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<img class="bg" src="bg.svg" alt="">
+<div class="wash"></div>
+<main class="page">
+  <header class="head">
+    <h1 class="logo">gutfeel</h1>
+    <p class="tag">Trivia. Visualised.</p>
+    <p class="lede">A daily game where you guess the numbers behind the charts. Coming soon.</p>
+  </header>
+
+  <section class="card" id="signup">
+    <!-- works without JavaScript too: the worker redirects back with ?thanks=1 or ?error= -->
+    <form id="form" action="/api/signup" method="post" novalidate>
+      <label class="label" for="email">Your email</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com">
+      <fieldset>
+        <legend>Keep me posted about (pick one or both)</legend>
+        <label class="tick"><input type="checkbox" name="launch" value="1"><span>Tell me when Gutfeel launches</span></label>
+        <label class="tick"><input type="checkbox" name="tester" value="1"><span>I'd like to test puzzles before launch</span></label>
+      </fieldset>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="src" id="src">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit" id="go">Keep me posted</button>
+      <p class="small">We'll only email you about Gutfeel. Unsubscribe any time.<br><a href="/privacy">How we look after your email</a></p>
+    </form>
+  </section>
+
+  <section class="card thanks" id="thanks" hidden tabindex="-1">
+    <p>Thanks, you're on the list.</p>
+    <p class="small">Changed your mind? Email <a href="mailto:andy@howtospeakdata.com">andy@howtospeakdata.com</a> and we'll take you off.</p>
+  </section>
+
+  <a class="science" href="https://howtospeakdata.com/gutfeel/">The science behind Gutfeel</a>
+</main>
+<script src="signup.js" defer></script>
+</body>
+</html>

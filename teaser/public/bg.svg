@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- A faint collage of Gutfeel's charts with the numbers missing. The page fades it; keep it all in blue and ink. -->
+  <style>
+    text { font: 800 40px 'Bricolage Grotesque', system-ui, sans-serif; fill: #14336B; }
+    .k { fill: #1B1B1F; } .a { fill: #46B8E6; } .s1 { fill: #14336B; } .s2 { fill: #1F5FA8; } .s3 { fill: #46B8E6; } .s4 { fill: #A9DDF3; }
+    .ax { stroke: #1B1B1F; stroke-width: 4; fill: none; } .ln { stroke-width: 6; fill: none; stroke-linecap: round; }
+    .q { fill: #1F5FA8; }
+  </style>
+  <rect width="1600" height="1000" fill="#F6F1E7"/>
+
+  <!-- bars: one black given bar, the blue ones to guess -->
+  <g transform="translate(70 70) rotate(-4)">
+    <path class="ax" d="M0 0V250"/>
+    <rect class="k" x="2" y="14" width="330" height="34" rx="6"/>
+    <rect class="a" x="2" y="70" width="250" height="34" rx="6"/><text x="268" y="102">?</text>
+    <rect class="a" x="2" y="126" width="180" height="34" rx="6"/><text x="198" y="158">?</text>
+    <rect class="a" x="2" y="182" width="96" height="34" rx="6"/><text x="114" y="214">?</text>
+  </g>
+
+  <!-- a pie with its four shares missing -->
+  <g transform="translate(1340 190) rotate(8)">
+    <path class="s1" d="M0 0V-120A120 120 0 0 1 114 37Z"/>
+    <path class="s2" d="M0 0L114 37A120 120 0 0 1 -40 113Z"/>
+    <path class="s3" d="M0 0L-40 113A120 120 0 0 1 -117 -27Z"/>
+    <path class="s4" d="M0 0L-117 -27A120 120 0 0 1 0 -120Z"/>
+    <text x="150" y="-40">?</text><text x="80" y="150">?</text><text x="-190" y="70">?</text><text x="-110" y="-120">?</text>
+  </g>
+
+  <!-- circles: size them against the black one -->
+  <g transform="translate(170 760)">
+    <circle class="k" r="78"/>
+    <circle class="a" cx="160" cy="30" r="52"/><text x="148" y="44" style="fill:#fff">?</text>
+    <circle class="a" cx="265" cy="-30" r="34"/><text x="254" y="-16" style="fill:#fff">?</text>
+    <circle class="s4" cx="90" cy="130" r="24"/><text x="125" y="146">?</text>
+  </g>
+
+  <!-- then and now (slope) -->
+  <g transform="translate(1220 600) rotate(4)">
+    <path class="ax" d="M0 0V260M240 0V260"/>
+    <path class="ln" stroke="#1B1B1F" d="M0 40L240 120"/>
+    <path class="ln" stroke="#46B8E6" d="M0 150L240 30"/>
+    <path class="ln" stroke="#1F5FA8" d="M0 220L240 200"/>
+    <circle class="a" cx="240" cy="30" r="10"/><circle class="s2" cx="240" cy="200" r="10"/>
+    <text x="258" y="45">?</text><text x="258" y="215">?</text>
+  </g>
+
+  <!-- colour ramp squares -->
+  <g transform="translate(560 850) rotate(-2)">
+    <rect class="s1" width="88" height="88" rx="10"/>
+    <rect class="s2" x="100" width="88" height="88" rx="10"/>
+    <rect class="s3" x="200" width="88" height="88" rx="10"/><text x="230" y="60" style="fill:#fff">?</text>
+    <rect class="s4" x="300" width="88" height="88" rx="10"/><text x="330" y="60">?</text>
+    <rect x="400" width="88" height="88" rx="10" fill="#fff"/>
+  </g>
+
+  <!-- small bars, top centre -->
+  <g transform="translate(640 60) rotate(3)">
+    <path class="ax" d="M0 0V150"/>
+    <rect class="k" x="2" y="10" width="200" height="26" rx="5"/>
+    <rect class="a" x="2" y="56" width="140" height="26" rx="5"/><text x="156" y="82" style="font-size:32px">?</text>
+    <rect class="a" x="2" y="102" width="70" height="26" rx="5"/><text x="86" y="128" style="font-size:32px">?</text>
+  </g>
+
+  <!-- a smaller pie, left middle -->
+  <g transform="translate(330 470) rotate(-12)">
+    <path class="s1" d="M0 0V-80A80 80 0 0 1 69 40Z"/>
+    <path class="s2" d="M0 0L69 40A80 80 0 0 1 -60 53Z"/>
+    <path class="s4" d="M0 0L-60 53A80 80 0 0 1 0 -80Z"/>
+    <text x="100" y="20">?</text><text x="-140" y="10">?</text>
+  </g>
+
+  <!-- bars, right middle -->
+  <g transform="translate(960 400) rotate(-3)">
+    <path class="ax" d="M0 0V200"/>
+    <rect class="a" x="2" y="12" width="210" height="30" rx="6"/><text x="226" y="42">?</text>
+    <rect class="k" x="2" y="62" width="150" height="30" rx="6"/>
+    <rect class="a" x="2" y="112" width="290" height="30" rx="6"/><text x="306" y="142">?</text>
+    <rect class="a" x="2" y="162" width="60" height="30" rx="6"/><text x="76" y="192">?</text>
+  </g>
+
+  <!-- stray question marks -->
+  <text class="q" x="560" y="560" style="font-size:72px" transform="rotate(-10 560 560)">?</text>
+  <text class="q" x="1080" y="880" style="font-size:56px" transform="rotate(12 1080 880)">?</text>
+  <text class="q" x="40" y="520" style="font-size:60px">?</text>
+  <text class="q" x="1520" y="520" style="font-size:64px" transform="rotate(8 1520 520)">?</text>
+  <text class="q" x="900" y="300" style="font-size:48px" transform="rotate(-6 900 300)">?</text>
+</svg>
