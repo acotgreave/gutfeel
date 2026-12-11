@@ -1,42 +1,41 @@
 {
   "number": 20,
   "date": "2026-12-19",
-  "title": "How many teeth?",
-  "footnote": "Wisdom teeth included.",
+  "title": "How many episodes?",
   "type": "heat",
-  "subtitle": "Adult teeth*. A pig is given.",
-  "unit": "teeth",
+  "subtitle": "Episodes across the whole run. Friends is given.",
+  "unit": "episodes",
   "decimals": 0,
   "anchor": {
-    "name": "Pig",
-    "value": 44,
-    "source": "https://en.wikipedia.org/wiki/Dentition",
-    "note": "Dental formula 3.1.4.3 upper and lower"
+    "name": "Friends",
+    "value": 236,
+    "source": "https://en.wikipedia.org/wiki/Friends",
+    "note": "10 series, 1994 to 2004"
   },
   "items": [
     {
-      "name": "Dog",
-      "value": 42,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "3.1.4.2 upper, 3.1.4.3 lower"
+      "name": "Seinfeld",
+      "value": 180,
+      "source": "https://en.wikipedia.org/wiki/Seinfeld",
+      "note": "9 series, 1989 to 1998"
     },
     {
-      "name": "Adult human",
-      "value": 32,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "2.1.2.3 upper and lower, with all four wisdom teeth"
+      "name": "The Sopranos",
+      "value": 86,
+      "source": "https://en.wikipedia.org/wiki/The_Sopranos",
+      "note": "6 series, 1999 to 2007"
     },
     {
-      "name": "Cat",
-      "value": 30,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "3.1.3.1 upper, 3.1.2.1 lower"
+      "name": "Game of Thrones",
+      "value": 73,
+      "source": "https://en.wikipedia.org/wiki/Game_of_Thrones",
+      "note": "8 series, 2011 to 2019"
     },
     {
-      "name": "Rabbit",
-      "value": 28,
-      "source": "https://en.wikipedia.org/wiki/Dentition",
-      "note": "2.0.3.3 upper, 1.0.2.3 lower"
+      "name": "Breaking Bad",
+      "value": 62,
+      "source": "https://en.wikipedia.org/wiki/Breaking_Bad",
+      "note": "5 series, 2008 to 2013"
     }
   ]
 }
