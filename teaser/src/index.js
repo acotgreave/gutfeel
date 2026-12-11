@@ -7,7 +7,9 @@
 // GET  /admin/api/signups.csv      same filters, as a CSV download
 // DELETE /admin/api/signups?email= removes one person (unsubscribes and deletion requests)
 
-const CONSENT = 'v1';  // the wording on the page when they signed up; bump it if the wording changes
+const CONSENT = 'v2';  // the wording on the page when they signed up; bump it if the wording changes
+// v1 (11 Dec 2026): "Tell me when Gutfeel launches" / "I'd like to test puzzles before launch"
+// v2 (11 Dec 2026): "Tell me when Gutfeel launches" / "I'd like to be a user tester"
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {

@@ -34,7 +34,7 @@ test('a sign-up is stored, and signing up again keeps one row with the new choic
   assert.equal(r.status, 200);
   const all = rows(env);
   assert.equal(all.length, 1);
-  assert.deepEqual([all[0].email, all[0].launch, all[0].tester, all[0].source, all[0].consent], ['someone@example.com', 0, 1, 'linkedin', 'v1']);
+  assert.deepEqual([all[0].email, all[0].launch, all[0].tester, all[0].source, all[0].consent], ['someone@example.com', 0, 1, 'linkedin', 'v2']);
   assert.ok(all[0].updated_at >= all[0].created_at);
 });
 
