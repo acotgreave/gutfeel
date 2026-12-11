@@ -2,10 +2,11 @@
 // Drag left or right on each other cell to make it lighter or darker. Same question shape as bars (one given,
 // four answers) and scored the same way, on the ratio, so half and double are equally wrong.
 // The colour runs from near-white (zero) through the bright brand colour to the darkest shade (a round number at or
-// above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with a two-headed arrow between.
+// above the given value), mixed in OKLab. A key under the cells shows only the two ends (white is 0, the darkest is that round number), with a two-headed arrow between;
+// once you've answered, the arrow becomes the full ramp.
 // Where your finger is across a cell sets its colour: the far left is white, the far right the darkest.
-// Reveal per cell: a white dotted line, slanted at about 70 degrees, splits the cell in half; the right half keeps
-// your colour ("You 45"), then the true colour wipes in from the left up to the line, with the true number by the name.
+// Reveal per cell: "You 45" appears on the right, then the true colour wipes in from the left, its slanted edge
+// (about 70 degrees) drawn as a white dotted line, and stops half way, with the true number by the name.
 // Half and half, so both colours are big enough to compare. Once all have landed the cells sort, darkest first.
 import { el, clamp, fmt, seededShuffle } from '../util.js';
 import { scoreBar } from '../score.js';
@@ -130,6 +131,14 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
   const arrow = el('span', { class: 'harrow', 'aria-hidden': 'true' });
   arrow.innerHTML = '<svg class="hhead" viewBox="0 0 10 12"><path d="M9 1 2 6l7 5"/></svg><svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M0 6H100"/></svg><svg class="hhead" viewBox="0 0 10 12"><path d="M1 1l7 5-7 5"/></svg>';
   legend.append(end(0, '0'), arrow, end(1, fmt(top, 0)));
+  // once you've answered, the arrow becomes the whole ramp, so you can see where each colour sits
+  const ramp = el('span', { class: 'hramp', 'aria-hidden': 'true' });
+  ramp.style.background = `linear-gradient(to right, ${Array.from({ length: 13 }, (_, k) => colour(k / 12)).join(', ')})`;
+  const fullKey = () => {
+    if (!arrow.isConnected) return;
+    arrow.replaceWith(ramp);
+    legend.setAttribute('aria-label', `Colour key: from white at 0 to the darkest at ${fmt(top, 0)}`);
+  };
   card.append(col, legend);
   root.append(card);
 
@@ -143,7 +152,8 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       v.c.classList.toggle('split', it.stage >= 1);
       const guess = it.t * top, truthT = tOf(it.value);
       v.truth.style.background = colour(truthT);
-      v.truth.style.setProperty('--w', it.wipe);
+      v.c.style.setProperty('--w', it.wipe);   // the true colour's edge and the white line move together
+      v.c.classList.toggle('wiping', it.wipe > 0);
       v.name.dataset.ink = it.wipe > 0.6 ? inkOn(truthT) : inkOn(it.shown);   // the name sits on the true colour once it has wiped past
       v.answer.textContent = it.stage >= 4 ? fmt(it.value, dec) : '';
       v.youNum.textContent = fmt(guess, dec);
@@ -186,6 +196,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
     order: () => ranked.map((r) => r.i),
     async reveal(run) {
       locked = true;
+      fullKey();
       items.forEach((it) => { it.shown = it.t; });   // drop any first-play demo colour: the right half is your guess
       draw();
       for (const it of items.slice().sort((a, b) => a.shuf - b.shuf)) {
@@ -198,7 +209,7 @@ export function createHeat(root, puzzle, { easy = false } = {}) {
       await run.wait('sort');
     },
     finish() {
-      locked = true; sorted = true; rafs.forEach(cancelAnimationFrame);
+      locked = true; sorted = true; rafs.forEach(cancelAnimationFrame); fullKey();
       items.forEach((it) => { it.stage = 4; it.shown = it.t; it.wipe = 1; }); draw();
     },
     destroy() { rafs.forEach(cancelAnimationFrame); },
