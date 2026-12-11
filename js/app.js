@@ -804,6 +804,7 @@ function showHow() {
     <p>Then press <b>Am I right?</b> and watch each answer land, one at a time.</p>
     <h3>Scoring</h3>
     <p>Every answer scores out of 100%. Your day's score is the average of them all.</p>
+    <p class="sc-explore"><a href="scoringexplored/">Try the scoring for yourself →</a></p>
     <h4 class="sc-h">Bars: how big is the gap?</h4>
     <p>Too long: you have up to twice the answer's length to lose points in. Too short: down to nothing, so an empty bar scores 0%. Half and double both score 50%.</p>
     <svg class="sc-fig" viewBox="0 0 310 92" role="img" aria-label="The answer is 40. A guess of 80, double, scores 50%. A guess of 20, half, also scores 50%.">

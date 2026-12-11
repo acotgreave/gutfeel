@@ -358,6 +358,7 @@ svg.slope { display: block; width: 100%; height: auto; touch-action: none; user-
 .about .srclist a { color: var(--accText); }
 
 /* How to play: the Scoring section's worked examples */
+.prose .sc-explore a { font-weight: 700; color: var(--accText); }
 .prose .sc-h { font: 800 15px/1.25 var(--display); margin: 18px 0 4px; }
 .sc-fig { display: block; width: 100%; max-width: 360px; height: auto; margin: 6px 0 10px; overflow: visible; }
 .sc-lab { font: 600 12px Inter, system-ui, sans-serif; fill: var(--muted); }
