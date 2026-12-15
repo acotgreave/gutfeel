@@ -87,3 +87,7 @@ export function resetAll() {
   s.flags = { tester: true };
   save(s);
 }
+
+// The whole saved state as stored, for carrying to the new address (js/move.js), and writing it back.
+export function rawState() { return load(); }
+export function replaceState(s) { save(s); }

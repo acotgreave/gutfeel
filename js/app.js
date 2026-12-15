@@ -1,10 +1,12 @@
 // Gutfeel: the app shell. Routes, the daily game, results and the pages around it.
 import { CONFIG } from './config.js';
 import { $, el, fmt, todayISO, prettyDate, seededShuffle } from './util.js';
-import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks } from './storage.js';
+import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks, rawState, replaceState } from './storage.js';
 import { squares, dayScore, mood, keycap } from './score.js';
 import { shareText, share, answerScores } from './share.js';
 import { track, sourceFrom } from './analytics.js';
+import { movedLink, readMoveHash, unpack, mergeMoved } from './move.js';
+import { badgeFor } from './badges.js';
 import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
 import { toUS } from './units.js';
 import { createBars } from './games/bars.js';
@@ -14,8 +16,22 @@ import { createParts } from './games/parts.js';
 import { createCircles } from './games/circles.js';
 import { createHeat } from './games/heat.js';
 
-// The game has moved: on the old address, go to the same page on the new one (config movedTo; empty = stay).
-if (CONFIG.movedTo && location.hostname === CONFIG.movedFrom) location.replace(CONFIG.movedTo + location.search + location.hash);
+// The game has moved: on the old address, go to the same page on the new one (config movedTo; empty = stay),
+// carrying this browser's saved results, streak and settings in the link (js/move.js). The game below
+// doesn't start while that happens.
+const MOVING = !!CONFIG.movedTo && location.hostname === CONFIG.movedFrom;
+if (MOVING) movedLink(CONFIG.movedTo, location.search, location.hash, rawState())
+  .catch(() => CONFIG.movedTo + location.search + location.hash)
+  .then((to) => location.replace(to));
+// On the new address: take in history moved from the old one, then go on to the page it was opening.
+const ARRIVING = !MOVING ? readMoveHash(location.hash) : null;
+async function takeMoved() {
+  const data = await unpack(ARRIVING.packed);
+  const { state: merged, moved } = mergeMoved(rawState(), data, todayISO());
+  if (data) replaceState(merged);
+  history.replaceState(null, '', location.pathname + location.search + (ARRIVING.route || ''));
+  if (data) track('moved', { days: moved });
+}
 // Remember where a player first came from (?src=share on shared results), for the product events.
 {
   const src = sourceFrom(location.search);
@@ -407,7 +423,7 @@ async function showResult(foot, puzzle, result, date) {
   const sb = el('button', { class: `btn dark share${firstGames ? ' nudge' : ''}`, type: 'button' }, 'Share result');
   sb.addEventListener('click', async () => {
     sb.classList.remove('nudge');
-    const text = shareText(puzzle, result, streak);
+    const text = shareText(puzzle, result, streak, badgeFor(state().results));
     const how = await share(text);
     toast.textContent = how === 'copied' ? 'Copied. Paste it anywhere.' : how === 'failed' ? text.replace(/\n/g, '  ') : '';
     track('shared', { date, method: how });
@@ -592,6 +608,18 @@ function showStats() {
   tiles.innerHTML = `<div class="card dark"><small>Streak</small><div class="big">${st.current}</div><small>Best ever: ${st.best}</small></div>
     <div class="card"><small>Average gut</small><div class="big">${res.length ? avg + '%' : '–'}</div><small>${st.played} played</small></div>`;
   v.append(tiles);
+
+  // Founding player / Beta tester, by the day they first played (js/badges.js)
+  const badge = badgeFor(s.results);
+  if (badge) {
+    const b = el('div', { class: `card badge ${badge.kind}` });
+    b.append(el('div', { class: 'bemoji', 'aria-hidden': 'true' }, badge.emoji));
+    const t = el('div');
+    t.append(el('h3', {}, badge.name), el('p', {}, badge.line),
+      el('small', {}, `Playing since ${prettyDate(badge.since, { day: 'numeric', month: 'short', year: 'numeric' })}`));
+    b.append(t);
+    v.append(b);
+  }
 
   const byType = el('div', { class: 'card' });
   byType.append(el('h3', {}, 'Your gut, by chart'));
@@ -907,6 +935,8 @@ async function route() {
 }
 
 async function start() {
+  if (MOVING) return;   // on the old address: on our way to the new one
+  if (ARRIVING) await takeMoved();
   await loadIndex();
   const s = state();
   // a first visit goes straight to the puzzle: the first-play hint and drag hand do the explaining
