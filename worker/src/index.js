@@ -2,6 +2,7 @@
 // POST /api/result     { date, playerId, score, scores[4 or 5], arm?, guesses[]?, values[]?, easy?, version?, seconds? }
 //                      -> { percentile, players }  (percentile is null for Easy plays: they aren't compared)
 // GET  /api/percentile ?date=YYYY-MM-DD&score=82        -> { percentile, players }
+// POST /api/event      { playerId, event, date?, detail?, src?, version?, tester? }  -> { ok }   (product events)
 // "Better than X%" = share of other players that day who scored lower.
 
 const CORS = {
@@ -13,6 +14,11 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const ARMS = ['blue', 'orange'];
 const RATINGS = ['love', 'good', 'unsure', 'no'];
 const NAMES = ['Gutfeel', 'Ish', 'Ballpark', 'Eyeball', 'Hunch'];  // the name vote; keep in step with js/app.js
+// product events the game sends (js/analytics.js); anything else is refused
+const EVENTS = ['puzzle_opened', 'guesses_locked', 'reveal_finished', 'score', 'shared', 'returned', 'about_opened',
+  'feedback_shown', 'feedback_rated', 'feedback_dismissed', 'name_voted', 'tip_clicked', 'books_clicked',
+  'science_unlocked', 'science_opened', 'league_created', 'league_joined', 'email_given'];
+const clean = (v, n = 40) => (typeof v === 'string' ? v.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, n) || null : null);
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 // guesses and true values: one finite number per answer, kept to 4 significant figures; otherwise left empty
 const numbers = (a, n) => Array.isArray(a) && a.length === n && a.every((v) => Number.isFinite(v))
@@ -82,6 +88,26 @@ export default {
          ON CONFLICT (player_id) DO UPDATE SET rating = excluded.rating,
            comment = COALESCE(excluded.comment, feedback.comment), name = COALESCE(feedback.name, excluded.name)`
       ).bind(playerId, rating, comment, arm, days, version, Date.now(), name).run();
+      return json({ ok: true });
+    }
+
+    // Product events: what happened, to which puzzle, for which anonymous player. Small and write-only.
+    if (url.pathname === '/api/event' && req.method === 'POST') {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400); }
+      const { playerId, event } = b || {};
+      if (typeof playerId !== 'string' || !playerId || playerId.length > 64 || !EVENTS.includes(event)) return json({ error: 'bad event' }, 400);
+      const date = validDate(b.date) ? b.date : null;
+      let detail = null;
+      if (b.detail && typeof b.detail === 'object') {
+        const d = JSON.stringify(b.detail);
+        if (d.length <= 300 && d !== '{}') detail = d;   // a few short fields at most
+      }
+      const version = typeof b.version === 'string' ? b.version.slice(0, 20) : null;
+      const now = Date.now();
+      await env.DB.prepare(
+        'INSERT INTO events (ts, day, player_id, event, date, detail, src, version, tester) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)'
+      ).bind(now, new Date(now).toISOString().slice(0, 10), playerId, event, date, detail, clean(b.src), version, b.tester ? 1 : 0).run();
       return json({ ok: true });
     }
 

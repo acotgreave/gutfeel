@@ -38,7 +38,7 @@ Then open http://localhost:8000. Add `?date=2026-12-05` to the address to play a
 
 ## Deploying
 
-GitHub Pages serves the `main` branch directly (**Settings → Pages → Source: Deploy from a branch → main, / (root)**), at https://gutfeel.howtospeakdata.com. Every push to `main` is live a minute or two later. The Test workflow checks scoring and every puzzle file on each push.
+From v0.52 the game is also published to https://playgutfeel.com/play/ by the Deploy workflow (see CLAUDE.md, "The move to playgutfeel.com"). GitHub Pages serves the `main` branch directly (**Settings → Pages → Source: Deploy from a branch → main, / (root)**), at https://gutfeel.howtospeakdata.com. Every push to `main` is live a minute or two later. The Test workflow checks scoring and every puzzle file on each push.
 
 Before launch, set `previewAll: false` in `js/config.js`.
 

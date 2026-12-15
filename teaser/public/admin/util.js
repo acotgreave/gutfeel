@@ -1,5 +1,5 @@
 // Small helpers shared by the admin hub's sections.
-export const GAME = 'https://gutfeel.howtospeakdata.com';
+export const GAME = '/play';   // the game, served by this same site
 export const TYPE_NAME = { bars: 'Bars', pies: 'Old pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles', heat: 'Colour ramp' };
 
 // el('td', { class: 'x' }, 'text', child, ...): text always goes in as text, never as HTML

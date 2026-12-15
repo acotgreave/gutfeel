@@ -4,8 +4,15 @@ export const CONFIG = {
   // Leave empty until the worker is deployed: the game works without it and hides "better than X%".
   apiBase: 'https://gutfeel-api.howtospeakdata.workers.dev',
 
-  // Analytics: 'plausible' (load their script in index.html), or '' to keep events in the console only.
-  analytics: '',
+  // Product events (puzzle opened, shared, returned...): 'own' sends them to the results service (apiBase),
+  // 'plausible' to Plausible (load their script in index.html), '' keeps them in the console only.
+  // Visits are counted by Cloudflare's own analytics on playgutfeel.com.
+  analytics: 'own',
+
+  // Set to the new address once it is live (e.g. 'https://playgutfeel.com/play/'): anyone opening the game
+  // on the old address is then sent there. Empty = off.
+  movedTo: '',
+  movedFrom: 'gutfeel.howtospeakdata.com',
 
   // Tip jar link (Ko-fi, Stripe Payment Link, Buy Me a Coffee...). Empty shows "coming soon".
   tipUrl: 'https://buy.stripe.com/4gMeVd79V2JfaaG0HFgIo00',
@@ -30,12 +37,13 @@ export const CONFIG = {
 
   // Pre-release numbering: v0.N, where N goes up by one with every push to main (0.9, 0.10, 0.11...).
   // Shown as a badge by the logo on every page and on the Support page.
-  version: '0.51',
-  released: '11 Dec 2026',
+  version: '0.52',
+  released: '15 Dec 2026',
   // While true: the "Pre-release" badge by the logo, and "(pre-release)" in shared results. Set false at launch.
   prerelease: true,
 
   // Share text
   siteName: 'gutfeel',
-  siteUrl: 'gutfeel.howtospeakdata.com',
+  // The link at the end of a shared result. ?src=share lets sign-ups and plays that came from a share be counted.
+  siteUrl: 'playgutfeel.com/?src=share',
 };

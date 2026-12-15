@@ -263,9 +263,32 @@ test('questions: the bank from GitHub, days left, the check and the latest run',
   } finally { globalThis.fetch = before; }
 });
 
-test('the admin page may read the game site, and nothing else from outside', async () => {
+test('the admin page reads the game from this site, and nothing from outside', async () => {
   const r = await admin(adminEnv(), '/admin/', { email: ADMIN });
   const csp = r.headers.get('content-security-policy');
-  assert.match(csp, /connect-src 'self' https:\/\/gutfeel\.howtospeakdata\.com;/);
+  assert.match(csp, /connect-src 'self';/);
   assert.match(csp, /script-src 'self';/);
+});
+
+test('the game under /play may reach the results service; only the scoring explorer runs its own inline script', async () => {
+  const get = (path) => worker.fetch(new Request(`https://playgutfeel.com${path}`), fresh());
+  let r = await get('/play/');
+  assert.equal(await r.text(), 'asset /play/');
+  let csp = r.headers.get('content-security-policy');
+  assert.match(csp, /connect-src 'self' https:\/\/gutfeel-api\.howtospeakdata\.workers\.dev;/);
+  assert.match(csp, /script-src 'self';/);
+  assert.equal(r.headers.get('cache-control'), 'no-cache');
+  r = await get('/play/scoringexplored/');
+  assert.match(r.headers.get('content-security-policy'), /script-src 'self' 'unsafe-inline';/);
+  r = await get('/play/fonts/inter-latin.woff2');
+  assert.equal(r.headers.get('cache-control'), null);
+  // the sign-up page itself is untouched
+  r = await get('/');
+  assert.equal(r.headers.get('content-security-policy'), null);
+});
+
+test('the results service address matches the game config', async () => {
+  const { CONFIG } = await import('../js/config.js');
+  const src = readFileSync(new URL('../teaser/src/index.js', import.meta.url), 'utf8');
+  assert.ok(src.includes(`const RESULTS_API = '${CONFIG.apiBase}'`));
 });
