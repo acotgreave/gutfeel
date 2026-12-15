@@ -11,7 +11,12 @@ export const CONFIG = {
 
   // Set to the new address once it is live (e.g. 'https://playgutfeel.com/play/'): anyone opening the game
   // on the old address is then sent there. Empty = off.
-  movedTo: '',
+  movedTo: 'https://playgutfeel.com/play/',
+
+  // Early-player badges (js/badges.js), by the day someone first played: before founderBefore = Founding
+  // player (before the beta opens), before betaBefore = Beta tester (before the public launch). '' = off.
+  founderBefore: '2027-01-11',
+  betaBefore: '2027-02-08',
   movedFrom: 'gutfeel.howtospeakdata.com',
 
   // Tip jar link (Ko-fi, Stripe Payment Link, Buy Me a Coffee...). Empty shows "coming soon".
@@ -37,7 +42,7 @@ export const CONFIG = {
 
   // Pre-release numbering: v0.N, where N goes up by one with every push to main (0.9, 0.10, 0.11...).
   // Shown as a badge by the logo on every page and on the Support page.
-  version: '0.52',
+  version: '0.53',
   released: '15 Dec 2026',
   // While true: the "Pre-release" badge by the logo, and "(pre-release)" in shared results. Set false at launch.
   prerelease: true,

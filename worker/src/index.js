@@ -17,7 +17,7 @@ const NAMES = ['Gutfeel', 'Ish', 'Ballpark', 'Eyeball', 'Hunch'];  // the name v
 // product events the game sends (js/analytics.js); anything else is refused
 const EVENTS = ['puzzle_opened', 'guesses_locked', 'reveal_finished', 'score', 'shared', 'returned', 'about_opened',
   'feedback_shown', 'feedback_rated', 'feedback_dismissed', 'name_voted', 'tip_clicked', 'books_clicked',
-  'science_unlocked', 'science_opened', 'league_created', 'league_joined', 'email_given'];
+  'science_unlocked', 'science_opened', 'league_created', 'league_joined', 'email_given', 'moved'];
 const clean = (v, n = 40) => (typeof v === 'string' ? v.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, n) || null : null);
 const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
 // guesses and true values: one finite number per answer, kept to 4 significant figures; otherwise left empty
