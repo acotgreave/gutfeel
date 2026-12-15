@@ -11,3 +11,6 @@ prototypes/*
 !prototypes/README.md
 teaser/wrangler.toml
 teaser/.dev.vars
+
+# The game copied in for a deploy (scripts/assemble_site.mjs); the source is the repo root
+teaser/public/play/

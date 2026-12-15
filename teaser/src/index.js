@@ -9,6 +9,8 @@
 // DELETE /admin/api/signups?email= removes one person (unsubscribes and deletion requests)
 // GET  /admin/api/results          a summary of the game's results (D1 gutfeel, binding GAME, read only; Easy left out)
 // GET  /admin/api/questions        the question bank on GitHub (main): upcoming days, days left, the checker's report
+// GET  /play/...                  the game itself (the repo's root files, copied in by scripts/assemble_site.mjs
+//                                  before a deploy), with its own content rules: it may talk to the results service
 // GET  /unsubscribe?t=CODE         asks "Unsubscribe a•••@example.com?" with one button
 // POST /unsubscribe?t=CODE         removes them (the button, or a mail app's one-click List-Unsubscribe-Post)
 //
@@ -254,9 +256,23 @@ async function questions(env, url) {
     runsUrl: `https://github.com/${REPO}/actions/workflows/rebuild-puzzles.yml` });
 }
 
-// The hub page reads the live game's puzzle files straight from the game's site; nothing else is allowed in.
-const GAME_ORIGIN = 'https://gutfeel.howtospeakdata.com';
-const ADMIN_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' ${GAME_ORIGIN}; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'`;
+// The hub page reads the live game's puzzle files from /play on this site; nothing from outside is allowed in.
+const ADMIN_CSP = `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'`;
+
+// The game lives under /play. It talks to the results service, and sets a few styles from its scripts.
+// The scoring explorer is one self-contained page, so its own script and styles are allowed there only.
+const RESULTS_API = 'https://gutfeel-api.howtospeakdata.workers.dev';   // keep in step with apiBase in js/config.js
+const gameCsp = (inlineScript) => `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'${inlineScript ? " 'unsafe-inline'" : ''}; font-src 'self'; connect-src 'self' ${RESULTS_API}; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'`;
+const isGame = (path) => path === '/play' || path.startsWith('/play/');
+
+async function game(req, env, url) {
+  const res = await env.ASSETS.fetch(req);
+  const out = new Response(res.body, res);
+  out.headers.set('content-security-policy', gameCsp(url.pathname.startsWith('/play/scoringexplored')));
+  // puzzles and scripts change with every release: always check for a newer copy, as the game expects
+  if (!/\.(woff2|svg|jpg|png)$/.test(url.pathname)) out.headers.set('cache-control', 'no-cache');
+  return out;
+}
 
 async function admin(req, env, url) {
   if (!(await adminEmail(req, env))) return new Response('Not allowed.', { status: 403, headers: { 'cache-control': 'no-store' } });
@@ -305,6 +321,7 @@ export default {
     }
     if (url.pathname === '/unsubscribe') return unsubscribe(req, env, url);
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(req, env, url);
+    if (isGame(url.pathname)) return game(req, env, url);
     return env.ASSETS.fetch(req);
   },
 };

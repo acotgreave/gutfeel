@@ -1,3 +1,7 @@
+/* Fonts are served from this site (no Google Fonts): nothing about a player goes to anyone else. */
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 800; font-display: swap; src: url(../fonts/bricolage-800-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url(../fonts/inter-latin.woff2) format('woff2'); }
+
 :root {
   color-scheme: light;
   --bg: #F6F1E7; --ink: #1B1B1F; --acc: #E8572A; --accText: #C2410C; --muted: #5E5A52;

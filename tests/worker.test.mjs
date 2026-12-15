@@ -11,7 +11,7 @@ CREATE TABLE results (
   date TEXT NOT NULL, player_id TEXT NOT NULL, score INTEGER NOT NULL,
   s1 INTEGER, s2 INTEGER, s3 INTEGER, s4 INTEGER, created_at INTEGER NOT NULL, arm TEXT,
   PRIMARY KEY (date, player_id));`;
-const MIGRATIONS = ['migrations-2026-12-10.sql', 'migrations-2026-12-10b.sql']
+const MIGRATIONS = ['migrations-2026-12-10.sql', 'migrations-2026-12-10b.sql', 'migrations-2026-12-15.sql']
   .map((f) => readFileSync(new URL(`../worker/${f}`, import.meta.url), 'utf8'));
 
 // just enough of Cloudflare D1's API for the worker
@@ -98,4 +98,38 @@ test('three or six answers are refused', async () => {
     assert.equal(r.status, 400);
   }
   assert.equal(row(env, '2026-12-16', 'a'), undefined);
+});
+
+// Product events (v0.52)
+const event = async (env, body) => {
+  const r = await worker.fetch(new Request('https://x/api/event', { method: 'POST', body: JSON.stringify(body) }), env);
+  return { status: r.status, body: await r.json() };
+};
+const events = (env) => env.DB.raw.prepare('SELECT * FROM events ORDER BY id').all();
+
+test('a product event is kept with its puzzle date, detail, source and version', async () => {
+  const env = { DB: d1() };
+  const r = await event(env, { playerId: 'a', event: 'shared', date: '2026-12-14', detail: { method: 'copied', arm: 'blue' },
+    src: 'Share', version: '0.52', tester: false });
+  assert.deepEqual(r, { status: 200, body: { ok: true } });
+  const [x] = events(env);
+  assert.equal(x.event, 'shared');
+  assert.equal(x.date, '2026-12-14');
+  assert.deepEqual(JSON.parse(x.detail), { method: 'copied', arm: 'blue' });
+  assert.equal(x.src, 'share');
+  assert.equal(x.version, '0.52');
+  assert.equal(x.tester, 0);
+  assert.match(x.day, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('unknown events, missing players and oversized detail are not stored as sent', async () => {
+  const env = { DB: d1() };
+  assert.equal((await event(env, { playerId: 'a', event: 'made_up' })).status, 400);
+  assert.equal((await event(env, { event: 'shared' })).status, 400);
+  assert.equal((await event(env, { playerId: 'a', event: 'returned', date: 'yesterday', detail: { x: 'y'.repeat(400) }, tester: true })).status, 200);
+  const all = events(env);
+  assert.equal(all.length, 1);
+  assert.equal(all[0].date, null);
+  assert.equal(all[0].detail, null);
+  assert.equal(all[0].tester, 1);
 });

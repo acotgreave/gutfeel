@@ -4,7 +4,7 @@ import { $, el, fmt, todayISO, prettyDate, seededShuffle } from './util.js';
 import { state, saveResult, setSetting, setFlag, resetTips, resetAll, clearResult, clearResults, streaks } from './storage.js';
 import { squares, dayScore, mood, keycap } from './score.js';
 import { shareText, share, answerScores } from './share.js';
-import { track } from './analytics.js';
+import { track, sourceFrom } from './analytics.js';
 import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
 import { toUS } from './units.js';
 import { createBars } from './games/bars.js';
@@ -13,6 +13,14 @@ import { createSlopes } from './games/slopes.js';
 import { createParts } from './games/parts.js';
 import { createCircles } from './games/circles.js';
 import { createHeat } from './games/heat.js';
+
+// The game has moved: on the old address, go to the same page on the new one (config movedTo; empty = stay).
+if (CONFIG.movedTo && location.hostname === CONFIG.movedFrom) location.replace(CONFIG.movedTo + location.search + location.hash);
+// Remember where a player first came from (?src=share on shared results), for the product events.
+{
+  const src = sourceFrom(location.search);
+  if (src && !state().flags.src) setFlag('src', src);
+}
 
 const BUILDERS = { bars: createBars, pies: createPies, slopes: createSlopes, parts: createParts, circles: createCircles, heat: createHeat };
 const TYPE_NAME = { bars: 'Bars', pies: 'Pies', slopes: 'Then and now', parts: 'Pie', circles: 'Circles', heat: 'Colour ramp' };
@@ -871,7 +879,7 @@ function showSupport() {
     contact.append(p);
   } else contact.append(el('p', { class: 'note' }, 'A contact address is coming soon.'));
   const priv = el('div', { class: 'card prose' });
-  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and guesses, whether Easy was on, the game version, how long you took, a random anonymous id and which colour you see (we're trying two) are sent, to work out how you compare with other players and which charts are hardest. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
+  priv.innerHTML = `<h3>Your data</h3><p>No accounts. Your results stay on this device. If results sharing is switched on, only your scores and guesses, whether Easy was on, the game version, how long you took and a random anonymous id are sent, to work out how you compare with other players and which charts are hardest. The game also notes, against the same anonymous id, when a puzzle is opened, finished or shared and the link you first arrived by, so we can see what people enjoy. No cookies, no advertising, nothing that says who you are. If you answer "How's Gutfeel going?", your answer and any comment are kept with the same anonymous id.</p>`;
   v.append(tip, contact, priv);
   v.append(el('p', { class: 'note version' }, `Gutfeel v${CONFIG.version}${CONFIG.prerelease ? ' (pre-release)' : ''}, ${CONFIG.released}`));
 }

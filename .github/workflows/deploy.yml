@@ -1,0 +1,87 @@
+# Publishes Gutfeel to Cloudflare: the results service (worker/) and playgutfeel.com (teaser/, with the game
+# copied in under /play). Runs on every push to main, after a puzzle rebuild, or by hand from the Actions tab.
+# Needs four repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ACCESS_AUD (the admin Access app's Audience tag), ADMIN_EMAIL.
+# Until they are all set the run stops early and says so; nothing is deployed and nothing fails.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      migration:
+        description: "Optional: a migration to run first, e.g. worker/migrations-2026-12-15.sql"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ACCESS_AUD: ${{ secrets.ACCESS_AUD }}
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      MIGRATION: ${{ inputs.migration }}
+    steps:
+      - name: Are the secrets set?
+        id: ready
+        run: |
+          missing=""
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID ACCESS_AUD ADMIN_EMAIL; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::Not deploying yet. Missing repository secrets:$missing"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Run the tests
+        if: steps.ready.outputs.ok == 'true'
+        run: node --test
+
+      - name: Copy the game under the site and write the wrangler files
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          node scripts/assemble_site.mjs
+          node scripts/write_wrangler.mjs
+
+      - name: Run a migration (only when asked)
+        if: steps.ready.outputs.ok == 'true' && inputs.migration != ''
+        run: |
+          case "$MIGRATION" in
+            worker/migrations-*.sql) dir=worker; db=gutfeel ;;
+            teaser/migrations-*.sql) dir=teaser; db=gutfeel-signups ;;
+            *) echo "Not a migration file: $MIGRATION"; exit 1 ;;
+          esac
+          test -f "$MIGRATION"
+          cd "$dir" && npx --yes wrangler@4 d1 execute "$db" --remote --yes --file="$(basename "$MIGRATION")"
+
+      - name: Deploy the results service
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: worker
+        run: npx --yes wrangler@4 deploy
+
+      - name: Deploy playgutfeel.com (sign-up page, admin and the game under /play)
+        if: steps.ready.outputs.ok == 'true'
+        working-directory: teaser
+        run: npx --yes wrangler@4 deploy
