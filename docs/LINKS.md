@@ -10,6 +10,8 @@
 - Given bar anywhere mock-up (M17; live from v0.11 behind `?given=`): https://claude.ai/artifact/QPkucDviXaiqJFaM7GLeAG
 - New pie and circles mock-up (M18): https://claude.ai/artifact/Wdmy6CQiidsfF8P3EMxK2w
 - Colour ramp (heat map) prototype (M19): https://claude.ai/artifact/3LwVhghhZCMGzHjAsRhvYM
+- Leagues mock-up (M20, not built yet): https://claude.ai/artifact/41EBMcbbv5NmTei8SMWdcB
+- Launch, momentum and revenue plan: https://claude.ai/artifact/PTQ9BnDKcb8WYbiPa3vnDg
 - Charts explainer and books page (public): https://howtospeakdata.com/gutfeel/
 
 These pages are private to the owner unless shared.
