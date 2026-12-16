@@ -7,6 +7,7 @@ import { shareText, share, answerScores } from './share.js';
 import { track, sourceFrom } from './analytics.js';
 import { movedLink, readMoveHash, unpack, mergeMoved } from './move.js';
 import { badgeFor } from './badges.js';
+import { pickComment } from './comments.js';
 import { postResult, getPercentile, postFeedback, getVotes } from './api.js';
 import { toUS } from './units.js';
 import { createBars } from './games/bars.js';
@@ -408,7 +409,12 @@ async function showResult(foot, puzzle, result, date) {
   left.append(pctLine);
   card.append(left, answerRows(result));
   const resultCard = el('div', { class: 'card resultcard' });
-  resultCard.append(card);
+  // a one-line comment on the score, chosen once and kept with the day's result
+  if (!result.comment) {
+    result.comment = pickComment(result.score, state().results);
+    if (!result.practice) saveResult(date, result);
+  }
+  resultCard.append(card, el('p', { class: 'quip' }, result.comment));
   foot.append(resultCard);
 
   const setPct = (p, n) => { pctLine.textContent = p != null ? `Better than ${p}% of ${n ? fmt(n) + ' ' : ''}players` : ''; };

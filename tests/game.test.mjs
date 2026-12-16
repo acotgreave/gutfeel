@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { scoreBar, scoreBarGap, barScorer, scorePie, scoreSlope, squares, dayScore } from '../js/score.js';
+import { mood } from '../js/score.js';
+import { COMMENTS, linesFor, pickComment } from '../js/comments.js';
 import { niceMax, niceRange, halfStart, roundMark, seededShuffle } from '../js/util.js';
 
 test('bar scoring treats half and double alike', () => {
@@ -138,4 +140,23 @@ test('slope marks are round numbers near the then values, never 0', async () => 
       assert.ok([1, 2, 3, 4, 5, 6, 7, 8, 9].some((d) => Math.abs(lead - d) < 1e-9) || Number.isInteger(m), `${f}: mark ${m} is a round number`);
     }
   }
+});
+
+test('results comments: ten different lines for each face level, with the same cut-offs as the faces', () => {
+  assert.equal(new Set(COMMENTS.flatMap((c) => c.lines)).size, 60);
+  for (const c of COMMENTS) assert.equal(c.lines.length, 10);
+  for (let s = 1; s <= 100; s++) assert.equal(mood(s) === mood(s - 1), linesFor(s) === linesFor(s - 1), `at ${s}`);
+});
+
+test('results comments: none repeats until all ten at that level are seen, nor twice running', () => {
+  const results = {};
+  const said = [];
+  for (let i = 0; i < 30; i++) {
+    const comment = pickComment(50, results);
+    results[`d${i}`] = { score: 50, at: i + 1, comment };
+    said.push(comment);
+  }
+  for (const start of [0, 10, 20]) assert.equal(new Set(said.slice(start, start + 10)).size, 10);
+  said.forEach((c, i) => assert.notEqual(c, said[i - 1]));
+  assert.ok(linesFor(95).includes(pickComment(95, { old: { score: 95 } })));   // older results have no comment
 });

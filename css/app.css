@@ -52,6 +52,7 @@ small { font-size: 12px; color: var(--muted); }
 .toast, .skiphint, .nextup { font-size: 13px; color: var(--muted); text-align: center; min-height: 18px; }
 .result { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .resultcard { display: flex; flex-direction: column; gap: 12px; }
+.quip { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 .resultcard .toast:empty { display: none; }
 .resultcard .btn.share { flex: none; }
 /* a soft glow on Share for a player's first two games: it pulses a few times, then rests as a ring */
